@@ -1,6 +1,11 @@
 import { motion } from "motion/react";
 
-function InterviewResults({ interviewConfig, onRetake, onHome }) {
+function InterviewResults({
+    interviewConfig,
+    interviewAnswers,
+    onRetake,
+    onHome,
+}) {
     const overallScore = 82;
 
     return (
