@@ -1,17 +1,18 @@
 import { motion, AnimatePresence } from "motion/react";
 import { useState } from "react";
-import questionBank from "./questionBank.js";
+import questionBank from "./questionBank";
 
 function InterviewRoom({ interviewConfig, onFinishInterview }) {
     const questions =
-        questionBank[interviewConfig.jobRole]?.[interviewConfig.interviewType] || [];
+        questionBank[interviewConfig?.jobRole]?.[
+            interviewConfig?.interviewType
+        ] || [];
 
     const [currentQuestion, setCurrentQuestion] = useState(0);
-    const [answer, setAnswer] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const progress =
-        ((currentQuestion + 1) / questions.length) * 100;
+    const [answer, setAnswer] = useState("");
+
+    const [answers, setAnswers] = useState([]);
 
     const handleSubmit = () => {
         if (!answer.trim()) {
@@ -19,22 +20,42 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
             return;
         }
 
-        setIsSubmitting(true);
+        const newAnswer = {
+            question: questions[currentQuestion],
+            answer: answer.trim(),
+        };
 
-        console.log("Question:", questions[currentQuestion]);
-        console.log("Answer:", answer);
+        const updatedAnswers = [...answers, newAnswer];
 
-        setTimeout(() => {
-            if (currentQuestion === questions.length - 1) {
-                onFinishInterview();
-                return;
-            }
+        console.log("Answer submitted:", newAnswer);
 
-            setAnswer("");
-            setCurrentQuestion((prev) => prev + 1);
-            setIsSubmitting(false);
-        }, 500);
+        setAnswers(updatedAnswers);
+
+        // Last question
+        if (currentQuestion === questions.length - 1) {
+            onFinishInterview(updatedAnswers);
+            return;
+        }
+
+        setAnswer("");
+        setCurrentQuestion((previous) => previous + 1);
     };
+
+    if (!questions.length) {
+        return (
+            <div className="interview-page">
+                <div className="interview-error">
+                    <h1>No questions found.</h1>
+                    <p>
+                        We couldn't find questions for this interview setup.
+                    </p>
+                </div>
+            </div>
+        );
+    }
+
+    const progress =
+        ((currentQuestion + 1) / questions.length) * 100;
 
     return (
         <motion.div
@@ -44,76 +65,91 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
             transition={{ duration: 0.5 }}
         >
             {/* HEADER */}
+
             <motion.header
                 className="interview-header"
-                initial={{ y: -50, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
+                initial={{ opacity: 0, y: -30 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
             >
-                <motion.div
-                    className="interview-logo"
-                    whileHover={{ scale: 1.05 }}
-                >
+                <div className="interview-logo">
                     AI<span>MockHR</span>
-                </motion.div>
+                </div>
 
                 <div className="question-counter">
                     Question {currentQuestion + 1} of {questions.length}
                 </div>
             </motion.header>
 
+
             {/* PROGRESS BAR */}
-            <div className="interview-progress-container">
+
+            <div className="interview-progress">
                 <motion.div
-                    className="interview-progress"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
+                    className="interview-progress-fill"
+                    animate={{
+                        width: `${progress}%`,
+                    }}
+                    transition={{
+                        duration: 0.5,
+                        ease: "easeOut",
+                    }}
                 />
             </div>
+
+
+            {/* MAIN */}
 
             <main className="interview-container">
 
                 {/* INTERVIEW INFO */}
+
                 <motion.div
                     className="interview-info"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
+                    transition={{ duration: 0.5 }}
                 >
-                    <motion.span whileHover={{ scale: 1.05 }}>
-                        {interviewConfig.jobRole}
-                    </motion.span>
+                    <span>{interviewConfig?.jobRole}</span>
 
-                    <motion.span whileHover={{ scale: 1.05 }}>
-                        {interviewConfig.interviewType}
-                    </motion.span>
+                    <span>{interviewConfig?.interviewType}</span>
 
-                    <motion.span whileHover={{ scale: 1.05 }}>
-                        {interviewConfig.experience}
-                    </motion.span>
+                    <span>{interviewConfig?.experience}</span>
                 </motion.div>
 
-                {/* AI INTERVIEWER */}
+
+                {/* AI QUESTION */}
+
                 <AnimatePresence mode="wait">
+
                     <motion.div
                         key={currentQuestion}
                         className="ai-interviewer"
-                        initial={{ opacity: 0, y: 40, scale: 0.96 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -30, scale: 0.97 }}
+                        initial={{
+                            opacity: 0,
+                            y: 30,
+                            scale: 0.97,
+                        }}
+                        animate={{
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                        }}
+                        exit={{
+                            opacity: 0,
+                            y: -20,
+                            scale: 0.97,
+                        }}
                         transition={{
-                            duration: 0.5,
-                            ease: "easeOut"
+                            duration: 0.4,
                         }}
                     >
 
-                        {/* AI AVATAR */}
                         <motion.div
                             className="ai-avatar"
                             animate={{
-                                y: [0, -8, 0],
-                                scale: [1, 1.04, 1],
+                                y: [0, -7, 0],
+                                rotate: [0, 2, -2, 0],
                             }}
                             transition={{
                                 duration: 3,
@@ -124,70 +160,49 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                             🤖
                         </motion.div>
 
-                        {/* AI STATUS */}
-                        <motion.div
-                            className="ai-status"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.3 }}
-                        >
-                            <motion.span
-                                animate={{
-                                    opacity: [1, 0.4, 1],
-                                }}
-                                transition={{
-                                    duration: 1.5,
-                                    repeat: Infinity,
-                                }}
-                            >
-                                ●
-                            </motion.span>
-
-                            AI INTERVIEWER
-                        </motion.div>
-
-                        {/* QUESTION */}
-                        <motion.h1
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.2, duration: 0.5 }}
-                        >
-                            {questions[currentQuestion]}
-                        </motion.h1>
-
                         <motion.p
-                            className="answer-instruction"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.4 }}
+                            className="ai-label"
+                            animate={{
+                                opacity: [1, 0.6, 1],
+                            }}
+                            transition={{
+                                duration: 2,
+                                repeat: Infinity,
+                            }}
                         >
-                            Take your time and answer as you would in a real interview.
+                            AI INTERVIEWER
                         </motion.p>
 
+                        <h1>
+                            {questions[currentQuestion]}
+                        </h1>
+
                     </motion.div>
+
                 </AnimatePresence>
 
-                {/* ANSWER SECTION */}
+
+                {/* ANSWER */}
+
                 <motion.div
                     className="answer-section"
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 25 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4, duration: 0.5 }}
+                    transition={{
+                        duration: 0.5,
+                        delay: 0.2,
+                    }}
                 >
 
-                    <motion.textarea
+                    <textarea
                         value={answer}
                         onChange={(e) => setAnswer(e.target.value)}
                         placeholder="Type your answer here..."
-                        whileFocus={{
-                            scale: 1.01,
-                        }}
                     />
 
                     <motion.button
                         className="submit-answer-btn"
                         onClick={handleSubmit}
-                        disabled={isSubmitting}
                         whileHover={{
                             scale: 1.02,
                             y: -2,
@@ -196,46 +211,32 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                             scale: 0.97,
                         }}
                     >
-                        {isSubmitting ? (
-                            <span className="button-loading">
-                                <motion.span
-                                    animate={{ opacity: [0.3, 1, 0.3] }}
-                                    transition={{
-                                        duration: 1,
-                                        repeat: Infinity,
-                                    }}
-                                >
-                                    AI is processing...
-                                </motion.span>
-                            </span>
-                        ) : currentQuestion === questions.length - 1 ? (
-                            "Finish Interview →"
-                        ) : (
-                            "Submit Answer →"
-                        )}
+                        {currentQuestion === questions.length - 1
+                            ? "Finish Interview →"
+                            : "Submit Answer →"}
                     </motion.button>
 
                 </motion.div>
 
+
                 {/* QUESTION DOTS */}
-                <motion.div
-                    className="question-dots"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.6 }}
-                >
+
+                <div className="question-dots">
+
                     {questions.map((_, index) => (
                         <motion.div
                             key={index}
-                            className={`question-dot ${
-                                index === currentQuestion ? "active" : ""
-                            } ${
-                                index < currentQuestion ? "completed" : ""
-                            }`}
+                            className={
+                                index === currentQuestion
+                                    ? "question-dot active"
+                                    : index < currentQuestion
+                                    ? "question-dot completed"
+                                    : "question-dot"
+                            }
                             animate={
                                 index === currentQuestion
                                     ? {
-                                          scale: [1, 1.25, 1],
+                                          scale: [1, 1.2, 1],
                                       }
                                     : {}
                             }
@@ -245,7 +246,8 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                             }}
                         />
                     ))}
-                </motion.div>
+
+                </div>
 
             </main>
         </motion.div>
