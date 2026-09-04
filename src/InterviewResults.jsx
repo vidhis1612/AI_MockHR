@@ -7,6 +7,7 @@ function InterviewResults({
     onHome,
 }) {
     const overallScore = 82;
+    const totalAnswers = interviewAnswers?.length || 0;
 
     return (
         <div className="results-page">
