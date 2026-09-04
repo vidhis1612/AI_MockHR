@@ -25,13 +25,31 @@ function Home({
                     <a href="#about">About</a>
                     <a href="#features">Features</a>
 
-                    <motion.button
-                    onClick={onLogin}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    >
-                        Login
-                    </motion.button>
+                    {user ? (
+    <motion.button
+        className="profile-avatar"
+        onClick={onLogout}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.95 }}
+        title={`Logged in as ${user.email}`}
+    >
+        {user.email
+            ?.split("@")[0]
+            .split(/[._-]/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0].toUpperCase())
+            .join("")}
+    </motion.button>
+) : (
+    <motion.button
+        onClick={onLogin}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+    >
+        Login
+    </motion.button>
+)}
                 </div>
             </motion.nav>
 
