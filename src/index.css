@@ -1412,3 +1412,64 @@ footer {
         flex-wrap: wrap;
     }
 }
+
+/* =========================================
+   QUESTIONS ANSWERED
+========================================= */
+
+.answers-completed {
+    background: white;
+    border-radius: 18px;
+    padding: 22px 25px;
+    margin-bottom: 25px;
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+
+    transition: box-shadow 0.25s ease;
+}
+
+.answers-completed:hover {
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+}
+
+.answers-completed span {
+    font-size: 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 50px;
+    height: 50px;
+
+    background: #eef2ff;
+    border-radius: 14px;
+}
+
+.answers-completed strong {
+    font-size: 28px;
+    font-weight: 800;
+    color: #6366f1;
+}
+
+.answers-completed div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.answers-completed p {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #374151;
+}
+
+.answers-completed small {
+    font-size: 13px;
+    color: #9ca3af;
+}
