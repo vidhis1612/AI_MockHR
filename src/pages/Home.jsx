@@ -26,8 +26,9 @@ function Home({
                     <a href="#features">Features</a>
 
                     <motion.button
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
+                    onClick={onLogin}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
                     >
                         Login
                     </motion.button>
