@@ -6,33 +6,54 @@ import InterviewResults from "./InterviewResults";
 
 function App() {
     const [currentPage, setCurrentPage] = useState("home");
+
     const [interviewConfig, setInterviewConfig] = useState(null);
 
-    const handleStartInterview = (config) => {
-        setInterviewConfig(config);
-        setCurrentPage("interview");
-    };
+    const [interviewAnswers, setInterviewAnswers] = useState([]);
 
-    const handleFinishInterview = () => {
-        setCurrentPage("results");
-    };
-
-    const handleRetakeInterview = () => {
+    // Go from Home → Setup
+    const handleGoToSetup = () => {
         setCurrentPage("setup");
     };
 
+    // Start interview
+    const handleStartInterview = (config) => {
+        setInterviewConfig(config);
+        setInterviewAnswers([]);
+        setCurrentPage("interview");
+    };
+
+    // Finish interview → Results
+    const handleFinishInterview = (answers) => {
+        console.log("Interview Answers:", answers);
+
+        setInterviewAnswers(answers);
+        setCurrentPage("results");
+    };
+
+    // Retake same interview
+    const handleRetakeInterview = () => {
+        setInterviewAnswers([]);
+        setCurrentPage("interview");
+    };
+
+    // Return to home
     const handleGoHome = () => {
+        setInterviewAnswers([]);
+        setInterviewConfig(null);
         setCurrentPage("home");
     };
 
     return (
         <>
+            {/* HOME */}
             {currentPage === "home" && (
                 <Home
-                    onStartInterview={() => setCurrentPage("setup")}
+                    onStartInterview={handleGoToSetup}
                 />
             )}
 
+            {/* INTERVIEW SETUP */}
             {currentPage === "setup" && (
                 <InterviewSetup
                     onBack={handleGoHome}
@@ -40,6 +61,7 @@ function App() {
                 />
             )}
 
+            {/* INTERVIEW ROOM */}
             {currentPage === "interview" && (
                 <InterviewRoom
                     interviewConfig={interviewConfig}
@@ -47,9 +69,11 @@ function App() {
                 />
             )}
 
+            {/* RESULTS */}
             {currentPage === "results" && (
                 <InterviewResults
                     interviewConfig={interviewConfig}
+                    interviewAnswers={interviewAnswers}
                     onRetake={handleRetakeInterview}
                     onHome={handleGoHome}
                 />

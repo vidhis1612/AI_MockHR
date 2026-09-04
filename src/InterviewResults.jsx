@@ -1,343 +1,356 @@
 import { motion } from "motion/react";
 
 function InterviewResults({ interviewConfig, onRetake, onHome }) {
-    // Temporary scores
-    // These will be replaced by real AI evaluation later.
-    const overallScore = 78;
-    const communicationScore = 82;
-    const technicalScore = 74;
-    const confidenceScore = 79;
+    const overallScore = 82;
 
     return (
-        <motion.div
-            className="results-page"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6 }}
-        >
-            {/* HEADER */}
+        <div className="results-page">
+
+            {/* Header */}
             <motion.header
                 className="results-header"
-                initial={{ y: -40, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
+                initial={{ opacity: 0, y: -30 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
             >
-                <motion.div
-                    className="results-logo"
-                    whileHover={{ scale: 1.05 }}
-                >
+                <div className="results-logo">
                     AI<span>MockHR</span>
-                </motion.div>
+                </div>
 
-                <button
-                    className="results-home-button"
-                    onClick={onHome}
-                >
-                    ← Back to Home
-                </button>
+                <div className="results-header-text">
+                    Interview Results
+                </div>
             </motion.header>
 
+
+            {/* Main Content */}
             <main className="results-container">
 
-                {/* TITLE */}
+                {/* Title */}
                 <motion.div
                     className="results-title"
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7 }}
+                    transition={{ duration: 0.6 }}
                 >
-                    <div className="results-check">
-                        ✓
-                    </div>
+                    <p className="results-label">
+                        INTERVIEW COMPLETED
+                    </p>
 
-                    <h1>Interview Complete!</h1>
+                    <h1>
+                        Great job! 🎉
+                    </h1>
 
                     <p>
-                        Great job completing your interview. Here's a
-                        summary of your performance.
+                        Here's how you performed in your
+                        {interviewConfig?.jobRole
+                            ? ` ${interviewConfig.jobRole}`
+                            : ""} interview.
                     </p>
                 </motion.div>
 
-                {/* INTERVIEW INFO */}
-                <motion.div
-                    className="results-info"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                >
-                    <span>{interviewConfig?.jobRole}</span>
-                    <span>{interviewConfig?.interviewType}</span>
-                    <span>{interviewConfig?.experience}</span>
-                </motion.div>
 
-                {/* SCORE CARD */}
-                <motion.section
+                {/* Score Card */}
+                <motion.div
                     className="overall-score-card"
-                    initial={{ opacity: 0, scale: 0.9 }}
+                    initial={{ opacity: 0, scale: 0.85 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{
-                        duration: 0.7,
-                        delay: 0.3,
-                    }}
+                    transition={{ duration: 0.7, delay: 0.2 }}
                 >
+
                     <div className="score-circle">
 
                         <motion.div
                             className="score-number"
                             initial={{ opacity: 0, scale: 0.5 }}
                             animate={{ opacity: 1, scale: 1 }}
-                            transition={{
-                                duration: 0.8,
-                                delay: 0.6,
-                            }}
+                            transition={{ duration: 0.6, delay: 0.5 }}
                         >
                             {overallScore}
                         </motion.div>
 
                         <span>/ 100</span>
+
                     </div>
 
-                    <div className="overall-score-content">
-                        <h2>Overall Score</h2>
+                    <div className="score-info">
+
+                        <h2>
+                            Overall Performance
+                        </h2>
 
                         <p>
-                            You're on the right track! Your performance
-                            shows good interview potential.
+                            Strong performance! You demonstrated
+                            good communication and problem-solving
+                            skills.
                         </p>
 
-                        <div className="score-level">
-                            <span>Performance Level</span>
-
-                            <strong>Good</strong>
+                        <div className="performance-badge">
+                            ⭐ Good Performance
                         </div>
-                    </div>
-                </motion.section>
 
-                {/* SCORE BREAKDOWN */}
+                    </div>
+
+                </motion.div>
+
+
+                {/* Performance Section */}
                 <motion.section
-                    className="breakdown-section"
+                    className="performance-section"
                     initial={{ opacity: 0, y: 40 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                        duration: 0.7,
-                        delay: 0.5,
-                    }}
+                    transition={{ duration: 0.7, delay: 0.4 }}
                 >
-                    <h2>Performance Breakdown</h2>
 
-                    <div className="score-grid">
+                    <h2>
+                        Performance Breakdown
+                    </h2>
 
-                        {/* COMMUNICATION */}
-                        <motion.div
-                            className="score-card"
-                            whileHover={{
-                                y: -5,
-                                scale: 1.02,
-                            }}
-                        >
-                            <div className="score-card-top">
-                                <span>💬</span>
-                                <strong>{communicationScore}</strong>
-                            </div>
+                    <p className="results-description">
+                        Your performance across different interview skills.
+                    </p>
 
-                            <h3>Communication</h3>
 
-                            <div className="score-bar">
-                                <motion.div
-                                    initial={{ width: 0 }}
-                                    animate={{
-                                        width: `${communicationScore}%`,
-                                    }}
-                                    transition={{
-                                        duration: 1,
-                                        delay: 0.8,
-                                    }}
-                                />
-                            </div>
+                    <div className="performance-grid">
 
-                            <p>
-                                Clear and understandable responses.
-                            </p>
-                        </motion.div>
+                        <PerformanceCard
+                            title="Communication"
+                            score={86}
+                            icon="🗣️"
+                        />
 
-                        {/* TECHNICAL */}
-                        <motion.div
-                            className="score-card"
-                            whileHover={{
-                                y: -5,
-                                scale: 1.02,
-                            }}
-                        >
-                            <div className="score-card-top">
-                                <span>🧠</span>
-                                <strong>{technicalScore}</strong>
-                            </div>
+                        <PerformanceCard
+                            title="Answer Quality"
+                            score={82}
+                            icon="💡"
+                        />
 
-                            <h3>Technical Knowledge</h3>
+                        <PerformanceCard
+                            title="Technical Knowledge"
+                            score={78}
+                            icon="🧠"
+                        />
 
-                            <div className="score-bar">
-                                <motion.div
-                                    initial={{ width: 0 }}
-                                    animate={{
-                                        width: `${technicalScore}%`,
-                                    }}
-                                    transition={{
-                                        duration: 1,
-                                        delay: 1,
-                                    }}
-                                />
-                            </div>
-
-                            <p>
-                                Good understanding of technical concepts.
-                            </p>
-                        </motion.div>
-
-                        {/* CONFIDENCE */}
-                        <motion.div
-                            className="score-card"
-                            whileHover={{
-                                y: -5,
-                                scale: 1.02,
-                            }}
-                        >
-                            <div className="score-card-top">
-                                <span>🎯</span>
-                                <strong>{confidenceScore}</strong>
-                            </div>
-
-                            <h3>Confidence</h3>
-
-                            <div className="score-bar">
-                                <motion.div
-                                    initial={{ width: 0 }}
-                                    animate={{
-                                        width: `${confidenceScore}%`,
-                                    }}
-                                    transition={{
-                                        duration: 1,
-                                        delay: 1.2,
-                                    }}
-                                />
-                            </div>
-
-                            <p>
-                                You maintained a confident interview style.
-                            </p>
-                        </motion.div>
+                        <PerformanceCard
+                            title="Confidence"
+                            score={84}
+                            icon="🎯"
+                        />
 
                     </div>
+
                 </motion.section>
 
-                {/* FEEDBACK */}
-                <motion.section
-                    className="feedback-section"
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                        duration: 0.7,
-                        delay: 0.7,
-                    }}
-                >
-                    <h2>Interview Feedback</h2>
 
-                    <div className="feedback-grid">
+                {/* Strengths and Improvements */}
+                <div className="feedback-grid">
 
-                        {/* STRENGTHS */}
-                        <motion.div
-                            className="feedback-card strengths"
-                            whileHover={{ y: -4 }}
-                        >
-                            <div className="feedback-heading">
-                                <span>✓</span>
-                                <h3>Your Strengths</h3>
-                            </div>
+                    <motion.div
+                        className="feedback-card strengths-card"
+                        initial={{ opacity: 0, x: -40 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.6, delay: 0.6 }}
+                    >
 
-                            <ul>
-                                <li>
-                                    You communicate your ideas clearly.
-                                </li>
+                        <div className="feedback-icon">
+                            ✅
+                        </div>
 
-                                <li>
-                                    You demonstrate good technical awareness.
-                                </li>
+                        <h2>
+                            Your Strengths
+                        </h2>
 
-                                <li>
-                                    You maintain a professional tone.
-                                </li>
-                            </ul>
-                        </motion.div>
+                        <ul>
+                            <li>
+                                Clear and structured answers
+                            </li>
 
-                        {/* IMPROVEMENTS */}
-                        <motion.div
-                            className="feedback-card improvements"
-                            whileHover={{ y: -4 }}
-                        >
-                            <div className="feedback-heading">
-                                <span>!</span>
-                                <h3>Areas to Improve</h3>
-                            </div>
+                            <li>
+                                Good communication skills
+                            </li>
 
-                            <ul>
-                                <li>
-                                    Give more specific examples in your answers.
-                                </li>
+                            <li>
+                                Demonstrated problem-solving ability
+                            </li>
 
-                                <li>
-                                    Explain your problem-solving process in more detail.
-                                </li>
+                            <li>
+                                Good understanding of the role
+                            </li>
+                        </ul>
 
-                                <li>
-                                    Try to structure longer answers more clearly.
-                                </li>
-                            </ul>
-                        </motion.div>
+                    </motion.div>
 
-                    </div>
-                </motion.section>
 
-                {/* ACTIONS */}
+                    <motion.div
+                        className="feedback-card improvement-card"
+                        initial={{ opacity: 0, x: 40 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.6, delay: 0.7 }}
+                    >
+
+                        <div className="feedback-icon">
+                            📈
+                        </div>
+
+                        <h2>
+                            Areas to Improve
+                        </h2>
+
+                        <ul>
+                            <li>
+                                Give more specific examples
+                            </li>
+
+                            <li>
+                                Improve technical explanations
+                            </li>
+
+                            <li>
+                                Avoid overly short answers
+                            </li>
+
+                            <li>
+                                Add more measurable achievements
+                            </li>
+                        </ul>
+
+                    </motion.div>
+
+                </div>
+
+
+                {/* Interview Details */}
                 <motion.div
-                    className="results-actions"
+                    className="interview-summary"
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                        duration: 0.6,
-                        delay: 0.9,
-                    }}
+                    transition={{ duration: 0.6, delay: 0.8 }}
                 >
+
+                    <h2>
+                        Interview Summary
+                    </h2>
+
+                    <div className="summary-details">
+
+                        <div>
+                            <span>Job Role</span>
+                            <strong>
+                                {interviewConfig?.jobRole || "Not specified"}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Interview Type</span>
+                            <strong>
+                                {interviewConfig?.interviewType || "Not specified"}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Experience</span>
+                            <strong>
+                                {interviewConfig?.experience || "Not specified"}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </motion.div>
+
+
+                {/* Buttons */}
+                <motion.div
+                    className="results-actions"
+                    initial={{ opacity: 0, y: 25 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 1 }}
+                >
+
                     <motion.button
-                        className="retake-button"
+                        className="retake-btn"
                         onClick={onRetake}
                         whileHover={{
                             scale: 1.04,
-                            y: -2,
+                            y: -2
                         }}
                         whileTap={{
-                            scale: 0.97,
+                            scale: 0.96
                         }}
                     >
-                        ↻ Retake Interview
+                        🔄 Retake Interview
                     </motion.button>
 
                     <motion.button
-                        className="home-button"
+                        className="home-results-btn"
                         onClick={onHome}
                         whileHover={{
                             scale: 1.04,
-                            y: -2,
+                            y: -2
                         }}
                         whileTap={{
-                            scale: 0.97,
+                            scale: 0.96
                         }}
                     >
-                        Back to Home
+                        🏠 Back to Home
                     </motion.button>
+
                 </motion.div>
 
             </main>
+
+        </div>
+    );
+}
+
+
+function PerformanceCard({ title, score, icon }) {
+
+    return (
+        <motion.div
+            className="performance-card"
+            whileHover={{
+                y: -6,
+                scale: 1.02
+            }}
+            transition={{
+                duration: 0.2
+            }}
+        >
+
+            <div className="performance-card-top">
+
+                <div className="performance-icon">
+                    {icon}
+                </div>
+
+                <div className="performance-score">
+                    {score}
+                </div>
+
+            </div>
+
+            <h3>
+                {title}
+            </h3>
+
+            <div className="score-bar">
+
+                <motion.div
+                    className="score-fill"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${score}%` }}
+                    transition={{
+                        duration: 1,
+                        delay: 0.5
+                    }}
+                />
+
+            </div>
+
         </motion.div>
     );
 }
+
 
 export default InterviewResults;
