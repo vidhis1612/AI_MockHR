@@ -1324,3 +1324,91 @@ footer {
         width: 100%;
     }
 }
+/* =========================================
+   INTERVIEW ROOM UPDATES
+========================================= */
+
+.interview-progress {
+    width: 100%;
+    height: 5px;
+    background: #e5e7eb;
+    overflow: hidden;
+}
+
+.interview-progress-fill {
+    height: 100%;
+    width: 0;
+    background: #6366f1;
+}
+
+
+.question-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 25px;
+}
+
+.question-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d1d5db;
+    transition: all 0.3s ease;
+}
+
+.question-dot.active {
+    width: 24px;
+    border-radius: 10px;
+    background: #6366f1;
+}
+
+.question-dot.completed {
+    background: #818cf8;
+}
+
+
+.interview-error {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.interview-error h1 {
+    color: #111827;
+}
+
+.interview-error p {
+    color: #6b7280;
+}
+
+
+/* Mobile */
+
+@media (max-width: 600px) {
+
+    .interview-header {
+        padding: 0 20px;
+    }
+
+    .interview-container {
+        width: 92%;
+        margin: 30px auto;
+    }
+
+    .ai-interviewer {
+        padding: 35px 20px;
+    }
+
+    .ai-interviewer h1 {
+        font-size: 24px;
+    }
+
+    .interview-info {
+        flex-wrap: wrap;
+    }
+}
