@@ -1,6 +1,11 @@
 import { motion } from "motion/react";
 
-function Home({ onStartInterview }) {
+function Home({
+    onStartInterview,
+    onLogin,
+    user,
+    onLogout,
+}) {
     return (
         <div className="home">
 
