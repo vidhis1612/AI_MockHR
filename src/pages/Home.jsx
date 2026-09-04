@@ -31,7 +31,7 @@ const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
                     {user ? (
     <motion.button
         className="profile-avatar"
-        onClick={onLogout}
+        onClick={() => setShowProfile(!showProfile)}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
         title={`Logged in as ${user.email}`}
