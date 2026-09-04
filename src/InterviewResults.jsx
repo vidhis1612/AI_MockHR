@@ -224,6 +224,56 @@ function InterviewResults({
 
                 </div>
 
+                {/* Questions Answered */}
+
+<motion.div
+    className="answers-completed"
+    initial={{ opacity: 0, y: 30, scale: 0.95 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    transition={{
+        duration: 0.6,
+        delay: 0.75,
+        ease: "easeOut",
+    }}
+    whileHover={{
+        y: -4,
+        scale: 1.02,
+    }}
+>
+    <motion.span
+        animate={{
+            rotate: [0, -8, 8, 0],
+            scale: [1, 1.1, 1],
+        }}
+        transition={{
+            duration: 2,
+            repeat: Infinity,
+            repeatDelay: 2,
+        }}
+    >
+        📝
+    </motion.span>
+
+    <motion.strong
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{
+            duration: 0.5,
+            delay: 1,
+            type: "spring",
+        }}
+    >
+        {totalAnswers}
+    </motion.strong>
+
+    <div>
+        <p>Questions answered</p>
+        <small>
+            Completed during this interview
+        </small>
+    </div>
+</motion.div>
+
 
                 {/* Interview Details */}
                 <motion.div
