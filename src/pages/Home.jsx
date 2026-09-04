@@ -56,6 +56,109 @@ const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
                 </div>
             </motion.nav>
 
+            <AnimatePresence>
+
+    {showProfile && user && (
+        <motion.div
+            className="profile-menu"
+            initial={{
+                opacity: 0,
+                y: -10,
+                scale: 0.95
+            }}
+            animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1
+            }}
+            exit={{
+                opacity: 0,
+                y: -10,
+                scale: 0.95
+            }}
+            transition={{ duration: 0.2 }}
+        >
+
+            <div className="profile-header">
+
+                <div className="profile-avatar-large">
+                    {user.email
+                        ?.split("@")[0]
+                        .split(/[._-]/)
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .map((part) => part[0].toUpperCase())
+                        .join("")}
+                </div>
+
+                <div>
+                    <h3>
+                        {user.email?.split("@")[0]}
+                    </h3>
+
+                    <p>{user.email}</p>
+                </div>
+
+            </div>
+
+
+            <div className="profile-divider"></div>
+
+
+            {/* Progress */}
+
+            <div className="profile-stat">
+
+                <div className="stat-top">
+                    <span>📈 Progress</span>
+                    <strong>78%</strong>
+                </div>
+
+                <div className="progress-bar">
+                    <motion.div
+                        className="progress-fill"
+                        initial={{ width: 0 }}
+                        animate={{ width: "78%" }}
+                        transition={{
+                            duration: 0.8,
+                            delay: 0.2
+                        }}
+                    />
+                </div>
+
+            </div>
+
+
+            {/* Interviews */}
+
+            <div className="profile-stat interview-stat">
+
+                <span>🎯 Interviews Completed</span>
+
+                <strong>12</strong>
+
+            </div>
+
+
+            <div className="profile-divider"></div>
+
+
+            {/* Logout */}
+
+            <motion.button
+                className="logout-button"
+                onClick={() => setShowLogoutConfirm(true)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+            >
+                🚪 Logout
+            </motion.button>
+
+        </motion.div>
+    )}
+
+</AnimatePresence>
+
             {/* Hero Section */}
             <main className="hero" id="home">
 
