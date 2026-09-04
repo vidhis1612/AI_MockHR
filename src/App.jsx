@@ -25,23 +25,50 @@ function App() {
 
             {currentPage === "home" && (
                 <Home
-                    onStartInterview={() => setCurrentPage("setup")}
-                    onLogin={() => setCurrentPage("login")}
+                    onStartInterview={() =>
+                        setCurrentPage("setup")
+                    }
+
+                    onSignUp={() =>
+                        setCurrentPage("signup")
+                    }
+
+                    onSignIn={() =>
+                        setCurrentPage("signin")
+                    }
+
                     user={user}
+
                     onLogout={handleLogout}
                 />
             )}
 
-            {currentPage === "login" && (
+
+            {currentPage === "signin" && (
                 <Login
                     onLogin={handleLogin}
-                    onBack={() => setCurrentPage("home")}
+                    onBack={() =>
+                        setCurrentPage("home")
+                    }
                 />
             )}
 
+
+            {currentPage === "signup" && (
+                <Login
+                    onLogin={handleLogin}
+                    onBack={() =>
+                        setCurrentPage("home")
+                    }
+                />
+            )}
+
+
             {currentPage === "setup" && (
                 <InterviewSetup
-                    onBack={() => setCurrentPage("home")}
+                    onBack={() =>
+                        setCurrentPage("home")
+                    }
                 />
             )}
 
