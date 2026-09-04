@@ -159,6 +159,72 @@ const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
 </AnimatePresence>
 
+<AnimatePresence>
+
+    {showLogoutConfirm && (
+        <motion.div
+            className="logout-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+        >
+
+            <motion.div
+                className="logout-confirm"
+                initial={{
+                    opacity: 0,
+                    scale: 0.9
+                }}
+                animate={{
+                    opacity: 1,
+                    scale: 1
+                }}
+                exit={{
+                    opacity: 0,
+                    scale: 0.9
+                }}
+            >
+
+                <div className="logout-icon">
+                    🚪
+                </div>
+
+                <h2>Are you sure?</h2>
+
+                <p>
+                    Are you sure you want to logout
+                    from your AI MockHR account?
+                </p>
+
+                <div className="logout-actions">
+
+                    <button
+                        className="cancel-logout"
+                        onClick={() => setShowLogoutConfirm(false)}
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        className="confirm-logout"
+                        onClick={() => {
+                            setShowLogoutConfirm(false);
+                            setShowProfile(false);
+                            onLogout();
+                        }}
+                    >
+                        Yes, Logout
+                    </button>
+
+                </div>
+
+            </motion.div>
+
+        </motion.div>
+    )}
+
+</AnimatePresence>
+
             {/* Hero Section */}
             <main className="hero" id="home">
 
