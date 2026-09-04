@@ -7,6 +7,8 @@ function Home({
     user,
     onLogout,
 }) {
+    const [showProfile, setShowProfile] = useState(false);
+const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
     return (
         <div className="home">
 
