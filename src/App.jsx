@@ -1,109 +1,122 @@
-
 import { useState } from "react";
 
 import Home from "./pages/Home";
 import InterviewSetup from "./InterviewSetup";
 import InterviewRoom from "./InterviewRoom";
 import InterviewResults from "./InterviewResults";
+import SignIn from "./SignIn";
+import SignUp from "./SignUp";
 
 function App() {
-
     const [currentPage, setCurrentPage] = useState("home");
+
+    const [user, setUser] = useState(null);
 
     const [interviewConfig, setInterviewConfig] = useState(null);
 
     const [interviewAnswers, setInterviewAnswers] = useState([]);
 
-    // ================================
-    // START INTERVIEW SETUP
-    // ================================
+    /* ================================
+       AUTH
+    ================================= */
 
-    const handleStartSetup = () => {
-        setCurrentPage("setup");
+    const handleLogin = (userData) => {
+        setUser(userData);
+        setCurrentPage("home");
     };
 
-
-    // ================================
-    // START ACTUAL INTERVIEW
-    // ================================
-
-    const handleStartInterview = (config) => {
-
-        console.log("Starting interview with:", config);
-
-        setInterviewConfig(config);
-
-        setInterviewAnswers([]);
-
-        setCurrentPage("interview");
+    const handleSignUp = (userData) => {
+        setUser(userData);
+        setCurrentPage("home");
     };
 
-
-    // ================================
-    // FINISH INTERVIEW
-    // ================================
-
-    const handleFinishInterview = (answers) => {
-
-        console.log("Interview completed:", answers);
-
-        setInterviewAnswers(answers);
-
-        setCurrentPage("results");
-    };
-
-
-    // ================================
-    // RETAKE INTERVIEW
-    // ================================
-
-    const handleRetakeInterview = () => {
-
-        setInterviewAnswers([]);
-
-        setCurrentPage("interview");
-    };
-
-
-    // ================================
-    // GO HOME
-    // ================================
-
-    const handleGoHome = () => {
-
-        setInterviewConfig(null);
-
-        setInterviewAnswers([]);
-
+    const handleLogout = () => {
+        setUser(null);
         setCurrentPage("home");
     };
 
 
+    /* ================================
+       INTERVIEW
+    ================================= */
+
+    const handleStartInterview = (config) => {
+        setInterviewConfig(config);
+        setInterviewAnswers([]);
+        setCurrentPage("room");
+    };
+
+    const handleFinishInterview = (answers) => {
+        setInterviewAnswers(answers);
+        setCurrentPage("results");
+    };
+
+    const handleRetakeInterview = () => {
+        setInterviewAnswers([]);
+        setCurrentPage("setup");
+    };
+
+
+    /* ================================
+       PAGE RENDER
+    ================================= */
+
     return (
         <>
-
-            {/* HOME */}
-
             {currentPage === "home" && (
                 <Home
-                    onStartInterview={handleStartSetup}
+                    onStartInterview={() =>
+                        setCurrentPage("setup")
+                    }
+                    onSignUp={() =>
+                        setCurrentPage("signup")
+                    }
+                    onSignIn={() =>
+                        setCurrentPage("signin")
+                    }
+                    user={user}
+                    onLogout={handleLogout}
                 />
             )}
 
 
-            {/* INTERVIEW SETUP */}
+            {currentPage === "signin" && (
+                <SignIn
+                    onLogin={handleLogin}
+                    onBack={() =>
+                        setCurrentPage("home")
+                    }
+                    onSignUp={() =>
+                        setCurrentPage("signup")
+                    }
+                />
+            )}
+
+
+            {currentPage === "signup" && (
+                <SignUp
+                    onSignUp={handleSignUp}
+                    onBack={() =>
+                        setCurrentPage("home")
+                    }
+                    onSignIn={() =>
+                        setCurrentPage("signin")
+                    }
+                />
+            )}
+
 
             {currentPage === "setup" && (
                 <InterviewSetup
-                    onBack={handleGoHome}
+                    onBack={() =>
+                        setCurrentPage("home")
+                    }
                     onStartInterview={handleStartInterview}
                 />
             )}
 
 
-            {/* INTERVIEW ROOM */}
-
-            {currentPage === "interview" && interviewConfig && (
+            {currentPage === "room" && (
                 <InterviewRoom
                     interviewConfig={interviewConfig}
                     onFinishInterview={handleFinishInterview}
@@ -111,20 +124,18 @@ function App() {
             )}
 
 
-            {/* RESULTS */}
-
             {currentPage === "results" && (
                 <InterviewResults
                     interviewConfig={interviewConfig}
                     interviewAnswers={interviewAnswers}
                     onRetake={handleRetakeInterview}
-                    onHome={handleGoHome}
+                    onHome={() =>
+                        setCurrentPage("home")
+                    }
                 />
             )}
-
         </>
     );
 }
 
 export default App;
-
