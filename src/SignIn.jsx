@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import "./SignIn.css";
 
 function SignIn({ onLogin, onBack, onSignUp }) {
     const [email, setEmail] = useState("");

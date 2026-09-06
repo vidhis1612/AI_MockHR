@@ -1,85 +1,130 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 
 import Home from "./pages/Home";
 import InterviewSetup from "./InterviewSetup";
-import SignUp from "./SignUp";
-import SignIn from "./SignIn";
+import InterviewRoom from "./InterviewRoom";
+import InterviewResults from "./InterviewResults";
 
 function App() {
+
     const [currentPage, setCurrentPage] = useState("home");
-    const [user, setUser] = useState(null);
 
-    useEffect(() => {
-        const loggedInUser = localStorage.getItem("mockhr_logged_in");
+    const [interviewConfig, setInterviewConfig] = useState(null);
 
-        if (loggedInUser) {
-            setUser(JSON.parse(loggedInUser));
-        }
-    }, []);
+    const [interviewAnswers, setInterviewAnswers] = useState([]);
 
-    const handleSignUp = (userData) => {
-        setUser(userData);
+    // ================================
+    // START INTERVIEW SETUP
+    // ================================
 
-        localStorage.setItem(
-            "mockhr_logged_in",
-            JSON.stringify(userData)
-        );
+    const handleStartSetup = () => {
+        setCurrentPage("setup");
+    };
+
+
+    // ================================
+    // START ACTUAL INTERVIEW
+    // ================================
+
+    const handleStartInterview = (config) => {
+
+        console.log("Starting interview with:", config);
+
+        setInterviewConfig(config);
+
+        setInterviewAnswers([]);
+
+        setCurrentPage("interview");
+    };
+
+
+    // ================================
+    // FINISH INTERVIEW
+    // ================================
+
+    const handleFinishInterview = (answers) => {
+
+        console.log("Interview completed:", answers);
+
+        setInterviewAnswers(answers);
+
+        setCurrentPage("results");
+    };
+
+
+    // ================================
+    // RETAKE INTERVIEW
+    // ================================
+
+    const handleRetakeInterview = () => {
+
+        setInterviewAnswers([]);
+
+        setCurrentPage("interview");
+    };
+
+
+    // ================================
+    // GO HOME
+    // ================================
+
+    const handleGoHome = () => {
+
+        setInterviewConfig(null);
+
+        setInterviewAnswers([]);
 
         setCurrentPage("home");
     };
 
-    const handleLogin = (userData) => {
-        setUser(userData);
-
-        localStorage.setItem(
-            "mockhr_logged_in",
-            JSON.stringify(userData)
-        );
-
-        setCurrentPage("home");
-    };
-
-    const handleLogout = () => {
-        setUser(null);
-        localStorage.removeItem("mockhr_logged_in");
-        setCurrentPage("home");
-    };
 
     return (
         <>
+
+            {/* HOME */}
+
             {currentPage === "home" && (
                 <Home
-                    onStartInterview={() => setCurrentPage("setup")}
-                    onSignUp={() => setCurrentPage("signup")}
-                    onSignIn={() => setCurrentPage("signin")}
-                    user={user}
-                    onLogout={handleLogout}
+                    onStartInterview={handleStartSetup}
                 />
             )}
 
-            {currentPage === "signup" && (
-                <SignUp
-                    onSignUp={handleSignUp}
-                    onBack={() => setCurrentPage("home")}
-                    onSignIn={() => setCurrentPage("signin")}
-                />
-            )}
 
-            {currentPage === "signin" && (
-                <SignIn
-                    onLogin={handleLogin}
-                    onBack={() => setCurrentPage("home")}
-                    onSignUp={() => setCurrentPage("signup")}
-                />
-            )}
+            {/* INTERVIEW SETUP */}
 
             {currentPage === "setup" && (
                 <InterviewSetup
-                    onBack={() => setCurrentPage("home")}
+                    onBack={handleGoHome}
+                    onStartInterview={handleStartInterview}
                 />
             )}
+
+
+            {/* INTERVIEW ROOM */}
+
+            {currentPage === "interview" && interviewConfig && (
+                <InterviewRoom
+                    interviewConfig={interviewConfig}
+                    onFinishInterview={handleFinishInterview}
+                />
+            )}
+
+
+            {/* RESULTS */}
+
+            {currentPage === "results" && (
+                <InterviewResults
+                    interviewConfig={interviewConfig}
+                    interviewAnswers={interviewAnswers}
+                    onRetake={handleRetakeInterview}
+                    onHome={handleGoHome}
+                />
+            )}
+
         </>
     );
 }
 
 export default App;
+

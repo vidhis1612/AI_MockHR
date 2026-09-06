@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { useState } from "react";
+import "./InterviewSetup.css";
 
 function InterviewSetup({ onBack, onStartInterview }) {
     const [jobRole, setJobRole] = useState("");

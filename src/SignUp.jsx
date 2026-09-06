@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import "./SignUp.css";
 
 function SignUp({ onSignUp, onBack, onSignIn }) {
     const [name, setName] = useState("");

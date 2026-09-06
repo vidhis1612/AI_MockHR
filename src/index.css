@@ -441,3 +441,957 @@ footer {
         font-size: 28px;
     }
 }
+
+/* =========================================
+   PROFILE MENU
+========================================= */
+
+.profile-menu {
+    position: absolute;
+    top: 85px;
+    right: 8%;
+
+    width: 320px;
+
+    padding: 22px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+
+    box-shadow:
+        0 20px 50px rgba(15, 23, 42, 0.14),
+        0 5px 15px rgba(15, 23, 42, 0.06);
+
+    z-index: 1000;
+}
+
+/* =========================================
+   PROFILE HEADER
+========================================= */
+
+.profile-header {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+}
+
+.profile-avatar-large {
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: linear-gradient(
+        135deg,
+        #6366f1,
+        #7c3aed
+    );
+
+    color: #ffffff;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.profile-header h3 {
+    margin: 0 0 4px;
+
+    color: #111827;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.profile-header p {
+    margin: 0;
+
+    color: #6b7280;
+
+    font-size: 13px;
+
+    word-break: break-word;
+}
+
+/* =========================================
+   DIVIDER
+========================================= */
+
+.profile-divider {
+    width: 100%;
+    height: 1px;
+
+    margin: 18px 0;
+
+    background: #e5e7eb;
+}
+
+/* =========================================
+   PROFILE STAT
+========================================= */
+
+.profile-stat {
+    margin-bottom: 16px;
+}
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 9px;
+
+    color: #4b5563;
+
+    font-size: 14px;
+}
+
+.stat-top strong {
+    color: #111827;
+
+    font-size: 15px;
+}
+
+/* =========================================
+   PROGRESS BAR
+========================================= */
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+
+    overflow: hidden;
+
+    border-radius: 999px;
+
+    background: #eef0f6;
+}
+
+.progress-fill {
+    height: 100%;
+
+    border-radius: 999px;
+
+    background: linear-gradient(
+        90deg,
+        #6366f1,
+        #8b5cf6
+    );
+}
+
+/* =========================================
+   INTERVIEWS COMPLETED
+========================================= */
+
+.interview-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    color: #4b5563;
+
+    font-size: 14px;
+}
+
+.interview-stat strong {
+    color: #111827;
+
+    font-size: 15px;
+}
+
+/* =========================================
+   LOGOUT BUTTON
+========================================= */
+
+.logout-button {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 11px 16px;
+
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    color: #dc2626;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.logout-button:hover {
+    background: #fef2f2;
+
+    border-color: #fca5a5;
+
+    box-shadow:
+        0 5px 15px rgba(220, 38, 38, 0.10);
+}
+
+/* =========================================
+   LOGOUT CONFIRMATION OVERLAY
+========================================= */
+
+.logout-overlay {
+    position: fixed;
+
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(15, 23, 42, 0.45);
+
+    backdrop-filter: blur(5px);
+
+    z-index: 2000;
+}
+
+/* =========================================
+   LOGOUT CONFIRMATION CARD
+========================================= */
+
+.logout-confirm {
+    width: 100%;
+    max-width: 400px;
+
+    padding: 32px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border-radius: 18px;
+
+    text-align: center;
+
+    box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.20);
+}
+
+.logout-icon {
+    width: 58px;
+    height: 58px;
+
+    margin: 0 auto 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #fef2f2;
+
+    font-size: 26px;
+}
+
+.logout-confirm h2 {
+    margin: 0 0 10px;
+
+    color: #111827;
+
+    font-size: 24px;
+}
+
+.logout-confirm p {
+    margin: 0 auto 25px;
+
+    max-width: 320px;
+
+    color: #6b7280;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   LOGOUT ACTIONS
+========================================= */
+
+.logout-actions {
+    display: flex;
+
+    gap: 12px;
+}
+
+.cancel-logout,
+.confirm-logout {
+    flex: 1;
+
+    height: 44px;
+
+    border-radius: 9px;
+
+    font-family: inherit;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.cancel-logout {
+    border: 1px solid #d1d5db;
+
+    background: #ffffff;
+
+    color: #374151;
+}
+
+.cancel-logout:hover {
+    background: #f9fafb;
+}
+
+.confirm-logout {
+    border: none;
+
+    background: #dc2626;
+
+    color: #ffffff;
+}
+
+.confirm-logout:hover {
+    background: #b91c1c;
+
+    box-shadow:
+        0 6px 15px rgba(220, 38, 38, 0.20);
+}
+
+/* =========================================
+   PROFILE AVATAR
+========================================= */
+
+.profile-avatar {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background: linear-gradient(
+        135deg,
+        #6366f1,
+        #7c3aed
+    );
+
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 15px rgba(99, 102, 241, 0.25);
+}
+
+.profile-avatar:hover {
+    box-shadow:
+        0 8px 20px rgba(99, 102, 241, 0.35);
+}
+
+/* =========================================
+   AUTH BUTTONS
+========================================= */
+
+.auth-buttons {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+}
+
+.signup-btn,
+.signin-btn {
+    padding: 10px 20px;
+
+    border-radius: 8px;
+
+    font-family: inherit;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.signup-btn {
+    border: 1px solid #6366f1;
+
+    background: #ffffff;
+
+    color: #6366f1;
+}
+
+.signup-btn:hover {
+    background: #f5f3ff;
+}
+
+.signin-btn {
+    border: none;
+
+    background: #6366f1;
+
+    color: #ffffff;
+
+    box-shadow:
+        0 5px 15px rgba(99, 102, 241, 0.20);
+}
+
+.signin-btn:hover {
+    background: #4f46e5;
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+    .profile-menu {
+        top: 70px;
+        right: 15px;
+        left: 15px;
+
+        width: auto;
+    }
+
+    .logout-confirm {
+        padding: 26px 20px;
+    }
+
+    .logout-actions {
+        flex-direction: column;
+    }
+
+    .cancel-logout,
+    .confirm-logout {
+        width: 100%;
+    }
+
+    .auth-buttons {
+        gap: 6px;
+    }
+
+    .signup-btn,
+    .signin-btn {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+}
+
+/* =========================================
+   AI MOCKHR — INTERVIEW ROOM
+   ========================================= */
+
+.interview-page {
+    min-height: 100vh;
+    width: 100%;
+
+    background:
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(214, 173, 91, 0.08),
+            transparent 45%
+        ),
+        #090b0f;
+
+    color: #fafafa;
+
+    font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+}
+
+
+/* =========================================
+   HEADER
+   ========================================= */
+
+.interview-header {
+    height: 78px;
+
+    padding: 0 7%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: rgba(12, 16, 21, 0.92);
+
+    border-bottom: 1px solid #252b33;
+
+    backdrop-filter: blur(12px);
+
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+
+/* Logo */
+
+.interview-logo {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+
+    color: #f5f3ef;
+}
+
+.interview-logo span {
+    color: #d6ad5b;
+}
+
+
+/* Question counter */
+
+.question-counter {
+    color: #9da3ac;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    letter-spacing: 0.3px;
+}
+
+
+/* =========================================
+   PROGRESS BAR
+   ========================================= */
+
+.interview-progress {
+    width: 100%;
+    height: 4px;
+
+    background: #171b21;
+
+    overflow: hidden;
+}
+
+.interview-progress-fill {
+    height: 100%;
+
+    background:
+        linear-gradient(
+            90deg,
+            #b98d43,
+            #d6ad5b,
+            #e4bf70
+        );
+
+    box-shadow:
+        0 0 12px rgba(214, 173, 91, 0.4);
+}
+
+
+/* =========================================
+   MAIN CONTAINER
+   ========================================= */
+
+.interview-container {
+    width: min(900px, 90%);
+
+    margin: 0 auto;
+
+    padding: 65px 0 80px;
+}
+
+
+/* =========================================
+   INTERVIEW INFO
+   ========================================= */
+
+.interview-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 55px;
+
+    flex-wrap: wrap;
+}
+
+.interview-info span {
+    padding: 7px 13px;
+
+    border: 1px solid #2b323b;
+
+    border-radius: 999px;
+
+    background: #11161c;
+
+    color: #aeb4bd;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   AI INTERVIEWER
+   ========================================= */
+
+.ai-interviewer {
+    text-align: center;
+
+    max-width: 800px;
+
+    margin: 0 auto 50px;
+
+    padding: 45px 35px;
+
+    border: 1px solid #292f38;
+
+    border-radius: 22px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #171c23,
+            #11151b
+        );
+
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.35),
+        0 0 40px rgba(214, 173, 91, 0.025);
+}
+
+
+/* AI Avatar */
+
+.ai-avatar {
+    width: 75px;
+    height: 75px;
+
+    margin: 0 auto 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            #252b34,
+            #11151b
+        );
+
+    border: 1px solid #3a414b;
+
+    font-size: 38px;
+
+    box-shadow:
+        0 0 30px rgba(214, 173, 91, 0.08);
+}
+
+
+/* AI label */
+
+.ai-label {
+    margin: 0 0 15px;
+
+    color: #d6ad5b;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 2px;
+}
+
+
+/* Question */
+
+.ai-interviewer h1 {
+    margin: 0;
+
+    color: #f5f3ef;
+
+    font-size: clamp(25px, 4vw, 38px);
+
+    line-height: 1.3;
+
+    letter-spacing: -0.8px;
+
+    font-weight: 750;
+}
+
+
+/* =========================================
+   ANSWER SECTION
+   ========================================= */
+
+.answer-section {
+    width: 100%;
+
+    max-width: 800px;
+
+    margin: 0 auto;
+}
+
+.answer-section textarea {
+    width: 100%;
+
+    min-height: 180px;
+
+    resize: vertical;
+
+    padding: 20px;
+
+    border: 1px solid #2b323b;
+
+    border-radius: 14px;
+
+    outline: none;
+
+    background: #0d1116;
+
+    color: #f5f3ef;
+
+    font-family: inherit;
+
+    font-size: 15px;
+
+    line-height: 1.6;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.answer-section textarea::placeholder {
+    color: #666d76;
+}
+
+.answer-section textarea:focus {
+    border-color: #d6ad5b;
+
+    box-shadow:
+        0 0 0 3px rgba(214, 173, 91, 0.08);
+}
+
+
+/* =========================================
+   SUBMIT BUTTON
+   ========================================= */
+
+.submit-answer-btn {
+    width: 100%;
+
+    margin-top: 15px;
+
+    padding: 15px 22px;
+
+    border: none;
+
+    border-radius: 11px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #d6ad5b,
+            #b98d43
+        );
+
+    color: #0b0d10;
+
+    font-family: inherit;
+
+    font-size: 15px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 8px 25px rgba(214, 173, 91, 0.12);
+
+    transition:
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+}
+
+.submit-answer-btn:hover {
+    background:
+        linear-gradient(
+            135deg,
+            #e4bf70,
+            #c99a48
+        );
+
+    box-shadow:
+        0 12px 32px rgba(214, 173, 91, 0.2);
+}
+
+
+/* =========================================
+   QUESTION DOTS
+   ========================================= */
+
+.question-dots {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: 9px;
+
+    margin-top: 35px;
+}
+
+.question-dot {
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+
+    background: #303640;
+
+    border: 1px solid #424953;
+
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease;
+}
+
+.question-dot.active {
+    width: 11px;
+    height: 11px;
+
+    background: #d6ad5b;
+
+    border-color: #d6ad5b;
+
+    box-shadow:
+        0 0 12px rgba(214, 173, 91, 0.45);
+}
+
+.question-dot.completed {
+    background: #9a783e;
+
+    border-color: #9a783e;
+}
+
+
+/* =========================================
+   ERROR
+   ========================================= */
+
+.interview-error {
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    padding: 30px;
+
+    background: #090b0f;
+
+    color: #fafafa;
+}
+
+.interview-error h1 {
+    color: #f5f3ef;
+
+    margin-bottom: 10px;
+}
+
+.interview-error p {
+    color: #8d949e;
+}
+
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 700px) {
+
+    .interview-header {
+        height: 68px;
+
+        padding: 0 5%;
+    }
+
+    .interview-logo {
+        font-size: 21px;
+    }
+
+    .question-counter {
+        font-size: 12px;
+    }
+
+    .interview-container {
+        width: 92%;
+
+        padding: 45px 0 60px;
+    }
+
+    .interview-info {
+        margin-bottom: 35px;
+    }
+
+    .ai-interviewer {
+        padding: 35px 22px;
+
+        border-radius: 18px;
+    }
+
+    .ai-avatar {
+        width: 65px;
+        height: 65px;
+
+        font-size: 32px;
+    }
+
+    .ai-interviewer h1 {
+        font-size: 25px;
+    }
+
+    .answer-section textarea {
+        min-height: 160px;
+    }
+}

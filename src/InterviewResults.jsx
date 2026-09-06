@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import "./InterviewResults.css";
 
 function InterviewResults({
     interviewConfig,
