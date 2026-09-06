@@ -1,0 +1,412 @@
+/* =========================================
+   INTERVIEW RESULTS PAGE
+========================================= */
+
+.results-page {
+    min-height: 100vh;
+    background: #f7f8fc;
+    padding-bottom: 70px;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.results-header {
+    height: 72px;
+    padding: 0 60px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.results-logo {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.results-logo span {
+    color: #6366f1;
+}
+
+.results-header-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+
+/* =========================================
+   MAIN CONTAINER
+========================================= */
+
+.results-container {
+    width: 90%;
+    max-width: 950px;
+    margin: 55px auto;
+}
+
+
+/* =========================================
+   TITLE
+========================================= */
+
+.results-title {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.results-label {
+    color: #6366f1;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.results-title h1 {
+    margin: 0;
+    font-size: 42px;
+    color: #111827;
+}
+
+.results-title p:last-child {
+    margin-top: 12px;
+    color: #6b7280;
+    font-size: 16px;
+}
+
+
+/* =========================================
+   OVERALL SCORE
+========================================= */
+
+.overall-score-card {
+    background: white;
+    border-radius: 22px;
+    padding: 40px;
+
+    display: flex;
+    align-items: center;
+    gap: 45px;
+
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.06);
+
+    margin-bottom: 45px;
+}
+
+.score-circle {
+    width: 150px;
+    height: 150px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    background: #eef2ff;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    color: #6366f1;
+}
+
+.score-number {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.score-circle span {
+    font-size: 14px;
+    color: #818cf8;
+    margin-top: 5px;
+}
+
+.score-info h2 {
+    margin: 0 0 10px;
+    color: #111827;
+    font-size: 26px;
+}
+
+.score-info p {
+    max-width: 550px;
+    color: #6b7280;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.performance-badge {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 20px;
+
+    background: #eef2ff;
+    color: #6366f1;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   PERFORMANCE
+========================================= */
+
+.performance-section {
+    margin-bottom: 45px;
+}
+
+.performance-section h2 {
+    margin-bottom: 8px;
+    font-size: 27px;
+    color: #111827;
+}
+
+.results-description {
+    color: #6b7280;
+    margin-bottom: 25px;
+}
+
+.performance-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+
+/* =========================================
+   PERFORMANCE CARDS
+========================================= */
+
+.performance-card {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+
+    transition: box-shadow 0.25s ease;
+}
+
+.performance-card:hover {
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.09);
+}
+
+.performance-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.performance-icon {
+    font-size: 28px;
+}
+
+.performance-score {
+    font-size: 30px;
+    font-weight: 800;
+    color: #6366f1;
+}
+
+.performance-card h3 {
+    margin: 15px 0;
+    color: #374151;
+    font-size: 16px;
+}
+
+
+/* SCORE BAR */
+
+.score-bar {
+    height: 8px;
+    width: 100%;
+
+    background: #eef2ff;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.score-fill {
+    height: 100%;
+    background: #6366f1;
+    border-radius: 10px;
+}
+
+
+/* =========================================
+   FEEDBACK
+========================================= */
+
+.feedback-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+
+    margin-bottom: 40px;
+}
+
+.feedback-card {
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+}
+
+.feedback-icon {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.feedback-card h2 {
+    color: #111827;
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+.feedback-card ul {
+    padding-left: 20px;
+    margin: 0;
+}
+
+.feedback-card li {
+    color: #6b7280;
+    margin-bottom: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   INTERVIEW SUMMARY
+========================================= */
+
+.interview-summary {
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+
+    margin-bottom: 35px;
+}
+
+.interview-summary h2 {
+    margin-top: 0;
+    color: #111827;
+}
+
+.summary-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.summary-details div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.summary-details span {
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+.summary-details strong {
+    color: #374151;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.results-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.retake-btn,
+.home-results-btn {
+    padding: 14px 25px;
+
+    border-radius: 10px;
+    border: none;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.retake-btn {
+    background: #6366f1;
+    color: white;
+}
+
+.home-results-btn {
+    background: white;
+    color: #6366f1;
+    border: 1px solid #c7d2fe;
+}
+
+.retake-btn:hover {
+    background: #4f46e5;
+}
+
+.home-results-btn:hover {
+    background: #eef2ff;
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+
+    .results-header {
+        padding: 0 20px;
+    }
+
+    .results-container {
+        width: 92%;
+        margin-top: 35px;
+    }
+
+    .results-title h1 {
+        font-size: 32px;
+    }
+
+    .overall-score-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 30px 20px;
+    }
+
+    .performance-grid,
+    .feedback-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-details {
+        grid-template-columns: 1fr;
+    }
+
+    .results-actions {
+        flex-direction: column;
+    }
+
+    .retake-btn,
+    .home-results-btn {
+        width: 100%;
+    }
+}
