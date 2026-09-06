@@ -7,6 +7,7 @@ function Home({
     onSignIn,
     user,
     onLogout,
+    interviewStats,
 }) {
     const [showProfile, setShowProfile] = useState(false);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -154,7 +155,7 @@ function Home({
                                 </span>
 
                                 <strong>
-                                    78%
+                                    {interviewStats?.progress || 0}%
                                 </strong>
                             </div>
 
@@ -166,7 +167,7 @@ function Home({
                                         width: 0
                                     }}
                                     animate={{
-                                        width: "78%"
+                                        width: `${interviewStats?.progress || 0}%`
                                     }}
                                     transition={{
                                         duration: 0.8,
@@ -181,20 +182,7 @@ function Home({
 
                         {/* Interviews */}
 
-                        <div className="profile-stat interview-stat">
-
-                            <span>
-                                🎯 Interviews Completed
-                            </span>
-
-                            <strong>
-                                12
-                            </strong>
-
-                        </div>
-
-
-                        <div className="profile-divider"></div>
+                        
 
 
                         {/* Logout */}
