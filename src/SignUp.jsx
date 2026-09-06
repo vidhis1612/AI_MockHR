@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import { supabase } from "./supabase";
 import "./SignUp.css";
 
 function SignUp({ onSignUp, onBack, onSignIn }) {
@@ -7,11 +8,16 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-    const [error, setError] = useState("");
 
-    const handleSubmit = (e) => {
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
         setError("");
+        setSuccess("");
 
         if (!name || !email || !password || !confirmPassword) {
             setError("Please fill in all fields.");
@@ -28,13 +34,47 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
             return;
         }
 
-        // Temporary local/demo account creation
-        const user = {
-            name,
-            email,
-        };
+        try {
+            setLoading(true);
 
-        onSignUp(user);
+            const { data, error: signUpError } =
+                await supabase.auth.signUp({
+                    email: email.trim().toLowerCase(),
+                    password,
+                    options: {
+                        data: {
+                            name: name.trim(),
+                        },
+                    },
+                });
+
+            if (signUpError) {
+                setError(signUpError.message);
+                return;
+            }
+
+            /*
+             * If email confirmation is enabled,
+             * Supabase creates the account but does not
+             * immediately log the user in.
+             */
+            if (!data.session) {
+                setSuccess(
+                    "Account created successfully! Please check your email and confirm your account before signing in."
+                );
+                return;
+            }
+
+            // User is immediately logged in
+            if (data.user) {
+                onSignUp(data.user);
+            }
+        } catch (err) {
+            console.error("Sign up error:", err);
+            setError("Something went wrong. Please try again.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -66,6 +106,16 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                         animate={{ opacity: 1, y: 0 }}
                     >
                         {error}
+                    </motion.div>
+                )}
+
+                {success && (
+                    <motion.div
+                        className="auth-success"
+                        initial={{ opacity: 0, y: -5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                    >
+                        {success}
                     </motion.div>
                 )}
 
@@ -110,17 +160,22 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                             type="password"
                             placeholder="Confirm your password"
                             value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            onChange={(e) =>
+                                setConfirmPassword(e.target.value)
+                            }
                         />
                     </div>
 
                     <motion.button
                         type="submit"
                         className="auth-submit"
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.97 }}
+                        disabled={loading}
+                        whileHover={{ scale: loading ? 1 : 1.02 }}
+                        whileTap={{ scale: loading ? 1 : 0.97 }}
                     >
-                        Create Account →
+                        {loading
+                            ? "Creating Account..."
+                            : "Create Account →"}
                     </motion.button>
                 </form>
 
