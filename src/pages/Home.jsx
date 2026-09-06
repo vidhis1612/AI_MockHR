@@ -182,7 +182,86 @@ function Home({
 
                         {/* Interviews */}
 
+                        {/* Interviews Completed */}
+                        <div className="profile-stat interview-stat">
+                            <span>
+                                🎯 Interviews Completed
+                            </span>
+                            
+                            <strong>
+                                {interviewStats?.totalInterviews || 0}
+                            </strong>
+
+                        </div>
                         
+                        
+                        {/* Average Score */}
+                        <div className="profile-stat interview-stat">
+                            
+                            <span>
+                                ⭐ Average Score
+                            </span>
+                            
+                            <strong>
+                                {interviewStats?.averageScore || 0}/100
+                            </strong>
+                            
+                        </div>
+                        
+                        
+                        {/* Best Score */}
+                        <div className="profile-stat interview-stat">
+                            
+                            <span>
+                                🏆 Best Score 
+                            </span>
+                            
+                            <strong>
+                                {interviewStats?.bestScore || 0}/100
+                            </strong>
+                            
+                        </div>
+                        
+                        
+                        {/* Latest Score */}
+                        <div className="profile-stat interview-stat">
+                            
+                            <span>
+                                📊 Latest Score
+                            </span>
+                            
+                            <strong>
+                                {interviewStats?.latestScore || 0}/100
+                            </strong>
+                        </div>
+                        
+                        
+                        {/* Performance */}
+                        <div className="profile-stat interview-stat">
+                            
+                            <span>
+                                📈 Performance
+                            </span>
+                            
+                            <strong>
+                                {interviewStats?.performanceStatus || "Not started"}
+                            </strong>
+                            </div>
+                            
+                            
+                            {/* Trend */}
+                            <div className="profile-stat interview-stat">
+                                
+                                <span>
+                                    🔥 Trend
+                                </span>
+                                
+                                <strong>
+                                    {interviewStats?.trend || "—"}
+                                </strong>
+                            </div>
+                            
+                        <div className="profile-divider"></div>
 
 
                         {/* Logout */}
