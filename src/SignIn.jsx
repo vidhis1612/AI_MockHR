@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { motion } from "motion/react";
+import { supabase } from "./supabase";
 import "./SignIn.css";
 
 function SignIn({ onLogin, onBack, onSignUp }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [error, setError] = useState("");
 
-    const handleSubmit = (e) => {
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
         setError("");
 
         if (!email || !password) {
@@ -16,12 +20,31 @@ function SignIn({ onLogin, onBack, onSignUp }) {
             return;
         }
 
-        // Temporary local/demo login
-        const user = {
-            email,
-        };
+        try {
+            setLoading(true);
 
-        onLogin(user);
+            const { data, error: signInError } =
+                await supabase.auth.signInWithPassword({
+                    email: email.trim().toLowerCase(),
+                    password,
+                });
+
+            if (signInError) {
+                setError(
+                    "Invalid email or password. Please check your details or sign up first."
+                );
+                return;
+            }
+
+            if (data.user) {
+                onLogin(data.user);
+            }
+        } catch (err) {
+            console.error("Sign in error:", err);
+            setError("Something went wrong. Please try again.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -83,7 +106,9 @@ function SignIn({ onLogin, onBack, onSignUp }) {
                         <button
                             type="button"
                             onClick={() =>
-                                alert("Password reset will be added later.")
+                                alert(
+                                    "Password reset will be added later."
+                                )
                             }
                         >
                             Forgot password?
@@ -93,10 +118,15 @@ function SignIn({ onLogin, onBack, onSignUp }) {
                     <motion.button
                         type="submit"
                         className="auth-submit"
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.97 }}
+                        disabled={loading}
+                        whileHover={{
+                            scale: loading ? 1 : 1.02,
+                        }}
+                        whileTap={{
+                            scale: loading ? 1 : 0.97,
+                        }}
                     >
-                        Sign In →
+                        {loading ? "Signing In..." : "Sign In →"}
                     </motion.button>
                 </form>
 
