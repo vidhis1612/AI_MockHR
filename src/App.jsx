@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Home from "./pages/Home";
 import InterviewSetup from "./InterviewSetup";
@@ -6,15 +6,52 @@ import InterviewRoom from "./InterviewRoom";
 import InterviewResults from "./InterviewResults";
 import SignIn from "./SignIn";
 import SignUp from "./SignUp";
+import { supabase } from "./supabase";
 
 function App() {
     const [currentPage, setCurrentPage] = useState("home");
 
     const [user, setUser] = useState(null);
 
+    const [authLoading, setAuthLoading] = useState(true);
+
     const [interviewConfig, setInterviewConfig] = useState(null);
 
     const [interviewAnswers, setInterviewAnswers] = useState([]);
+
+    /* =========================================
+       AUTH SESSION
+    ========================================= */
+
+    useEffect(() => {
+        let mounted = true;
+
+        const loadSession = async () => {
+            const { data, error } = await supabase.auth.getSession();
+
+            if (error) {
+                console.error("Could not load Supabase session:", error);
+            }
+
+            if (mounted) {
+                setUser(data.session?.user ?? null);
+                setAuthLoading(false);
+            }
+        };
+
+        loadSession();
+
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => {
+            setUser(session?.user ?? null);
+        });
+
+        return () => {
+            mounted = false;
+            subscription.unsubscribe();
+        };
+    }, []);
 
     /* =========================================
        INTERVIEW HISTORY
@@ -31,7 +68,6 @@ function App() {
         }
     });
 
-
     /* =========================================
        AUTH
     ========================================= */
@@ -41,18 +77,22 @@ function App() {
         setCurrentPage("home");
     };
 
-
     const handleSignUp = (userData) => {
         setUser(userData);
         setCurrentPage("home");
     };
 
+    const handleLogout = async () => {
+        const { error } = await supabase.auth.signOut();
 
-    const handleLogout = () => {
+        if (error) {
+            console.error("Sign out error:", error);
+            return;
+        }
+
         setUser(null);
         setCurrentPage("home");
     };
-
 
     /* =========================================
        START INTERVIEW
@@ -64,69 +104,46 @@ function App() {
         setCurrentPage("room");
     };
 
-
     /* =========================================
        FINISH INTERVIEW
     ========================================= */
 
     const handleFinishInterview = (answers) => {
-
         setInterviewAnswers(answers);
 
-        /*
-         * Current InterviewResults uses 82 as
-         * the overall score.
-         *
-         * We save that result into history.
-         */
         const overallScore = 82;
 
         const newInterview = {
             id: Date.now(),
-
             score: overallScore,
-
             jobRole:
                 interviewConfig?.jobRole ||
                 "Not specified",
-
             interviewType:
                 interviewConfig?.interviewType ||
                 "Not specified",
-
             experience:
                 interviewConfig?.experience ||
                 "Not specified",
-
             questionsAnswered:
                 answers?.length || 0,
-
             date: new Date().toISOString(),
         };
-
 
         const updatedHistory = [
             ...interviewHistory,
             newInterview,
         ];
 
-
         setInterviewHistory(updatedHistory);
 
-
-        /*
-         * Save permanently in browser
-         * so refresh doesn't delete progress.
-         */
         localStorage.setItem(
             "aiMockHR_interviewHistory",
             JSON.stringify(updatedHistory)
         );
 
-
         setCurrentPage("results");
     };
-
 
     /* =========================================
        RETAKE
@@ -137,13 +154,11 @@ function App() {
         setCurrentPage("setup");
     };
 
-
     /* =========================================
        CALCULATE USER STATISTICS
     ========================================= */
 
     const totalInterviews = interviewHistory.length;
-
 
     const averageScore =
         totalInterviews > 0
@@ -156,7 +171,6 @@ function App() {
             )
             : 0;
 
-
     const bestScore =
         totalInterviews > 0
             ? Math.max(
@@ -166,7 +180,6 @@ function App() {
             )
             : 0;
 
-
     const latestScore =
         totalInterviews > 0
             ? interviewHistory[
@@ -174,21 +187,8 @@ function App() {
             ].score
             : 0;
 
-
-    /*
-     * Progress is based on average performance.
-     *
-     * No interviews = 0%
-     * 60 average = 60%
-     * 85 average = 85%
-     * etc.
-     */
     const progress = averageScore;
 
-
-    /*
-     * Performance status
-     */
     let performanceStatus = "Not started";
 
     if (totalInterviews > 0) {
@@ -203,15 +203,9 @@ function App() {
         }
     }
 
-
-    /*
-     * Compare latest interview with
-     * previous interview.
-     */
     let trend = "—";
 
     if (interviewHistory.length >= 2) {
-
         const previousScore =
             interviewHistory[
                 interviewHistory.length - 2
@@ -226,7 +220,6 @@ function App() {
         }
     }
 
-
     const interviewStats = {
         totalInterviews,
         averageScore,
@@ -237,10 +230,13 @@ function App() {
         trend,
     };
 
-
     /* =========================================
        PAGE RENDER
     ========================================= */
+
+    if (authLoading) {
+        return null;
+    }
 
     return (
         <>
@@ -249,90 +245,71 @@ function App() {
                     onStartInterview={() =>
                         setCurrentPage("setup")
                     }
-
                     onSignUp={() =>
                         setCurrentPage("signup")
                     }
-
                     onSignIn={() =>
                         setCurrentPage("signin")
                     }
-
                     user={user}
-
                     onLogout={handleLogout}
-
                     interviewStats={interviewStats}
                 />
             )}
 
-
             {currentPage === "signin" && (
                 <SignIn
                     onLogin={handleLogin}
-
                     onBack={() =>
                         setCurrentPage("home")
                     }
-
                     onSignUp={() =>
                         setCurrentPage("signup")
                     }
                 />
             )}
 
-
             {currentPage === "signup" && (
                 <SignUp
                     onSignUp={handleSignUp}
-
                     onBack={() =>
                         setCurrentPage("home")
                     }
-
                     onSignIn={() =>
                         setCurrentPage("signin")
                     }
                 />
             )}
-
 
             {currentPage === "setup" && (
                 <InterviewSetup
                     onBack={() =>
                         setCurrentPage("home")
                     }
-
                     onStartInterview={
                         handleStartInterview
                     }
                 />
             )}
 
-
             {currentPage === "room" && (
                 <InterviewRoom
                     interviewConfig={interviewConfig}
-
                     onFinishInterview={
                         handleFinishInterview
                     }
                 />
             )}
 
-
             {currentPage === "results" && (
                 <InterviewResults
                     interviewConfig={interviewConfig}
-
                     interviewAnswers={
                         interviewAnswers
                     }
-
                     onRetake={
                         handleRetakeInterview
                     }
-
                     onHome={() =>
                         setCurrentPage("home")
                     }
