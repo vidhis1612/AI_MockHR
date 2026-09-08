@@ -15,9 +15,49 @@ function App() {
 
     const [authLoading, setAuthLoading] = useState(true);
 
+    const [authRedirectError, setAuthRedirectError] = useState("");
+
     const [interviewConfig, setInterviewConfig] = useState(null);
 
     const [interviewAnswers, setInterviewAnswers] = useState([]);
+
+    /* =========================================
+       AUTH REDIRECT ERRORS
+    ========================================= */
+
+    useEffect(() => {
+        const params = new URLSearchParams(
+            window.location.hash.startsWith("#")
+                ? window.location.hash.slice(1)
+                : window.location.hash
+        );
+
+        const errorCode = params.get("error_code");
+        const errorDescription = params.get("error_description");
+
+        if (!errorCode && !errorDescription) {
+            return;
+        }
+
+        let message =
+            errorDescription ||
+            "Authentication failed. Please try again.";
+
+        if (errorCode === "otp_expired") {
+            message =
+                "This confirmation link has expired or has already been used. Please resend the confirmation email and use the newest link.";
+        }
+
+        setAuthRedirectError(message);
+        setCurrentPage("signin");
+
+        // Remove the auth error from the address bar after reading it.
+        window.history.replaceState(
+            {},
+            document.title,
+            window.location.pathname + window.location.search
+        );
+    }, []);
 
     /* =========================================
        AUTH SESSION
@@ -266,6 +306,7 @@ function App() {
                     onSignUp={() =>
                         setCurrentPage("signup")
                     }
+                    initialError={authRedirectError}
                 />
             )}
 
