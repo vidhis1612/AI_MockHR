@@ -8,12 +8,15 @@ function SignIn({ onLogin, onBack, onSignUp }) {
     const [password, setPassword] = useState("");
 
     const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
+    const [resending, setResending] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         setError("");
+        setSuccess("");
 
         if (!email || !password) {
             setError("Please enter your email and password.");
@@ -30,9 +33,16 @@ function SignIn({ onLogin, onBack, onSignUp }) {
                 });
 
             if (signInError) {
-                setError(
-                    "Invalid email or password. Please check your details or sign up first."
-                );
+                console.error("Supabase sign-in error:", signInError);
+
+                if (signInError.message?.toLowerCase().includes("email not confirmed")) {
+                    setError(
+                        "Your email is not confirmed yet. Please check your inbox for the confirmation email."
+                    );
+                } else {
+                    setError("Invalid email or password. Please check your details.");
+                }
+
                 return;
             }
 
@@ -44,6 +54,39 @@ function SignIn({ onLogin, onBack, onSignUp }) {
             setError("Something went wrong. Please try again.");
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleResendConfirmation = async () => {
+        setError("");
+        setSuccess("");
+
+        if (!email.trim()) {
+            setError("Enter your email address first.");
+            return;
+        }
+
+        try {
+            setResending(true);
+
+            const { error: resendError } =
+                await supabase.auth.resend({
+                    type: "signup",
+                    email: email.trim().toLowerCase(),
+                });
+
+            if (resendError) {
+                console.error("Resend confirmation error:", resendError);
+                setError(resendError.message);
+                return;
+            }
+
+            setSuccess("Confirmation email sent. Please check your inbox and spam folder.");
+        } catch (err) {
+            console.error("Resend confirmation error:", err);
+            setError("Could not resend the confirmation email. Please try again later.");
+        } finally {
+            setResending(false);
         }
     };
 
@@ -79,6 +122,16 @@ function SignIn({ onLogin, onBack, onSignUp }) {
                     </motion.div>
                 )}
 
+                {success && (
+                    <motion.div
+                        className="auth-success"
+                        initial={{ opacity: 0, y: -5 }}
+                        animate={{ opacity: 1, y: 0 }}
+                    >
+                        {success}
+                    </motion.div>
+                )}
+
                 <form onSubmit={handleSubmit}>
                     <div className="auth-input-group">
                         <label>Email</label>
@@ -87,7 +140,10 @@ function SignIn({ onLogin, onBack, onSignUp }) {
                             type="email"
                             placeholder="Enter your email"
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                setError("");
+                            }}
                         />
                     </div>
 
@@ -98,20 +154,20 @@ function SignIn({ onLogin, onBack, onSignUp }) {
                             type="password"
                             placeholder="Enter your password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => {
+                                setPassword(e.target.value);
+                                setError("");
+                            }}
                         />
                     </div>
 
                     <div className="forgot-password">
                         <button
                             type="button"
-                            onClick={() =>
-                                alert(
-                                    "Password reset will be added later."
-                                )
-                            }
+                            onClick={handleResendConfirmation}
+                            disabled={resending}
                         >
-                            Forgot password?
+                            {resending ? "Sending..." : "Resend confirmation email"}
                         </button>
                     </div>
 
