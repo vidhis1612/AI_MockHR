@@ -1,16 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
 import "./SignIn.css";
 
-function SignIn({ onLogin, onBack, onSignUp }) {
+function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
-    const [error, setError] = useState("");
+    const [error, setError] = useState(initialError);
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
     const [resending, setResending] = useState(false);
+
+    useEffect(() => {
+        if (initialError) {
+            setError(initialError);
+        }
+    }, [initialError]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
