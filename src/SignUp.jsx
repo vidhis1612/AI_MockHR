@@ -19,7 +19,10 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
         setError("");
         setSuccess("");
 
-        if (!name || !email || !password || !confirmPassword) {
+        const cleanName = name.trim();
+        const cleanEmail = email.trim().toLowerCase();
+
+        if (!cleanName || !cleanEmail || !password || !confirmPassword) {
             setError("Please fill in all fields.");
             return;
         }
@@ -39,33 +42,34 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
 
             const { data, error: signUpError } =
                 await supabase.auth.signUp({
-                    email: email.trim().toLowerCase(),
+                    email: cleanEmail,
                     password,
                     options: {
                         data: {
-                            name: name.trim(),
+                            name: cleanName,
                         },
+                        emailRedirectTo: window.location.origin,
                     },
                 });
 
             if (signUpError) {
+                console.error("Supabase sign-up error:", signUpError);
                 setError(signUpError.message);
                 return;
             }
 
             /*
-             * If email confirmation is enabled,
-             * Supabase creates the account but does not
-             * immediately log the user in.
+             * When email confirmation is enabled, Supabase creates
+             * the account but does not immediately create a session.
              */
             if (!data.session) {
                 setSuccess(
-                    "Account created successfully! Please check your email and confirm your account before signing in."
+                    "Account created successfully! Please check your email and click the confirmation link before signing in."
                 );
                 return;
             }
 
-            // User is immediately logged in
+            // Email confirmation is disabled and the user is logged in immediately.
             if (data.user) {
                 onSignUp(data.user);
             }
