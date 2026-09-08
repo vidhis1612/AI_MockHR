@@ -18,7 +18,9 @@ function SignIn({ onLogin, onBack, onSignUp }) {
         setError("");
         setSuccess("");
 
-        if (!email || !password) {
+        const cleanEmail = email.trim().toLowerCase();
+
+        if (!cleanEmail || !password) {
             setError("Please enter your email and password.");
             return;
         }
@@ -28,7 +30,7 @@ function SignIn({ onLogin, onBack, onSignUp }) {
 
             const { data, error: signInError } =
                 await supabase.auth.signInWithPassword({
-                    email: email.trim().toLowerCase(),
+                    email: cleanEmail,
                     password,
                 });
 
@@ -61,7 +63,9 @@ function SignIn({ onLogin, onBack, onSignUp }) {
         setError("");
         setSuccess("");
 
-        if (!email.trim()) {
+        const cleanEmail = email.trim().toLowerCase();
+
+        if (!cleanEmail) {
             setError("Enter your email address first.");
             return;
         }
@@ -72,7 +76,10 @@ function SignIn({ onLogin, onBack, onSignUp }) {
             const { error: resendError } =
                 await supabase.auth.resend({
                     type: "signup",
-                    email: email.trim().toLowerCase(),
+                    email: cleanEmail,
+                    options: {
+                        emailRedirectTo: window.location.origin,
+                    },
                 });
 
             if (resendError) {
