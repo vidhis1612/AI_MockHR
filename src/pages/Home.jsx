@@ -482,7 +482,8 @@ function Home({
                     >
 
                         <motion.button
-                            onClick={onStartInterview}
+                        className="primary-btn"
+                        onClick={onStartInterview}
                             whileHover={{
                                 scale: 1.05,
                                 y: -2

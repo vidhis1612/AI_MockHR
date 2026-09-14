@@ -21,7 +21,9 @@ function InterviewSetup({ onBack, onStartInterview }) {
 
         console.log("Interview Configuration:", interviewConfig);
 
-        onStartInterview(interviewConfig);
+        if (typeof onStartInterview === "function") {
+            onStartInterview(interviewConfig);
+        }
     };
 
     return (
@@ -31,46 +33,39 @@ function InterviewSetup({ onBack, onStartInterview }) {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5 }}
         >
-
             <motion.div
                 className="setup-card"
                 initial={{
                     opacity: 0,
                     y: 50,
-                    scale: 0.95
+                    scale: 0.95,
                 }}
                 animate={{
                     opacity: 1,
                     y: 0,
-                    scale: 1
+                    scale: 1,
                 }}
                 transition={{
                     duration: 0.7,
-                    ease: "easeOut"
+                    ease: "easeOut",
                 }}
             >
-
-                {/* Back Button */}
                 <motion.button
+                    type="button"
                     className="back-button"
                     onClick={onBack}
-                    whileHover={{
-                        x: -5
-                    }}
-                    whileTap={{
-                        scale: 0.95
-                    }}
+                    whileHover={{ x: -5 }}
+                    whileTap={{ scale: 0.95 }}
                 >
                     ← Back
                 </motion.button>
 
-                {/* Heading */}
                 <motion.h1
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
                         duration: 0.6,
-                        delay: 0.2
+                        delay: 0.2,
                     }}
                 >
                     Set Up Your Interview
@@ -82,159 +77,185 @@ function InterviewSetup({ onBack, onStartInterview }) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{
                         duration: 0.6,
-                        delay: 0.3
+                        delay: 0.3,
                     }}
                 >
                     Tell us a little about the interview you want to practice.
                 </motion.p>
 
-                {/* Job Role */}
+                {/* JOB ROLE */}
                 <motion.div
                     className="form-group"
                     initial={{ opacity: 0, x: -30 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{
                         duration: 0.5,
-                        delay: 0.4
+                        delay: 0.4,
                     }}
                 >
-                    <label>Job Role</label>
+                    <label htmlFor="job-role">Job Role</label>
 
                     <select
+                        id="job-role"
                         value={jobRole}
                         onChange={(e) => setJobRole(e.target.value)}
                     >
-                        <option value="">
-                            Select a job role
-                        </option>
+                        <option value="">Select a job role</option>
 
-                        <option>
+                        <option value="Software Developer">
                             Software Developer
                         </option>
 
-                        <option>
+                        <option value="Frontend Developer">
                             Frontend Developer
                         </option>
 
-                        <option>
+                        <option value="Backend Developer">
                             Backend Developer
                         </option>
 
-                        <option>
+                        <option value="Data Analyst">
                             Data Analyst
                         </option>
 
-                        <option>
+                        <option value="Data Scientist">
                             Data Scientist
                         </option>
 
-                        <option>
+                        <option value="AI/ML Engineer">
                             AI/ML Engineer
                         </option>
                     </select>
                 </motion.div>
 
-                {/* Interview Type */}
+                {/* INTERVIEW TYPE */}
                 <motion.div
                     className="form-group"
                     initial={{ opacity: 0, x: -30 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{
                         duration: 0.5,
-                        delay: 0.5
+                        delay: 0.5,
                     }}
                 >
-                    <label>Interview Type</label>
+                    <label htmlFor="interview-type">
+                        Interview Type
+                    </label>
 
                     <select
+                        id="interview-type"
                         value={interviewType}
-                        onChange={(e) => setInterviewType(e.target.value)}
+                        onChange={(e) =>
+                            setInterviewType(e.target.value)
+                        }
                     >
                         <option value="">
                             Select interview type
                         </option>
 
-                        <option>
+                        <option value="HR Interview">
                             HR Interview
                         </option>
 
-                        <option>
+                        <option value="Technical Interview">
                             Technical Interview
                         </option>
 
-                        <option>
+                        <option value="Mixed Interview">
                             Mixed Interview
                         </option>
                     </select>
                 </motion.div>
 
-                {/* Experience */}
+                {/* EXPERIENCE */}
                 <motion.div
                     className="form-group"
                     initial={{ opacity: 0, x: -30 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{
                         duration: 0.5,
-                        delay: 0.6
+                        delay: 0.6,
                     }}
                 >
-                    <label>Experience Level</label>
+                    <label htmlFor="experience">
+                        Experience Level
+                    </label>
 
                     <select
+                        id="experience"
                         value={experience}
-                        onChange={(e) => setExperience(e.target.value)}
+                        onChange={(e) =>
+                            setExperience(e.target.value)
+                        }
                     >
                         <option value="">
                             Select experience level
                         </option>
 
-                        <option>
+                        <option value="Fresher">
                             Fresher
                         </option>
 
-                        <option>
+                        <option value="0–2 Years">
                             0–2 Years
                         </option>
 
-                        <option>
+                        <option value="2–5 Years">
                             2–5 Years
                         </option>
 
-                        <option>
+                        <option value="5+ Years">
                             5+ Years
                         </option>
                     </select>
                 </motion.div>
 
-                {/* Start Button */}
+                {/* START INTERVIEW */}
                 <motion.button
+                    type="button"
                     className="start-interview-btn"
                     onClick={handleStartInterview}
                     initial={{
                         opacity: 0,
-                        y: 20
+                        y: 20,
                     }}
                     animate={{
                         opacity: 1,
-                        y: 0
+                        y: 0,
                     }}
                     transition={{
                         duration: 0.6,
-                        delay: 0.8
+                        delay: 0.8,
                     }}
                     whileHover={{
-                        scale: 1.03,
-                        y: -2
+                        scale: 1.02,
+                        y: -3,
                     }}
                     whileTap={{
-                        scale: 0.97
+                        scale: 0.97,
                     }}
                 >
-                    Start Interview →
+                    <span className="button-text">
+                        Start Interview
+                    </span>
+
+                    <motion.span
+                        className="start-arrow"
+                        animate={{
+                            x: [0, 4, 0],
+                        }}
+                        transition={{
+                            duration: 1.4,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                        }}
+                    >
+                        →
+                    </motion.span>
+
+                    <span className="button-shine" />
                 </motion.button>
-
             </motion.div>
-
         </motion.div>
     );
 }

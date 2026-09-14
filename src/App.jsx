@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { evaluateInterview } from "./scoringEngine";
 
 import Home from "./pages/Home";
 import InterviewSetup from "./InterviewSetup";
@@ -7,6 +8,7 @@ import InterviewResults from "./InterviewResults";
 import SignIn from "./SignIn";
 import SignUp from "./SignUp";
 import { supabase } from "./supabase";
+
 
 function App() {
     const [currentPage, setCurrentPage] = useState("home");
@@ -149,26 +151,14 @@ function App() {
     ========================================= */
 
     const handleFinishInterview = (answers) => {
-        setInterviewAnswers(answers);
+    const evaluation = evaluateInterview(answers);
 
-        const overallScore = 82;
+    console.log("Interview Evaluation:", evaluation);
 
-        const newInterview = {
-            id: Date.now(),
-            score: overallScore,
-            jobRole:
-                interviewConfig?.jobRole ||
-                "Not specified",
-            interviewType:
-                interviewConfig?.interviewType ||
-                "Not specified",
-            experience:
-                interviewConfig?.experience ||
-                "Not specified",
-            questionsAnswered:
-                answers?.length || 0,
-            date: new Date().toISOString(),
-        };
+    setInterviewAnswers(evaluation.evaluatedAnswers);
+
+    setCurrentPage("results");
+};
 
         const updatedHistory = [
             ...interviewHistory,
@@ -358,6 +348,6 @@ function App() {
             )}
         </>
     );
-}
+
 
 export default App;

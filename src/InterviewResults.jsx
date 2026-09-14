@@ -7,8 +7,27 @@ function InterviewResults({
     onRetake,
     onHome,
 }) {
-    const overallScore = 82;
     const totalAnswers = interviewAnswers?.length || 0;
+
+    const getAverage = (key) => {
+        if (!interviewAnswers?.length) {
+            return 0;
+        }
+
+        return Math.round(
+            interviewAnswers.reduce(
+                (total, answer) =>
+                    total + (answer[key] || 0),
+                0
+            ) / interviewAnswers.length
+        );
+    };
+
+    const overallScore = getAverage("score");
+    const communicationScore = getAverage("communication");
+    const answerQualityScore = getAverage("answerQuality");
+    const technicalScore = getAverage("technicalKnowledge");
+    const confidenceScore = getAverage("confidence");
 
     return (
         <div className="results-page">

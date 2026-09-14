@@ -1,202 +1,328 @@
-/* ================================
-   AI MockHR - Interview Setup
-   Matches Home Page Theme
-================================ */
+.setup-page {
+    min-height: 100vh;
+    width: 100%;
+    padding: 60px 20px;
+    box-sizing: border-box;
 
-.interview-setup-page {
-  min-height: 100vh;
-  background: #f7f8fc;
-  color: #111827;
-  padding: 60px 20px 80px;
-  box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background:
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(99, 102, 241, 0.1),
+            transparent 45%
+        ),
+        #f7f8fc;
 }
 
-.interview-setup-container {
-  width: 100%;
-  max-width: 900px;
-  margin: 0 auto;
+.setup-card {
+    position: relative;
+
+    width: 100%;
+    max-width: 560px;
+
+    padding: 44px;
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 24px;
+
+    box-shadow:
+        0 25px 60px rgba(15, 23, 42, 0.1),
+        0 8px 20px rgba(99, 102, 241, 0.05);
+
+    overflow: hidden;
 }
 
-/* Main Card */
-.interview-setup-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 24px;
-  padding: 48px;
-  box-shadow: 0 20px 50px rgba(31, 41, 55, 0.08);
+.setup-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 4px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #4f46e5,
+            #6366f1,
+            #7c3aed
+        );
 }
 
-/* Back Button */
-.interview-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 
-  border: none;
-  background: transparent;
+    margin-bottom: 25px;
+    padding: 8px 12px;
 
-  color: #6366f1;
-  font-size: 15px;
-  font-weight: 600;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
 
-  padding: 0;
-  margin-bottom: 30px;
+    background: #ffffff;
+    color: #6366f1;
 
-  cursor: pointer;
-  transition: 0.2s ease;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
 }
 
-.interview-back:hover {
-  color: #4f46e5;
-  transform: translateX(-2px);
+.back-button:hover {
+    background: #f5f3ff;
+    border-color: #c7d2fe;
 }
 
-/* Heading */
-.interview-setup-card h1 {
-  margin: 0 0 10px;
+.setup-card h1 {
+    margin: 0;
 
-  font-size: 42px;
-  line-height: 1.15;
-  font-weight: 800;
+    color: #111827;
 
-  letter-spacing: -1.2px;
-  color: #111827;
+    font-size: 35px;
+    line-height: 1.15;
+    letter-spacing: -1px;
 }
 
-/* Subtitle */
-.interview-setup-card > p {
-  margin: 0 0 40px;
+.setup-card h1::after {
+    content: "";
 
-  font-size: 17px;
-  line-height: 1.6;
+    display: block;
 
-  color: #6b7280;
+    width: 52px;
+    height: 4px;
+
+    margin-top: 14px;
+
+    border-radius: 999px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #6366f1,
+            #8b5cf6
+        );
 }
 
-/* Form */
-.interview-form {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+.setup-subtitle {
+    margin: 14px 0 32px;
+
+    color: #6b7280;
+
+    font-size: 15px;
+    line-height: 1.65;
 }
 
-/* Form Group */
 .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
+    display: flex;
+    flex-direction: column;
+
+    margin-bottom: 21px;
 }
 
-/* Labels */
 .form-group label {
-  font-size: 14px;
-  font-weight: 700;
-  color: #374151;
+    margin-bottom: 8px;
+
+    color: #374151;
+
+    font-size: 14px;
+    font-weight: 700;
 }
 
-/* Select */
 .form-group select {
-  width: 100%;
-  height: 48px;
+    width: 100%;
+    height: 50px;
 
-  padding: 0 14px;
+    padding: 0 15px;
+    box-sizing: border-box;
 
-  border: 1px solid #d1d5db;
-  border-radius: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 11px;
 
-  background: #ffffff;
-  color: #374151;
+    outline: none;
 
-  font-size: 15px;
-  font-weight: 500;
+    background: #ffffff;
+    color: #374151;
 
-  outline: none;
-  cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
 
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .form-group select:hover {
-  border-color: #a5b4fc;
+    border-color: #a5b4fc;
 }
 
 .form-group select:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    border-color: #6366f1;
+
+    box-shadow:
+        0 0 0 4px rgba(99, 102, 241, 0.11);
 }
 
-/* Start Interview Button */
+/* =========================================
+   START INTERVIEW BUTTON
+========================================= */
+
 .start-interview-btn {
-  width: 100%;
-  height: 52px;
+    position: relative;
 
-  margin-top: 12px;
+    width: 100%;
+    height: 56px;
 
-  border: none;
-  border-radius: 10px;
+    margin-top: 8px;
 
-  background: #6366f1;
-  color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
-  font-size: 16px;
-  font-weight: 700;
+    gap: 10px;
 
-  cursor: pointer;
+    overflow: hidden;
 
-  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.22);
+    border: none;
+    border-radius: 13px;
 
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    background:
+        linear-gradient(
+            135deg,
+            #4f46e5,
+            #6366f1,
+            #7c3aed
+        );
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 12px 28px rgba(99, 102, 241, 0.25),
+        0 5px 12px rgba(124, 58, 237, 0.12);
+
+    transition:
+        filter 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .start-interview-btn:hover {
-  background: #4f46e5;
-  transform: translateY(-1px);
-  box-shadow: 0 12px 25px rgba(99, 102, 241, 0.28);
+    filter: brightness(1.06);
+
+    box-shadow:
+        0 18px 38px rgba(99, 102, 241, 0.32),
+        0 7px 16px rgba(124, 58, 237, 0.18);
 }
 
-.start-interview-btn:active {
-  transform: translateY(0);
+.start-interview-btn:focus-visible {
+    outline: none;
+
+    box-shadow:
+        0 0 0 4px rgba(99, 102, 241, 0.16),
+        0 15px 35px rgba(99, 102, 241, 0.28);
 }
 
-/* ================================
-   Responsive
-================================ */
-
-@media (max-width: 768px) {
-  .interview-setup-page {
-    padding: 35px 16px 60px;
-  }
-
-  .interview-setup-card {
-    padding: 32px 24px;
-    border-radius: 20px;
-  }
-
-  .interview-setup-card h1 {
-    font-size: 32px;
-  }
-
-  .interview-setup-card > p {
-    font-size: 15px;
-    margin-bottom: 30px;
-  }
+.button-text,
+.start-arrow {
+    position: relative;
+    z-index: 2;
 }
 
-@media (max-width: 480px) {
-  .interview-setup-card {
-    padding: 26px 20px;
-  }
+.start-arrow {
+    display: inline-flex;
 
-  .interview-setup-card h1 {
-    font-size: 28px;
-  }
+    font-size: 21px;
+    line-height: 1;
+}
 
-  .start-interview-btn {
-    height: 50px;
-  }
+.button-shine {
+    position: absolute;
+
+    top: 0;
+    left: -120%;
+
+    width: 65%;
+    height: 100%;
+
+    transform: skewX(-20deg);
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(255, 255, 255, 0.22),
+            transparent
+        );
+
+    pointer-events: none;
+
+    animation: buttonShine 3.5s ease-in-out infinite;
+}
+
+@keyframes buttonShine {
+    0% {
+        left: -120%;
+    }
+
+    45% {
+        left: 140%;
+    }
+
+    100% {
+        left: 140%;
+    }
+}
+
+@media (max-width: 700px) {
+    .setup-page {
+        padding: 40px 16px;
+    }
+
+    .setup-card {
+        padding: 34px 26px;
+        border-radius: 20px;
+    }
+
+    .setup-card h1 {
+        font-size: 30px;
+    }
+}
+
+@media (max-width: 450px) {
+    .setup-card {
+        padding: 30px 20px;
+    }
+
+    .setup-card h1 {
+        font-size: 27px;
+    }
+
+    .setup-subtitle {
+        font-size: 14px;
+    }
+
+    .start-interview-btn {
+        height: 53px;
+        font-size: 15px;
+    }
 }
