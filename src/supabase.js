@@ -4,19 +4,26 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
 const supabasePublishableKey =
     import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
 
-const isConfigured = Boolean(
-    supabaseUrl && supabasePublishableKey
+const configurationError = new Error(
+    "Supabase is not configured correctly. Check VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in your local .env file, then restart Vite."
 );
 
-if (!isConfigured) {
+let supabaseClient = null;
+
+if (supabaseUrl && supabasePublishableKey) {
+    try {
+        supabaseClient = createClient(
+            supabaseUrl,
+            supabasePublishableKey
+        );
+    } catch (error) {
+        console.error("AI MockHR: Invalid Supabase configuration:", error);
+    }
+} else {
     console.error(
-        "AI MockHR: Supabase is not configured. Create a local .env file with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY."
+        "AI MockHR: Supabase environment variables are missing. Create a local .env file with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY."
     );
 }
-
-const configurationError = new Error(
-    "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to your .env file, then restart Vite."
-);
 
 const unavailableAuth = {
     getSession: async () => ({
@@ -52,6 +59,6 @@ const unavailableAuth = {
     }),
 };
 
-export const supabase = isConfigured
-    ? createClient(supabaseUrl, supabasePublishableKey)
-    : { auth: unavailableAuth };
+export const supabase = supabaseClient || {
+    auth: unavailableAuth,
+};
