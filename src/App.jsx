@@ -63,7 +63,16 @@ function App() {
             data: { subscription },
         } = supabase.auth.onAuthStateChange((_event, session) => {
             if (!mounted) return;
-            setUser(session?.user ?? null);
+
+            const nextUser = session?.user ?? null;
+            setUser(nextUser);
+
+            if (!nextUser) {
+                setInterviewConfig(null);
+                setInterviewAnswers([]);
+                setInterviewHistory([]);
+                setCurrentPage("home");
+            }
         });
 
         return () => {
@@ -272,7 +281,11 @@ function App() {
         <>
             {currentPage === "home" && (
                 <Home
-                    onStartInterview={() => setCurrentPage("setup")}
+                    onStartInterview={() =>
+                        user
+                            ? setCurrentPage("setup")
+                            : setCurrentPage("signin")
+                    }
                     onSignUp={() => setCurrentPage("signup")}
                     onSignIn={() => setCurrentPage("signin")}
                     user={user}
@@ -297,7 +310,7 @@ function App() {
                 />
             )}
 
-            {currentPage === "setup" && (
+            {currentPage === "setup" && user && (
                 <InterviewSetup
                     onBack={() => setCurrentPage("home")}
                     onStartInterview={handleStartInterview}
