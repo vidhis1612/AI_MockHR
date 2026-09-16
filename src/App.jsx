@@ -8,6 +8,7 @@ import SignIn from "./SignIn";
 import SignUp from "./SignUp";
 
 import { evaluateInterview } from "./scoringEngine";
+import { getInterviewHistory, saveInterview } from "./interviewService";
 import { supabase } from "./supabase";
 
 const HISTORY_KEY_PREFIX = "aiMockHR_interviewHistory_";
@@ -16,15 +17,25 @@ function getHistoryKey(userId) {
     return `${HISTORY_KEY_PREFIX}${userId}`;
 }
 
-function loadInterviewHistory(userId) {
+function loadLocalInterviewHistory(userId) {
     if (!userId) return [];
 
     try {
         const saved = localStorage.getItem(getHistoryKey(userId));
         return saved ? JSON.parse(saved) : [];
     } catch (error) {
-        console.error("Could not load interview history:", error);
+        console.error("Could not load local interview history:", error);
         return [];
+    }
+}
+
+function saveLocalInterviewHistory(userId, history) {
+    if (!userId) return;
+
+    try {
+        localStorage.setItem(getHistoryKey(userId), JSON.stringify(history));
+    } catch (error) {
+        console.error("Could not save local interview history:", error);
     }
 }
 
@@ -32,6 +43,8 @@ function App() {
     const [currentPage, setCurrentPage] = useState("home");
     const [user, setUser] = useState(null);
     const [authLoading, setAuthLoading] = useState(true);
+    const [historyLoading, setHistoryLoading] = useState(false);
+    const [savingInterview, setSavingInterview] = useState(false);
 
     const [interviewConfig, setInterviewConfig] = useState(null);
     const [interviewAnswers, setInterviewAnswers] = useState([]);
@@ -82,16 +95,47 @@ function App() {
     }, []);
 
     /* =========================================
-       USER-SPECIFIC INTERVIEW HISTORY
+       LOAD USER-SPECIFIC INTERVIEW HISTORY
     ========================================= */
 
     useEffect(() => {
-        if (!user?.id) {
-            setInterviewHistory([]);
-            return;
-        }
+        let mounted = true;
 
-        setInterviewHistory(loadInterviewHistory(user.id));
+        const loadHistory = async () => {
+            if (!user?.id) {
+                setInterviewHistory([]);
+                return;
+            }
+
+            setHistoryLoading(true);
+
+            try {
+                const history = await getInterviewHistory(user.id);
+
+                if (mounted) {
+                    setInterviewHistory(history);
+                    saveLocalInterviewHistory(user.id, history);
+                }
+            } catch (error) {
+                console.error("Could not load Supabase interview history:", error);
+
+                // Keep the app usable if the database table has not been created yet
+                // or if the network is temporarily unavailable.
+                if (mounted) {
+                    setInterviewHistory(loadLocalInterviewHistory(user.id));
+                }
+            } finally {
+                if (mounted) {
+                    setHistoryLoading(false);
+                }
+            }
+        };
+
+        loadHistory();
+
+        return () => {
+            mounted = false;
+        };
     }, [user?.id]);
 
     /* =========================================
@@ -142,43 +186,55 @@ function App() {
        FINISH INTERVIEW
     ========================================= */
 
-    const handleFinishInterview = (answers) => {
-        const evaluation = evaluateInterview(answers);
-
-        console.log("Interview Evaluation:", evaluation);
-
-        setInterviewAnswers(evaluation.evaluatedAnswers);
-
-        const newInterview = {
-            id: Date.now(),
-            score: evaluation.overallScore,
-            communication: evaluation.communication,
-            answerQuality: evaluation.answerQuality,
-            technicalKnowledge: evaluation.technicalKnowledge,
-            confidence: evaluation.confidence,
-            jobRole: interviewConfig?.jobRole || "Not specified",
-            interviewType: interviewConfig?.interviewType || "Not specified",
-            experience: interviewConfig?.experience || "Not specified",
-            questionsAnswered: answers?.length || 0,
-            date: new Date().toISOString(),
-        };
-
-        const updatedHistory = [...interviewHistory, newInterview];
-
-        setInterviewHistory(updatedHistory);
-
-        if (user?.id) {
-            try {
-                localStorage.setItem(
-                    getHistoryKey(user.id),
-                    JSON.stringify(updatedHistory)
-                );
-            } catch (error) {
-                console.error("Could not save interview history:", error);
-            }
+    const handleFinishInterview = async (answers) => {
+        if (!user?.id) {
+            setCurrentPage("signin");
+            return;
         }
 
-        setCurrentPage("results");
+        const evaluation = evaluateInterview(answers);
+        setInterviewAnswers(evaluation.evaluatedAnswers);
+        setSavingInterview(true);
+
+        try {
+            const savedInterview = await saveInterview({
+                userId: user.id,
+                config: interviewConfig,
+                evaluation,
+                answers,
+            });
+
+            const updatedHistory = [...interviewHistory, savedInterview];
+            setInterviewHistory(updatedHistory);
+            saveLocalInterviewHistory(user.id, updatedHistory);
+        } catch (error) {
+            console.error("Could not save interview to Supabase:", error);
+
+            // Preserve the result locally so a database/configuration issue does
+            // not erase the interview the user just completed.
+            const localInterview = {
+                id: `local-${Date.now()}`,
+                score: evaluation.overallScore,
+                communication: evaluation.communication,
+                answerQuality: evaluation.answerQuality,
+                technicalKnowledge: evaluation.technicalKnowledge,
+                confidence: evaluation.confidence,
+                jobRole: interviewConfig?.jobRole || "Not specified",
+                interviewType: interviewConfig?.interviewType || "Not specified",
+                experience: interviewConfig?.experience || "Not specified",
+                questionsAnswered: answers?.length || 0,
+                date: new Date().toISOString(),
+                evaluatedAnswers: evaluation.evaluatedAnswers,
+                interviewConfig: interviewConfig || {},
+            };
+
+            const updatedHistory = [...interviewHistory, localInterview];
+            setInterviewHistory(updatedHistory);
+            saveLocalInterviewHistory(user.id, updatedHistory);
+        } finally {
+            setSavingInterview(false);
+            setCurrentPage("results");
+        }
     };
 
     /* =========================================
@@ -263,6 +319,7 @@ function App() {
         progress,
         performanceStatus,
         trend,
+        historyLoading,
     };
 
     /* =========================================
@@ -331,6 +388,26 @@ function App() {
                     onRetake={handleRetakeInterview}
                     onHome={() => setCurrentPage("home")}
                 />
+            )}
+
+            {savingInterview && (
+                <div
+                    style={{
+                        position: "fixed",
+                        bottom: "20px",
+                        left: "50%",
+                        transform: "translateX(-50%)",
+                        zIndex: 9999,
+                        padding: "10px 16px",
+                        borderRadius: "999px",
+                        background: "#151111",
+                        color: "#fafafa",
+                        border: "1px solid rgba(255,255,255,0.12)",
+                        fontSize: "14px",
+                    }}
+                >
+                    Saving interview...
+                </div>
             )}
         </>
     );
