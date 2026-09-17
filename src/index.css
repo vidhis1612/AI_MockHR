@@ -4,6 +4,12 @@
     box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+    min-height: 100%;
+}
+
 body {
     font-family: Arial, Helvetica, sans-serif;
     background: #f7f8fc;
@@ -64,7 +70,6 @@ body {
     font-size: 15px;
 }
 
-
 /* =========================
    HERO
 ========================= */
@@ -108,11 +113,6 @@ body {
     margin-bottom: 35px;
 }
 
-
-/* =========================
-   HERO BUTTONS
-========================= */
-
 .hero-buttons {
     display: flex;
     gap: 15px;
@@ -141,7 +141,6 @@ body {
     color: #4f46e5;
     border: 1px solid #6366f1;
 }
-
 
 /* =========================
    INTERVIEW CARD
@@ -192,7 +191,6 @@ body {
     font-size: 14px;
 }
 
-
 /* =========================
    FEATURES
 ========================= */
@@ -241,68 +239,12 @@ body {
     line-height: 1.6;
 }
 
-
-/* =========================
-   FOOTER
-========================= */
-
 footer {
     padding: 25px;
     text-align: center;
     background: #111827;
     color: white;
 }
-
-
-/* =========================
-   RESPONSIVE
-========================= */
-
-@media (max-width: 900px) {
-
-    .hero {
-        flex-direction: column;
-        text-align: center;
-    }
-
-    .hero-buttons {
-        justify-content: center;
-    }
-
-    .hero-card {
-        width: 100%;
-        max-width: 400px;
-    }
-
-    .feature-container {
-        flex-direction: column;
-        align-items: center;
-    }
-}
-
-@media (max-width: 600px) {
-
-    .navbar {
-        padding: 0 5%;
-    }
-
-    .nav-links {
-        gap: 10px;
-    }
-
-    .nav-links a {
-        display: none;
-    }
-
-    .hero {
-        padding: 60px 5%;
-    }
-
-    .hero h1 {
-        font-size: 40px;
-    }
-}
-
 
 /* ============================= */
 /* INTERVIEW SETUP PAGE */
@@ -339,11 +281,6 @@ footer {
     margin-bottom: 35px;
 }
 
-
-/* =========================
-   BACK BUTTON
-========================= */
-
 .back-button {
     border: none;
     background: transparent;
@@ -357,11 +294,6 @@ footer {
 .back-button:hover {
     color: #4f46e5;
 }
-
-
-/* =========================
-   FORM
-========================= */
 
 .form-group {
     display: flex;
@@ -394,92 +326,44 @@ footer {
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
-
-/* =========================
-   START INTERVIEW BUTTON
-========================= */
-/* =========================================
-   START YOUR INTERVIEW — PREMIUM BUTTON
-========================================= */
-
 .start-interview-btn {
     position: relative;
     width: 100%;
     margin-top: 14px;
-
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
-
     padding: 15px 22px;
-
     border: none;
     border-radius: 12px;
-
-    background: linear-gradient(
-        135deg,
-        #6366f1 0%,
-        #7c3aed 50%,
-        #9333ea 100%
-    );
-
+    background: linear-gradient(135deg, #6366f1 0%, #7c3aed 50%, #9333ea 100%);
     color: #ffffff;
-
     font-family: inherit;
     font-size: 16px;
     font-weight: 700;
-
     letter-spacing: 0.1px;
-
     cursor: pointer;
-
-    box-shadow:
-        0 8px 20px rgba(99, 102, 241, 0.25),
-        0 3px 8px rgba(124, 58, 237, 0.15);
-
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25), 0 3px 8px rgba(124, 58, 237, 0.15);
     overflow: hidden;
-
-    transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease,
-        filter 0.25s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
 }
-
-/* Shine effect */
 
 .start-interview-btn::before {
     content: "";
-
     position: absolute;
-
     top: 0;
     left: -100%;
-
     width: 70%;
     height: 100%;
-
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.22),
-        transparent
-    );
-
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
     transform: skewX(-20deg);
-
     transition: left 0.6s ease;
 }
 
-/* Hover */
-
 .start-interview-btn:hover {
     transform: translateY(-3px);
-
-    box-shadow:
-        0 14px 30px rgba(99, 102, 241, 0.30),
-        0 6px 12px rgba(124, 58, 237, 0.18);
-
+    box-shadow: 0 14px 30px rgba(99, 102, 241, 0.30), 0 6px 12px rgba(124, 58, 237, 0.18);
     filter: brightness(1.05);
 }
 
@@ -487,16 +371,9 @@ footer {
     left: 130%;
 }
 
-/* Click */
-
 .start-interview-btn:active {
     transform: translateY(-1px);
-
-    box-shadow:
-        0 6px 14px rgba(99, 102, 241, 0.22);
 }
-
-/* Disabled */
 
 .start-interview-btn:disabled {
     opacity: 0.6;
@@ -504,6 +381,7 @@ footer {
     transform: none;
     box-shadow: none;
 }
+
 /* =========================================
    PROFILE MENU
 ========================================= */
@@ -512,93 +390,55 @@ footer {
     position: absolute;
     top: 85px;
     right: 8%;
-
     width: 320px;
-
     padding: 22px;
-
     background: #ffffff;
-
     border: 1px solid #e5e7eb;
     border-radius: 16px;
-
-    box-shadow:
-        0 20px 50px rgba(15, 23, 42, 0.14),
-        0 5px 15px rgba(15, 23, 42, 0.06);
-
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14), 0 5px 15px rgba(15, 23, 42, 0.06);
     z-index: 1000;
 }
-
-/* =========================================
-   PROFILE HEADER
-========================================= */
 
 .profile-header {
     display: flex;
     align-items: center;
-
     gap: 14px;
 }
 
 .profile-avatar-large {
     width: 48px;
     height: 48px;
-
     flex-shrink: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 50%;
-
-    background: linear-gradient(
-        135deg,
-        #6366f1,
-        #7c3aed
-    );
-
+    background: linear-gradient(135deg, #6366f1, #7c3aed);
     color: #ffffff;
-
     font-size: 16px;
     font-weight: 700;
 }
 
 .profile-header h3 {
     margin: 0 0 4px;
-
     color: #111827;
-
     font-size: 16px;
     font-weight: 700;
 }
 
 .profile-header p {
     margin: 0;
-
     color: #6b7280;
-
     font-size: 13px;
-
     word-break: break-word;
 }
-
-/* =========================================
-   DIVIDER
-========================================= */
 
 .profile-divider {
     width: 100%;
     height: 1px;
-
     margin: 18px 0;
-
     background: #e5e7eb;
 }
-
-/* =========================================
-   PROFILE STAT
-========================================= */
 
 .profile-stat {
     margin-bottom: 16px;
@@ -608,221 +448,131 @@ footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     margin-bottom: 9px;
-
     color: #4b5563;
-
     font-size: 14px;
 }
 
-.stat-top strong {
+.stat-top strong,
+.interview-stat strong {
     color: #111827;
-
     font-size: 15px;
 }
-
-/* =========================================
-   PROGRESS BAR
-========================================= */
 
 .progress-bar {
     width: 100%;
     height: 8px;
-
     overflow: hidden;
-
     border-radius: 999px;
-
     background: #eef0f6;
 }
 
 .progress-fill {
     height: 100%;
-
     border-radius: 999px;
-
-    background: linear-gradient(
-        90deg,
-        #6366f1,
-        #8b5cf6
-    );
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
 }
-
-/* =========================================
-   INTERVIEWS COMPLETED
-========================================= */
 
 .interview-stat {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     color: #4b5563;
-
     font-size: 14px;
 }
-
-.interview-stat strong {
-    color: #111827;
-
-    font-size: 15px;
-}
-
-/* =========================================
-   LOGOUT BUTTON
-========================================= */
 
 .logout-button {
     width: 100%;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     padding: 11px 16px;
-
     border: 1px solid #fecaca;
     border-radius: 10px;
-
     background: #ffffff;
-
     color: #dc2626;
-
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
-
     cursor: pointer;
-
-    transition:
-        background 0.2s ease,
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .logout-button:hover {
     background: #fef2f2;
-
     border-color: #fca5a5;
-
-    box-shadow:
-        0 5px 15px rgba(220, 38, 38, 0.10);
+    box-shadow: 0 5px 15px rgba(220, 38, 38, 0.10);
 }
-
-/* =========================================
-   LOGOUT CONFIRMATION OVERLAY
-========================================= */
 
 .logout-overlay {
     position: fixed;
-
     inset: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     padding: 20px;
-
     background: rgba(15, 23, 42, 0.45);
-
     backdrop-filter: blur(5px);
-
     z-index: 2000;
 }
-
-/* =========================================
-   LOGOUT CONFIRMATION CARD
-========================================= */
 
 .logout-confirm {
     width: 100%;
     max-width: 400px;
-
     padding: 32px;
-
     box-sizing: border-box;
-
     background: #ffffff;
-
     border-radius: 18px;
-
     text-align: center;
-
-    box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.20);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.20);
 }
 
 .logout-icon {
     width: 58px;
     height: 58px;
-
     margin: 0 auto 18px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 50%;
-
     background: #fef2f2;
-
     font-size: 26px;
 }
 
 .logout-confirm h2 {
     margin: 0 0 10px;
-
     color: #111827;
-
     font-size: 24px;
 }
 
 .logout-confirm p {
     margin: 0 auto 25px;
-
     max-width: 320px;
-
     color: #6b7280;
-
     font-size: 14px;
     line-height: 1.6;
 }
 
-/* =========================================
-   LOGOUT ACTIONS
-========================================= */
-
 .logout-actions {
     display: flex;
-
     gap: 12px;
 }
 
 .cancel-logout,
 .confirm-logout {
     flex: 1;
-
     height: 44px;
-
     border-radius: 9px;
-
     font-family: inherit;
-
     font-size: 14px;
     font-weight: 600;
-
     cursor: pointer;
-
     transition: all 0.2s ease;
 }
 
 .cancel-logout {
     border: 1px solid #d1d5db;
-
     background: #ffffff;
-
     color: #374151;
 }
 
@@ -832,88 +582,55 @@ footer {
 
 .confirm-logout {
     border: none;
-
     background: #dc2626;
-
     color: #ffffff;
 }
 
 .confirm-logout:hover {
     background: #b91c1c;
-
-    box-shadow:
-        0 6px 15px rgba(220, 38, 38, 0.20);
+    box-shadow: 0 6px 15px rgba(220, 38, 38, 0.20);
 }
-
-/* =========================================
-   PROFILE AVATAR
-========================================= */
 
 .profile-avatar {
     width: 40px;
     height: 40px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     padding: 0;
-
     border: none;
     border-radius: 50%;
-
-    background: linear-gradient(
-        135deg,
-        #6366f1,
-        #7c3aed
-    );
-
+    background: linear-gradient(135deg, #6366f1, #7c3aed);
     color: #ffffff;
-
     font-size: 14px;
     font-weight: 700;
-
     cursor: pointer;
-
-    box-shadow:
-        0 5px 15px rgba(99, 102, 241, 0.25);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.25);
 }
 
 .profile-avatar:hover {
-    box-shadow:
-        0 8px 20px rgba(99, 102, 241, 0.35);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
 }
-
-/* =========================================
-   AUTH BUTTONS
-========================================= */
 
 .auth-buttons {
     display: flex;
     align-items: center;
-
     gap: 12px;
 }
 
 .signup-btn,
 .signin-btn {
     padding: 10px 20px;
-
     border-radius: 8px;
-
     font-family: inherit;
-
     font-size: 14px;
     font-weight: 600;
-
     cursor: pointer;
 }
 
 .signup-btn {
     border: 1px solid #6366f1;
-
     background: #ffffff;
-
     color: #6366f1;
 }
 
@@ -923,13 +640,9 @@ footer {
 
 .signin-btn {
     border: none;
-
     background: #6366f1;
-
     color: #ffffff;
-
-    box-shadow:
-        0 5px 15px rgba(99, 102, 241, 0.20);
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.20);
 }
 
 .signin-btn:hover {
@@ -937,16 +650,332 @@ footer {
 }
 
 /* =========================================
-   MOBILE
+   AI MOCKHR — INTERVIEW ROOM
 ========================================= */
 
+.interview-page {
+    min-height: 100vh;
+    width: 100%;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(124, 92, 246, 0.10), transparent 42%),
+        #090b0f;
+    color: #fafafa;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.interview-header {
+    min-height: 78px;
+    padding: 0 clamp(20px, 7vw, 110px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(12, 16, 21, 0.96);
+    border-bottom: 1px solid #252b33;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.interview-logo {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #f5f3ef;
+}
+
+.interview-logo span {
+    color: #9b7cff;
+}
+
+.question-counter {
+    color: #9da3ac;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.interview-progress {
+    width: 100%;
+    height: 4px;
+    background: #171b21;
+    overflow: hidden;
+}
+
+.interview-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #635bff, #9b7cff, #c0a9ff);
+    box-shadow: 0 0 14px rgba(126, 101, 255, 0.55);
+}
+
+.interview-container {
+    width: min(920px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 48px 0 72px;
+}
+
+.interview-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.interview-info span {
+    padding: 8px 14px;
+    border: 1px solid #2b323b;
+    border-radius: 999px;
+    background: rgba(17, 22, 28, 0.9);
+    color: #b7bdc7;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.interview-inline-error {
+    width: min(800px, 100%);
+    margin: 0 auto 16px;
+    padding: 11px 14px;
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    border-radius: 12px;
+    background: rgba(120, 78, 0, 0.12);
+    color: #f3d28b;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.ai-interviewer {
+    width: min(800px, 100%);
+    min-height: 300px;
+    margin: 0 auto 28px;
+    padding: 42px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1px solid #292f38;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #171c23, #11151b);
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35), 0 0 40px rgba(126, 101, 255, 0.035);
+}
+
+.ai-avatar {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, #252b34, #11151b);
+    border: 1px solid #3a414b;
+    font-size: 36px;
+    box-shadow: 0 0 30px rgba(126, 101, 255, 0.12);
+}
+
+.ai-label {
+    margin: 0 0 14px;
+    color: #a992ff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.ai-interviewer h1 {
+    margin: 0;
+    max-width: 720px;
+    color: #f5f3ef;
+    font-size: clamp(25px, 4vw, 38px);
+    line-height: 1.3;
+    letter-spacing: -0.8px;
+    font-weight: 750;
+}
+
+.answer-section {
+    width: min(800px, 100%);
+    margin: 0 auto;
+}
+
+.answer-section textarea {
+    display: block;
+    width: 100%;
+    min-height: 180px;
+    resize: vertical;
+    padding: 20px;
+    border: 1px solid #2b323b;
+    border-radius: 14px;
+    outline: none;
+    background: #0d1116;
+    color: #f5f3ef;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.answer-section textarea::placeholder {
+    color: #666d76;
+}
+
+.answer-section textarea:focus {
+    border-color: #8b75ff;
+    box-shadow: 0 0 0 3px rgba(139, 117, 255, 0.10);
+}
+
+.answer-section textarea:disabled {
+    cursor: not-allowed;
+    opacity: 0.72;
+}
+
+.submit-answer-btn {
+    width: 100%;
+    margin-top: 15px;
+    padding: 15px 22px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #7564ff, #5848d8);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 750;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(101, 82, 255, 0.16);
+    transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.submit-answer-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+    box-shadow: 0 12px 32px rgba(101, 82, 255, 0.25);
+}
+
+.submit-answer-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.question-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin-top: 28px;
+}
+
+.question-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #303640;
+    border: 1px solid #424953;
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.question-dot.active {
+    width: 11px;
+    height: 11px;
+    background: #8b75ff;
+    border-color: #8b75ff;
+    box-shadow: 0 0 12px rgba(139, 117, 255, 0.5);
+}
+
+.question-dot.completed {
+    background: #6254b4;
+    border-color: #6254b4;
+}
+
+@media (max-width: 900px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-buttons {
+        justify-content: center;
+    }
+
+    .hero-card {
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .feature-container {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+@media (max-width: 700px) {
+    .interview-header {
+        min-height: 68px;
+        padding: 0 5%;
+    }
+
+    .interview-logo {
+        font-size: 21px;
+    }
+
+    .question-counter {
+        font-size: 12px;
+    }
+
+    .interview-container {
+        width: min(92%, 920px);
+        padding: 36px 0 55px;
+    }
+
+    .interview-info {
+        margin-bottom: 22px;
+    }
+
+    .ai-interviewer {
+        min-height: 260px;
+        padding: 34px 20px;
+        border-radius: 18px;
+    }
+
+    .ai-avatar {
+        width: 62px;
+        height: 62px;
+        font-size: 30px;
+    }
+
+    .ai-interviewer h1 {
+        font-size: 24px;
+    }
+
+    .answer-section textarea {
+        min-height: 160px;
+    }
+}
+
 @media (max-width: 600px) {
+    .navbar {
+        padding: 0 5%;
+    }
+
+    .nav-links {
+        gap: 10px;
+    }
+
+    .nav-links a {
+        display: none;
+    }
+
+    .hero {
+        padding: 60px 5%;
+    }
+
+    .hero h1 {
+        font-size: 40px;
+    }
 
     .profile-menu {
         top: 70px;
         right: 15px;
         left: 15px;
-
         width: auto;
     }
 
@@ -971,489 +1000,5 @@ footer {
     .signin-btn {
         padding: 8px 12px;
         font-size: 13px;
-    }
-}
-
-/* =========================================
-   AI MOCKHR — INTERVIEW ROOM
-   ========================================= */
-
-.interview-page {
-    min-height: 100vh;
-    width: 100%;
-
-    background:
-        radial-gradient(
-            circle at 50% 0%,
-            rgba(214, 173, 91, 0.08),
-            transparent 45%
-        ),
-        #090b0f;
-
-    color: #fafafa;
-
-    font-family:
-        Inter,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-}
-
-
-/* =========================================
-   HEADER
-   ========================================= */
-
-.interview-header {
-    height: 78px;
-
-    padding: 0 7%;
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    background: rgba(12, 16, 21, 0.92);
-
-    border-bottom: 1px solid #252b33;
-
-    backdrop-filter: blur(12px);
-
-    position: sticky;
-    top: 0;
-    z-index: 20;
-}
-
-
-/* Logo */
-
-.interview-logo {
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-
-    color: #f5f3ef;
-}
-
-.interview-logo span {
-    color: #d6ad5b;
-}
-
-
-/* Question counter */
-
-.question-counter {
-    color: #9da3ac;
-
-    font-size: 14px;
-    font-weight: 600;
-
-    letter-spacing: 0.3px;
-}
-
-
-/* =========================================
-   PROGRESS BAR
-   ========================================= */
-
-.interview-progress {
-    width: 100%;
-    height: 4px;
-
-    background: #171b21;
-
-    overflow: hidden;
-}
-
-.interview-progress-fill {
-    height: 100%;
-
-    background:
-        linear-gradient(
-            90deg,
-            #b98d43,
-            #d6ad5b,
-            #e4bf70
-        );
-
-    box-shadow:
-        0 0 12px rgba(214, 173, 91, 0.4);
-}
-
-
-/* =========================================
-   MAIN CONTAINER
-   ========================================= */
-
-.interview-container {
-    width: min(900px, 90%);
-
-    margin: 0 auto;
-
-    padding: 65px 0 80px;
-}
-
-
-/* =========================================
-   INTERVIEW INFO
-   ========================================= */
-
-.interview-info {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    gap: 10px;
-
-    margin-bottom: 55px;
-
-    flex-wrap: wrap;
-}
-
-.interview-info span {
-    padding: 7px 13px;
-
-    border: 1px solid #2b323b;
-
-    border-radius: 999px;
-
-    background: #11161c;
-
-    color: #aeb4bd;
-
-    font-size: 12px;
-    font-weight: 600;
-}
-
-
-/* =========================================
-   AI INTERVIEWER
-   ========================================= */
-
-.ai-interviewer {
-    text-align: center;
-
-    max-width: 800px;
-
-    margin: 0 auto 50px;
-
-    padding: 45px 35px;
-
-    border: 1px solid #292f38;
-
-    border-radius: 22px;
-
-    background:
-        linear-gradient(
-            145deg,
-            #171c23,
-            #11151b
-        );
-
-    box-shadow:
-        0 25px 70px rgba(0, 0, 0, 0.35),
-        0 0 40px rgba(214, 173, 91, 0.025);
-}
-
-
-/* AI Avatar */
-
-.ai-avatar {
-    width: 75px;
-    height: 75px;
-
-    margin: 0 auto 20px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 50%;
-
-    background:
-        radial-gradient(
-            circle,
-            #252b34,
-            #11151b
-        );
-
-    border: 1px solid #3a414b;
-
-    font-size: 38px;
-
-    box-shadow:
-        0 0 30px rgba(214, 173, 91, 0.08);
-}
-
-
-/* AI label */
-
-.ai-label {
-    margin: 0 0 15px;
-
-    color: #d6ad5b;
-
-    font-size: 11px;
-    font-weight: 800;
-
-    letter-spacing: 2px;
-}
-
-
-/* Question */
-
-.ai-interviewer h1 {
-    margin: 0;
-
-    color: #f5f3ef;
-
-    font-size: clamp(25px, 4vw, 38px);
-
-    line-height: 1.3;
-
-    letter-spacing: -0.8px;
-
-    font-weight: 750;
-}
-
-
-/* =========================================
-   ANSWER SECTION
-   ========================================= */
-
-.answer-section {
-    width: 100%;
-
-    max-width: 800px;
-
-    margin: 0 auto;
-}
-
-.answer-section textarea {
-    width: 100%;
-
-    min-height: 180px;
-
-    resize: vertical;
-
-    padding: 20px;
-
-    border: 1px solid #2b323b;
-
-    border-radius: 14px;
-
-    outline: none;
-
-    background: #0d1116;
-
-    color: #f5f3ef;
-
-    font-family: inherit;
-
-    font-size: 15px;
-
-    line-height: 1.6;
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.answer-section textarea::placeholder {
-    color: #666d76;
-}
-
-.answer-section textarea:focus {
-    border-color: #d6ad5b;
-
-    box-shadow:
-        0 0 0 3px rgba(214, 173, 91, 0.08);
-}
-
-
-/* =========================================
-   SUBMIT BUTTON
-   ========================================= */
-
-.submit-answer-btn {
-    width: 100%;
-
-    margin-top: 15px;
-
-    padding: 15px 22px;
-
-    border: none;
-
-    border-radius: 11px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #d6ad5b,
-            #b98d43
-        );
-
-    color: #0b0d10;
-
-    font-family: inherit;
-
-    font-size: 15px;
-    font-weight: 750;
-
-    cursor: pointer;
-
-    box-shadow:
-        0 8px 25px rgba(214, 173, 91, 0.12);
-
-    transition:
-        box-shadow 0.25s ease,
-        background 0.25s ease;
-}
-
-.submit-answer-btn:hover {
-    background:
-        linear-gradient(
-            135deg,
-            #e4bf70,
-            #c99a48
-        );
-
-    box-shadow:
-        0 12px 32px rgba(214, 173, 91, 0.2);
-}
-
-
-/* =========================================
-   QUESTION DOTS
-   ========================================= */
-
-.question-dots {
-    display: flex;
-
-    justify-content: center;
-    align-items: center;
-
-    gap: 9px;
-
-    margin-top: 35px;
-}
-
-.question-dot {
-    width: 9px;
-    height: 9px;
-
-    border-radius: 50%;
-
-    background: #303640;
-
-    border: 1px solid #424953;
-
-    transition:
-        background 0.25s ease,
-        transform 0.25s ease;
-}
-
-.question-dot.active {
-    width: 11px;
-    height: 11px;
-
-    background: #d6ad5b;
-
-    border-color: #d6ad5b;
-
-    box-shadow:
-        0 0 12px rgba(214, 173, 91, 0.45);
-}
-
-.question-dot.completed {
-    background: #9a783e;
-
-    border-color: #9a783e;
-}
-
-
-/* =========================================
-   ERROR
-   ========================================= */
-
-.interview-error {
-    min-height: 100vh;
-
-    display: flex;
-    flex-direction: column;
-
-    align-items: center;
-    justify-content: center;
-
-    text-align: center;
-
-    padding: 30px;
-
-    background: #090b0f;
-
-    color: #fafafa;
-}
-
-.interview-error h1 {
-    color: #f5f3ef;
-
-    margin-bottom: 10px;
-}
-
-.interview-error p {
-    color: #8d949e;
-}
-
-
-/* =========================================
-   RESPONSIVE
-   ========================================= */
-
-@media (max-width: 700px) {
-
-    .interview-header {
-        height: 68px;
-
-        padding: 0 5%;
-    }
-
-    .interview-logo {
-        font-size: 21px;
-    }
-
-    .question-counter {
-        font-size: 12px;
-    }
-
-    .interview-container {
-        width: 92%;
-
-        padding: 45px 0 60px;
-    }
-
-    .interview-info {
-        margin-bottom: 35px;
-    }
-
-    .ai-interviewer {
-        padding: 35px 22px;
-
-        border-radius: 18px;
-    }
-
-    .ai-avatar {
-        width: 65px;
-        height: 65px;
-
-        font-size: 32px;
-    }
-
-    .ai-interviewer h1 {
-        font-size: 25px;
-    }
-
-    .answer-section textarea {
-        min-height: 160px;
     }
 }
