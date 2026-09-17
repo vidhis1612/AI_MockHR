@@ -7,7 +7,6 @@ import InterviewResults from "./InterviewResults";
 import SignIn from "./SignIn";
 import SignUp from "./SignUp";
 
-import { evaluateInterview } from "./scoringEngine";
 import { getInterviewHistory, saveInterview } from "./interviewService";
 import { supabase } from "./supabase";
 
@@ -39,20 +38,48 @@ function saveLocalInterviewHistory(userId, history) {
     }
 }
 
+async function requestInterviewAnalysis(config, answers) {
+    const {
+        data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session?.access_token) {
+        throw new Error("Your session has expired. Please sign in again.");
+    }
+
+    const response = await fetch("/api/interview", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+            action: "evaluate",
+            config,
+            answers,
+        }),
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || !data.evaluatedAnswers) {
+        throw new Error(data.error || "The AI could not analyze this interview.");
+    }
+
+    return data;
+}
+
 function App() {
     const [currentPage, setCurrentPage] = useState("home");
     const [user, setUser] = useState(null);
     const [authLoading, setAuthLoading] = useState(true);
     const [historyLoading, setHistoryLoading] = useState(false);
     const [savingInterview, setSavingInterview] = useState(false);
+    const [analysisError, setAnalysisError] = useState("");
 
     const [interviewConfig, setInterviewConfig] = useState(null);
     const [interviewAnswers, setInterviewAnswers] = useState([]);
     const [interviewHistory, setInterviewHistory] = useState([]);
-
-    /* =========================================
-       AUTH SESSION
-    ========================================= */
 
     useEffect(() => {
         let mounted = true;
@@ -94,10 +121,6 @@ function App() {
         };
     }, []);
 
-    /* =========================================
-       LOAD USER-SPECIFIC INTERVIEW HISTORY
-    ========================================= */
-
     useEffect(() => {
         let mounted = true;
 
@@ -119,8 +142,6 @@ function App() {
             } catch (error) {
                 console.error("Could not load Supabase interview history:", error);
 
-                // Keep the app usable if the database table has not been created yet
-                // or if the network is temporarily unavailable.
                 if (mounted) {
                     setInterviewHistory(loadLocalInterviewHistory(user.id));
                 }
@@ -137,10 +158,6 @@ function App() {
             mounted = false;
         };
     }, [user?.id]);
-
-    /* =========================================
-       AUTH ACTIONS
-    ========================================= */
 
     const handleLogin = (userData) => {
         setUser(userData);
@@ -167,24 +184,17 @@ function App() {
         setCurrentPage("home");
     };
 
-    /* =========================================
-       START INTERVIEW
-    ========================================= */
-
     const handleStartInterview = (config) => {
         if (!user) {
             setCurrentPage("signin");
             return;
         }
 
+        setAnalysisError("");
         setInterviewConfig(config);
         setInterviewAnswers([]);
         setCurrentPage("room");
     };
-
-    /* =========================================
-       FINISH INTERVIEW
-    ========================================= */
 
     const handleFinishInterview = async (answers) => {
         if (!user?.id) {
@@ -192,11 +202,19 @@ function App() {
             return;
         }
 
-        const evaluation = evaluateInterview(answers);
-        setInterviewAnswers(evaluation.evaluatedAnswers);
         setSavingInterview(true);
+        setAnalysisError("");
 
         try {
+            // Scores are generated from the actual transcript by the server-side
+            // AI evaluator. There is deliberately no local/default scoring fallback.
+            const evaluation = await requestInterviewAnalysis(
+                interviewConfig,
+                answers
+            );
+
+            setInterviewAnswers(evaluation.evaluatedAnswers);
+
             const savedInterview = await saveInterview({
                 userId: user.id,
                 config: interviewConfig,
@@ -207,48 +225,23 @@ function App() {
             const updatedHistory = [...interviewHistory, savedInterview];
             setInterviewHistory(updatedHistory);
             saveLocalInterviewHistory(user.id, updatedHistory);
+            setCurrentPage("results");
         } catch (error) {
-            console.error("Could not save interview to Supabase:", error);
-
-            // Preserve the result locally so a database/configuration issue does
-            // not erase the interview the user just completed.
-            const localInterview = {
-                id: `local-${Date.now()}`,
-                score: evaluation.overallScore,
-                communication: evaluation.communication,
-                answerQuality: evaluation.answerQuality,
-                technicalKnowledge: evaluation.technicalKnowledge,
-                confidence: evaluation.confidence,
-                jobRole: interviewConfig?.jobRole || "Not specified",
-                interviewType: interviewConfig?.interviewType || "Not specified",
-                experience: interviewConfig?.experience || "Not specified",
-                questionsAnswered: answers?.length || 0,
-                date: new Date().toISOString(),
-                evaluatedAnswers: evaluation.evaluatedAnswers,
-                interviewConfig: interviewConfig || {},
-            };
-
-            const updatedHistory = [...interviewHistory, localInterview];
-            setInterviewHistory(updatedHistory);
-            saveLocalInterviewHistory(user.id, updatedHistory);
+            console.error("Could not analyze interview:", error);
+            setAnalysisError(
+                error.message ||
+                    "The AI analysis could not be completed. Please check the server AI configuration and try again."
+            );
         } finally {
             setSavingInterview(false);
-            setCurrentPage("results");
         }
     };
 
-    /* =========================================
-       RETAKE
-    ========================================= */
-
     const handleRetakeInterview = () => {
+        setAnalysisError("");
         setInterviewAnswers([]);
         setCurrentPage("setup");
     };
-
-    /* =========================================
-       STATISTICS
-    ========================================= */
 
     const totalInterviews = interviewHistory.length;
 
@@ -322,17 +315,9 @@ function App() {
         historyLoading,
     };
 
-    /* =========================================
-       AUTH LOADING
-    ========================================= */
-
     if (authLoading) {
         return null;
     }
-
-    /* =========================================
-       PAGE RENDER
-    ========================================= */
 
     return (
         <>
@@ -385,28 +370,22 @@ function App() {
                 <InterviewResults
                     interviewConfig={interviewConfig}
                     interviewAnswers={interviewAnswers}
+                    analysisError={analysisError}
                     onRetake={handleRetakeInterview}
                     onHome={() => setCurrentPage("home")}
                 />
             )}
 
+            {analysisError && currentPage === "room" && (
+                <div className="analysis-error-toast" role="alert">
+                    <strong>AI analysis could not be completed.</strong>
+                    <span>{analysisError}</span>
+                </div>
+            )}
+
             {savingInterview && (
-                <div
-                    style={{
-                        position: "fixed",
-                        bottom: "20px",
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        zIndex: 9999,
-                        padding: "10px 16px",
-                        borderRadius: "999px",
-                        background: "#151111",
-                        color: "#fafafa",
-                        border: "1px solid rgba(255,255,255,0.12)",
-                        fontSize: "14px",
-                    }}
-                >
-                    Saving interview...
+                <div className="saving-interview-toast">
+                    Analyzing your answers with AI…
                 </div>
             )}
         </>
