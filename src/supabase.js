@@ -54,6 +54,11 @@ const unavailableAuth = {
         error: configurationError,
     }),
 
+    resetPasswordForEmail: async () => ({
+        data: null,
+        error: configurationError,
+    }),
+
     signOut: async () => ({
         error: configurationError,
     }),
