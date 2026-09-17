@@ -1,0 +1,293 @@
+/* Interview room theme override: keep the same light, clean visual language as Home. */
+
+.interview-page {
+    min-height: 100vh;
+    width: 100%;
+    background: #f7f8fc;
+    color: #111827;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.interview-header {
+    min-height: 75px;
+    padding: 0 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.interview-logo {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #111827;
+}
+
+.interview-logo span {
+    color: #6366f1;
+}
+
+.question-counter {
+    color: #4b5563;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.interview-progress {
+    width: 100%;
+    height: 4px;
+    background: #e5e7eb;
+    overflow: hidden;
+}
+
+.interview-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6366f1, #7c3aed);
+    box-shadow: none;
+}
+
+.interview-container {
+    width: min(900px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 40px 0 60px;
+}
+
+.interview-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.interview-info span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 8px 15px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+/* A working fallback question should feel seamless. The warning is only
+   rendered when there is no usable question to continue with. */
+.interview-inline-error {
+    width: 100%;
+    margin: 0 auto 18px;
+    padding: 11px 16px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b91c1c;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.ai-interviewer {
+    width: 100%;
+    min-height: 300px;
+    margin: 0 auto 28px;
+    padding: 46px 42px 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1px solid #e5e7eb;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+}
+
+.ai-avatar {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ddd6fe;
+    border-radius: 50%;
+    background: #f5f3ff;
+    font-size: 36px;
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.12);
+}
+
+.ai-label {
+    margin: 0 0 16px;
+    color: #6366f1;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.ai-interviewer h1 {
+    max-width: 760px;
+    margin: 0;
+    color: #111827;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+    font-weight: 700;
+}
+
+.answer-section {
+    width: 100%;
+    margin: 0 auto;
+}
+
+.answer-section textarea {
+    display: block;
+    width: 100%;
+    min-height: 180px;
+    padding: 18px 20px;
+    resize: vertical;
+    border: 1px solid #d1d5db;
+    border-radius: 14px;
+    outline: none;
+    background: #ffffff;
+    color: #111827;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.answer-section textarea::placeholder {
+    color: #9ca3af;
+}
+
+.answer-section textarea:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12), 0 8px 25px rgba(15, 23, 42, 0.04);
+}
+
+.answer-section textarea:disabled {
+    background: #f9fafb;
+    cursor: not-allowed;
+}
+
+.submit-answer-btn {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 14px;
+    padding: 14px 22px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1 0%, #7c3aed 50%, #9333ea 100%);
+    color: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.submit-answer-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(99, 102, 241, 0.28);
+    filter: brightness(1.04);
+}
+
+.submit-answer-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.submit-answer-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.question-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.question-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d1d5db;
+    border: 1px solid #cbd5e1;
+}
+
+.question-dot.active,
+.question-dot.completed {
+    background: #6366f1;
+    border-color: #6366f1;
+}
+
+.question-dot.active {
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.35);
+}
+
+@media (max-width: 700px) {
+    .interview-header {
+        min-height: 68px;
+        padding: 0 5%;
+    }
+
+    .interview-logo {
+        font-size: 22px;
+    }
+
+    .question-counter {
+        font-size: 13px;
+    }
+
+    .interview-container {
+        width: min(92%, 900px);
+        padding: 28px 0 45px;
+    }
+
+    .interview-info {
+        margin-bottom: 18px;
+    }
+
+    .interview-info span {
+        font-size: 13px;
+        padding: 7px 12px;
+    }
+
+    .ai-interviewer {
+        min-height: 260px;
+        padding: 34px 20px 38px;
+        border-radius: 16px;
+    }
+
+    .ai-avatar {
+        width: 64px;
+        height: 64px;
+        font-size: 30px;
+    }
+
+    .ai-label {
+        letter-spacing: 2px;
+    }
+
+    .ai-interviewer h1 {
+        font-size: 29px;
+    }
+
+    .answer-section textarea {
+        min-height: 160px;
+    }
+}
