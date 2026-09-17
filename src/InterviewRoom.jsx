@@ -62,10 +62,10 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
             const fallbackQuestion = fallbackQuestions[questionNumber - 1];
 
             if (fallbackQuestion) {
+                // Keep the fallback seamless. A temporary API issue should not
+                // interrupt the interview when a valid backup question exists.
                 setQuestion(fallbackQuestion);
-                setError(
-                    "AI interviewer is temporarily unavailable. Using a backup question."
-                );
+                setError("");
             } else {
                 setQuestion("");
                 setError(
