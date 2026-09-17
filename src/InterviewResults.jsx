@@ -4,15 +4,16 @@ import "./InterviewResults.css";
 function InterviewResults({
     interviewConfig,
     interviewAnswers,
+    interviewAnalysis,
+    analysisError,
     onRetake,
     onHome,
 }) {
     const totalAnswers = interviewAnswers?.length || 0;
+    const hasAnalysis = Boolean(interviewAnalysis);
 
     const getAverage = (key) => {
-        if (!interviewAnswers?.length) {
-            return 0;
-        }
+        if (!interviewAnswers?.length) return 0;
 
         return Math.round(
             interviewAnswers.reduce(
@@ -22,11 +23,21 @@ function InterviewResults({
         );
     };
 
-    const overallScore = getAverage("score");
-    const communicationScore = getAverage("communication");
-    const answerQualityScore = getAverage("answerQuality");
-    const technicalScore = getAverage("technicalKnowledge");
-    const confidenceScore = getAverage("confidence");
+    const overallScore = hasAnalysis
+        ? Number(interviewAnalysis.overallScore || 0)
+        : getAverage("score");
+    const communicationScore = hasAnalysis
+        ? Number(interviewAnalysis.communication || 0)
+        : getAverage("communication");
+    const answerQualityScore = hasAnalysis
+        ? Number(interviewAnalysis.answerQuality || 0)
+        : getAverage("answerQuality");
+    const technicalScore = hasAnalysis
+        ? Number(interviewAnalysis.technicalKnowledge || 0)
+        : getAverage("technicalKnowledge");
+    const confidenceScore = hasAnalysis
+        ? Number(interviewAnalysis.confidence || 0)
+        : getAverage("confidence");
 
     const getPerformanceLabel = (score) => {
         if (score >= 85) return "Excellent Performance";
@@ -35,299 +46,178 @@ function InterviewResults({
         return "Keep Practicing";
     };
 
-    const getPerformanceMessage = (score) => {
-        if (score >= 85) {
-            return "Excellent work. Your answers were clear, detailed, and well structured.";
-        }
-
-        if (score >= 70) {
-            return "Good performance. Add more specific examples and technical details to make your answers stronger.";
-        }
-
-        if (score >= 50) {
-            return "You have a foundation to build on. Focus on structure, examples, and explaining your reasoning.";
-        }
-
-        return "Keep practicing. Try giving structured answers with clear reasoning and concrete examples.";
-    };
-
     return (
         <div className="results-page">
-            {/* Header */}
-            <motion.header
-                className="results-header"
-                initial={{ opacity: 0, y: -30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-            >
+            <header className="results-header">
                 <div className="results-logo">
                     AI<span>MockHR</span>
                 </div>
+                <div className="results-header-text">Interview Results</div>
+            </header>
 
-                <div className="results-header-text">
-                    Interview Results
-                </div>
-            </motion.header>
-
-            {/* Main Content */}
             <main className="results-container">
-                {/* Title */}
-                <motion.div
+                <motion.section
                     className="results-title"
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6 }}
                 >
                     <p className="results-label">INTERVIEW COMPLETED</p>
-
-                    <h1>Great job! 🎉</h1>
-
+                    <h1>Interview analysis 🎯</h1>
                     <p>
-                        Here's how you performed in your
-                        {interviewConfig?.jobRole
-                            ? ` ${interviewConfig.jobRole}`
-                            : ""} interview.
+                        AI analysis of your actual answers from the {interviewConfig?.jobRole || "selected role"} interview.
                     </p>
-                </motion.div>
-
-                {/* Score Card */}
-                <motion.div
-                    className="overall-score-card"
-                    initial={{ opacity: 0, scale: 0.85 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.7, delay: 0.2 }}
-                >
-                    <div className="score-circle">
-                        <motion.div
-                            className="score-number"
-                            initial={{ opacity: 0, scale: 0.5 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.6, delay: 0.5 }}
-                        >
-                            {overallScore}
-                        </motion.div>
-
-                        <span>/ 100</span>
-                    </div>
-
-                    <div className="score-info">
-                        <h2>Overall Performance</h2>
-
-                        <p>{getPerformanceMessage(overallScore)}</p>
-
-                        <div className="performance-badge">
-                            ⭐ {getPerformanceLabel(overallScore)}
-                        </div>
-                    </div>
-                </motion.div>
-
-                {/* Performance Section */}
-                <motion.section
-                    className="performance-section"
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.7, delay: 0.4 }}
-                >
-                    <h2>Performance Breakdown</h2>
-
-                    <p className="results-description">
-                        Your performance across different interview skills.
-                    </p>
-
-                    <div className="performance-grid">
-                        <PerformanceCard
-                            title="Communication"
-                            score={communicationScore}
-                            icon="🗣️"
-                        />
-
-                        <PerformanceCard
-                            title="Answer Quality"
-                            score={answerQualityScore}
-                            icon="💡"
-                        />
-
-                        <PerformanceCard
-                            title="Technical Knowledge"
-                            score={technicalScore}
-                            icon="🧠"
-                        />
-
-                        <PerformanceCard
-                            title="Confidence"
-                            score={confidenceScore}
-                            icon="🎯"
-                        />
-                    </div>
                 </motion.section>
 
-                {/* Strengths and Improvements */}
-                <div className="feedback-grid">
-                    <motion.div
-                        className="feedback-card strengths-card"
-                        initial={{ opacity: 0, x: -40 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.6, delay: 0.6 }}
-                    >
-                        <div className="feedback-icon">✅</div>
+                {analysisError && (
+                    <div className="results-analysis-error" role="alert">
+                        <strong>AI analysis unavailable</strong>
+                        <span>{analysisError}</span>
+                        <small>No fabricated score has been shown.</small>
+                    </div>
+                )}
 
-                        <h2>Your Strengths</h2>
+                {hasAnalysis ? (
+                    <>
+                        <motion.section
+                            className="overall-score-card"
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                        >
+                            <div
+                                className="score-circle"
+                                style={{ "--score": `${overallScore}%` }}
+                            >
+                                <div className="score-number">{overallScore}</div>
+                                <span>/ 100</span>
+                            </div>
 
-                        <ul>
-                            {communicationScore >= 70 && (
-                                <li>Clear and structured communication</li>
-                            )}
-                            {answerQualityScore >= 70 && (
-                                <li>Detailed and relevant answers</li>
-                            )}
-                            {technicalScore >= 70 && (
-                                <li>Good technical understanding</li>
-                            )}
-                            {confidenceScore >= 70 && (
-                                <li>Confident response style</li>
-                            )}
-                            {overallScore < 70 && (
-                                <li>Completed the interview and identified areas to improve</li>
-                            )}
-                        </ul>
-                    </motion.div>
+                            <div className="score-info">
+                                <p className="section-eyebrow">AI ASSESSMENT</p>
+                                <h2>Overall Performance</h2>
+                                <p>
+                                    {interviewAnalysis.performanceSummary ||
+                                        "The AI evaluated your completed interview transcript."}
+                                </p>
+                                <div className="performance-badge">
+                                    {getPerformanceLabel(overallScore)}
+                                </div>
+                            </div>
+                        </motion.section>
 
-                    <motion.div
-                        className="feedback-card improvement-card"
-                        initial={{ opacity: 0, x: 40 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.6, delay: 0.7 }}
-                    >
-                        <div className="feedback-icon">📈</div>
+                        <section className="performance-section">
+                            <div className="section-heading">
+                                <div>
+                                    <p className="section-eyebrow">EVIDENCE-BASED BREAKDOWN</p>
+                                    <h2>Performance Breakdown</h2>
+                                    <p className="results-description">
+                                        Scores are generated from the content of your answers, not preset values.
+                                    </p>
+                                </div>
+                            </div>
 
-                        <h2>Areas to Improve</h2>
+                            <div className="performance-grid">
+                                <PerformanceCard title="Communication" score={communicationScore} icon="🗣️" />
+                                <PerformanceCard title="Answer Quality" score={answerQualityScore} icon="💡" />
+                                <PerformanceCard title="Technical Knowledge" score={technicalScore} icon="🧠" />
+                                <PerformanceCard title="Confidence" score={confidenceScore} icon="🎯" />
+                            </div>
+                        </section>
 
-                        <ul>
-                            {answerQualityScore < 70 && (
-                                <li>Give more specific and complete answers</li>
-                            )}
-                            {communicationScore < 70 && (
-                                <li>Improve clarity and answer structure</li>
-                            )}
-                            {technicalScore < 70 && (
-                                <li>Add more relevant technical explanations</li>
-                            )}
-                            {confidenceScore < 70 && (
-                                <li>Use more direct and confident language</li>
-                            )}
-                            {overallScore >= 70 &&
-                                answerQualityScore >= 70 &&
-                                communicationScore >= 70 &&
-                                technicalScore >= 70 &&
-                                confidenceScore >= 70 && (
-                                    <li>Keep practicing to make strong answers more consistent</li>
-                                )}
-                        </ul>
-                    </motion.div>
-                </div>
+                        <section className="feedback-grid">
+                            <FeedbackCard
+                                className="strengths-card"
+                                icon="✓"
+                                title="Your Strengths"
+                                items={interviewAnalysis.strengths}
+                                emptyText="No specific strength was identified strongly enough from the transcript."
+                            />
+                            <FeedbackCard
+                                className="improvement-card"
+                                icon="↗"
+                                title="Areas to Improve"
+                                items={interviewAnalysis.improvements}
+                                emptyText="No major improvement area was identified from the transcript."
+                            />
+                        </section>
 
-                {/* Questions Answered */}
-                <motion.div
-                    className="answers-completed"
-                    initial={{ opacity: 0, y: 30, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{
-                        duration: 0.6,
-                        delay: 0.75,
-                        ease: "easeOut",
-                    }}
-                    whileHover={{ y: -4, scale: 1.02 }}
-                >
-                    <motion.span
-                        animate={{
-                            rotate: [0, -8, 8, 0],
-                            scale: [1, 1.1, 1],
-                        }}
-                        transition={{
-                            duration: 2,
-                            repeat: Infinity,
-                            repeatDelay: 2,
-                        }}
-                    >
-                        📝
-                    </motion.span>
+                        <section className="answer-review-section">
+                            <div className="section-heading">
+                                <p className="section-eyebrow">QUESTION-BY-QUESTION</p>
+                                <h2>AI Answer Review</h2>
+                                <p className="results-description">
+                                    Each answer is assessed against the question that was actually asked.
+                                </p>
+                            </div>
 
-                    <motion.strong
-                        initial={{ opacity: 0, scale: 0.5 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{
-                            duration: 0.5,
-                            delay: 1,
-                            type: "spring",
-                        }}
-                    >
-                        {totalAnswers}
-                    </motion.strong>
+                            <div className="answer-review-list">
+                                {interviewAnswers.map((item, index) => (
+                                    <article className="answer-review-card" key={`${item.question}-${index}`}>
+                                        <div className="answer-review-top">
+                                            <span>Question {index + 1}</span>
+                                            <strong>{Number(item.score || 0)}/100</strong>
+                                        </div>
+                                        <h3>{item.question}</h3>
+                                        <div className="candidate-answer">
+                                            <span>Your answer</span>
+                                            <p>{item.answer || "No answer provided."}</p>
+                                        </div>
+                                        <div className="mini-metrics">
+                                            <Metric label="Communication" value={item.communication} />
+                                            <Metric label="Answer quality" value={item.answerQuality} />
+                                            <Metric label="Technical" value={item.technicalKnowledge} />
+                                            <Metric label="Confidence" value={item.confidence} />
+                                        </div>
+                                        <div className="answer-feedback">
+                                            <strong>AI feedback</strong>
+                                            <p>{item.feedback}</p>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </section>
+                    </>
+                ) : (
+                    <section className="analysis-empty-card">
+                        <div className="analysis-empty-icon">AI</div>
+                        <h2>Your interview is complete, but AI analysis is not available yet.</h2>
+                        <p>
+                            Add the server-side OPENAI_API_KEY and run the interview again. AI MockHR will then analyze the actual transcript instead of displaying placeholder scores.
+                        </p>
+                    </section>
+                )}
 
+                <section className="answers-completed">
+                    <div className="answers-completed-icon">✓</div>
+                    <strong>{totalAnswers}</strong>
                     <div>
                         <p>Questions answered</p>
                         <small>Completed during this interview</small>
                     </div>
-                </motion.div>
+                </section>
 
-                {/* Interview Details */}
-                <motion.div
-                    className="interview-summary"
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.8 }}
-                >
-                    <h2>Interview Summary</h2>
-
-                    <div className="summary-details">
-                        <div>
-                            <span>Job Role</span>
-                            <strong>
-                                {interviewConfig?.jobRole || "Not specified"}
-                            </strong>
-                        </div>
-
-                        <div>
-                            <span>Interview Type</span>
-                            <strong>
-                                {interviewConfig?.interviewType || "Not specified"}
-                            </strong>
-                        </div>
-
-                        <div>
-                            <span>Experience</span>
-                            <strong>
-                                {interviewConfig?.experience || "Not specified"}
-                            </strong>
-                        </div>
+                <section className="interview-summary">
+                    <div>
+                        <span>Job Role</span>
+                        <strong>{interviewConfig?.jobRole || "Not specified"}</strong>
                     </div>
-                </motion.div>
+                    <div>
+                        <span>Interview Type</span>
+                        <strong>{interviewConfig?.interviewType || "Not specified"}</strong>
+                    </div>
+                    <div>
+                        <span>Experience</span>
+                        <strong>{interviewConfig?.experience || "Not specified"}</strong>
+                    </div>
+                </section>
 
-                {/* Buttons */}
-                <motion.div
-                    className="results-actions"
-                    initial={{ opacity: 0, y: 25 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 1 }}
-                >
-                    <motion.button
-                        className="retake-btn"
-                        onClick={onRetake}
-                        whileHover={{ scale: 1.04, y: -2 }}
-                        whileTap={{ scale: 0.96 }}
-                    >
-                        🔄 Retake Interview
-                    </motion.button>
-
-                    <motion.button
-                        className="home-results-btn"
-                        onClick={onHome}
-                        whileHover={{ scale: 1.04, y: -2 }}
-                        whileTap={{ scale: 0.96 }}
-                    >
-                        🏠 Back to Home
-                    </motion.button>
-                </motion.div>
+                <div className="results-actions">
+                    <button className="retake-btn" onClick={onRetake}>
+                        Retake Interview
+                    </button>
+                    <button className="home-results-btn" onClick={onHome}>
+                        Back to Home
+                    </button>
+                </div>
             </main>
         </div>
     );
@@ -335,27 +225,47 @@ function InterviewResults({
 
 function PerformanceCard({ title, score, icon }) {
     return (
-        <motion.div
-            className="performance-card"
-            whileHover={{ y: -6, scale: 1.02 }}
-            transition={{ duration: 0.2 }}
-        >
+        <article className="performance-card">
             <div className="performance-card-top">
                 <div className="performance-icon">{icon}</div>
                 <div className="performance-score">{score}</div>
             </div>
-
             <h3>{title}</h3>
-
             <div className="score-bar">
                 <motion.div
                     className="score-fill"
                     initial={{ width: 0 }}
                     animate={{ width: `${score}%` }}
-                    transition={{ duration: 1, delay: 0.5 }}
+                    transition={{ duration: 0.8 }}
                 />
             </div>
-        </motion.div>
+        </article>
+    );
+}
+
+function FeedbackCard({ className, icon, title, items, emptyText }) {
+    return (
+        <article className={`feedback-card ${className}`}>
+            <div className="feedback-icon">{icon}</div>
+            <div>
+                <p className="section-eyebrow">AI IDENTIFIED</p>
+                <h2>{title}</h2>
+            </div>
+            <ul>
+                {(items?.length ? items : [emptyText]).map((item, index) => (
+                    <li key={`${title}-${index}`}>{item}</li>
+                ))}
+            </ul>
+        </article>
+    );
+}
+
+function Metric({ label, value }) {
+    return (
+        <div>
+            <span>{label}</span>
+            <strong>{Number(value || 0)}</strong>
+        </div>
     );
 }
 
