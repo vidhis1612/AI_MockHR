@@ -1,20 +1,30 @@
 import { supabase } from "./supabase";
 
-const mapInterview = (row) => ({
-    id: row.id,
-    score: Number(row.score || 0),
-    communication: Number(row.communication || 0),
-    answerQuality: Number(row.answer_quality || 0),
-    technicalKnowledge: Number(row.technical_knowledge || 0),
-    confidence: Number(row.confidence || 0),
-    jobRole: row.job_role || "Not specified",
-    interviewType: row.interview_type || "Not specified",
-    experience: row.experience || "Not specified",
-    questionsAnswered: Number(row.questions_answered || 0),
-    date: row.created_at,
-    evaluatedAnswers: row.evaluated_answers || [],
-    interviewConfig: row.interview_config || {},
-});
+const mapInterview = (row) => {
+    const storedEvaluation = row.evaluated_answers || [];
+    const hasStructuredEvaluation =
+        storedEvaluation &&
+        !Array.isArray(storedEvaluation) &&
+        typeof storedEvaluation === "object";
+
+    return {
+        id: row.id,
+        score: Number(row.score || 0),
+        communication: Number(row.communication || 0),
+        answerQuality: Number(row.answer_quality || 0),
+        technicalKnowledge: Number(row.technical_knowledge || 0),
+        confidence: Number(row.confidence || 0),
+        jobRole: row.job_role || "Not specified",
+        interviewType: row.interview_type || "Not specified",
+        experience: row.experience || "Not specified",
+        questionsAnswered: Number(row.questions_answered || 0),
+        evaluatedAnswers: hasStructuredEvaluation
+            ? storedEvaluation.answers || []
+            : storedEvaluation,
+        analysis: hasStructuredEvaluation ? storedEvaluation.analysis || null : null,
+        interviewConfig: row.interview_config || {},
+    };
+};
 
 export async function getInterviewHistory(userId) {
     if (!userId) return [];
@@ -52,7 +62,14 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
             technical_knowledge: evaluation.technicalKnowledge,
             confidence: evaluation.confidence,
             questions_answered: answers?.length || 0,
-            evaluated_answers: evaluation.evaluatedAnswers || [],
+            evaluated_answers: {
+                answers: evaluation.evaluatedAnswers || [],
+                analysis: {
+                    performanceSummary: evaluation.performanceSummary || "",
+                    strengths: evaluation.strengths || [],
+                    improvements: evaluation.improvements || [],
+                },
+            },
             interview_config: config || {},
         })
         .select(
