@@ -1,12 +1,3 @@
-const json = (status, body) => ({
-    status,
-    headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store",
-    },
-    body: JSON.stringify(body),
-});
-
 const send = (res, status, body) => {
     res.status(status);
     res.setHeader("Content-Type", "application/json");
@@ -104,11 +95,15 @@ export default async function handler(req, res) {
             return send(res, 401, { error: "Invalid or expired session." });
         }
 
-        const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+        const body =
+            typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
         const config = body.config || {};
         const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
         const questionNumber = Number(body.questionNumber || history.length + 1);
-        const maxQuestions = Math.min(Math.max(Number(body.maxQuestions || 6), 1), 10);
+        const maxQuestions = Math.min(
+            Math.max(Number(body.maxQuestions || 6), 1),
+            10
+        );
 
         const role = String(config.jobRole || "Software Developer").trim();
         const type = String(config.interviewType || "Mixed Interview").trim();
@@ -175,7 +170,6 @@ Rules:
             question,
             questionNumber,
             maxQuestions,
-            userId: user.id,
         });
     } catch (error) {
         console.error("AI MockHR interviewer error:", error);
