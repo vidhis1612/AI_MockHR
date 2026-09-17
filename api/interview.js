@@ -5,6 +5,11 @@ const send = (res, status, body) => {
     res.end(JSON.stringify(body));
 };
 
+// Interview evaluation calls an external LLM and can legitimately take longer
+// than the default serverless request window. Keep this function alive long
+// enough for the OpenAI request to finish instead of Safari showing "Load failed".
+export const maxDuration = 60;
+
 const getEnvironment = () => ({
     supabaseUrl: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
     supabaseKey:
@@ -83,92 +88,120 @@ Evaluation rules:
 
 Return ONLY the requested structured JSON. Include a short explanation for every per-answer score.`;
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${openAIKey}`,
-        },
-        body: JSON.stringify({
-            model,
-            input: prompt,
-            max_output_tokens: 2200,
-            text: {
-                format: {
-                    type: "json_schema",
-                    name: "interview_evaluation",
-                    strict: true,
-                    schema: {
-                        type: "object",
-                        additionalProperties: false,
-                        properties: {
-                            overallScore: { type: "integer" },
-                            communication: { type: "integer" },
-                            answerQuality: { type: "integer" },
-                            technicalKnowledge: { type: "integer" },
-                            confidence: { type: "integer" },
-                            performanceSummary: { type: "string" },
-                            strengths: { type: "array", items: { type: "string" } },
-                            improvements: { type: "array", items: { type: "string" } },
-                            evaluatedAnswers: {
-                                type: "array",
-                                items: {
-                                    type: "object",
-                                    additionalProperties: false,
-                                    properties: {
-                                        question: { type: "string" },
-                                        answer: { type: "string" },
-                                        score: { type: "integer" },
-                                        communication: { type: "integer" },
-                                        answerQuality: { type: "integer" },
-                                        technicalKnowledge: { type: "integer" },
-                                        confidence: { type: "integer" },
-                                        feedback: { type: "string" },
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 50000);
+
+    try {
+        const response = await fetch("https://api.openai.com/v1/responses", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${openAIKey}`,
+            },
+            body: JSON.stringify({
+                model,
+                input: prompt,
+                max_output_tokens: 2200,
+                text: {
+                    format: {
+                        type: "json_schema",
+                        name: "interview_evaluation",
+                        strict: true,
+                        schema: {
+                            type: "object",
+                            additionalProperties: false,
+                            properties: {
+                                overallScore: { type: "integer" },
+                                communication: { type: "integer" },
+                                answerQuality: { type: "integer" },
+                                technicalKnowledge: { type: "integer" },
+                                confidence: { type: "integer" },
+                                performanceSummary: { type: "string" },
+                                strengths: { type: "array", items: { type: "string" } },
+                                improvements: { type: "array", items: { type: "string" } },
+                                evaluatedAnswers: {
+                                    type: "array",
+                                    items: {
+                                        type: "object",
+                                        additionalProperties: false,
+                                        properties: {
+                                            question: { type: "string" },
+                                            answer: { type: "string" },
+                                            score: { type: "integer" },
+                                            communication: { type: "integer" },
+                                            answerQuality: { type: "integer" },
+                                            technicalKnowledge: { type: "integer" },
+                                            confidence: { type: "integer" },
+                                            feedback: { type: "string" },
+                                        },
+                                        required: [
+                                            "question",
+                                            "answer",
+                                            "score",
+                                            "communication",
+                                            "answerQuality",
+                                            "technicalKnowledge",
+                                            "confidence",
+                                            "feedback",
+                                        ],
                                     },
-                                    required: [
-                                        "question",
-                                        "answer",
-                                        "score",
-                                        "communication",
-                                        "answerQuality",
-                                        "technicalKnowledge",
-                                        "confidence",
-                                        "feedback",
-                                    ],
                                 },
                             },
+                            required: [
+                                "overallScore",
+                                "communication",
+                                "answerQuality",
+                                "technicalKnowledge",
+                                "confidence",
+                                "performanceSummary",
+                                "strengths",
+                                "improvements",
+                                "evaluatedAnswers",
+                            ],
                         },
-                        required: [
-                            "overallScore",
-                            "communication",
-                            "answerQuality",
-                            "technicalKnowledge",
-                            "confidence",
-                            "performanceSummary",
-                            "strengths",
-                            "improvements",
-                            "evaluatedAnswers",
-                        ],
                     },
                 },
-            },
-        }),
-    });
+            }),
+            signal: controller.signal,
+        });
 
-    if (!response.ok) {
-        const providerError = await response.text();
-        console.error("OpenAI evaluation error:", providerError);
-        throw new Error("The AI could not evaluate this interview.");
+        if (!response.ok) {
+            const providerError = await response.text();
+            console.error("OpenAI evaluation error:", providerError);
+
+            let detail = "The AI could not evaluate this interview.";
+            try {
+                const parsed = JSON.parse(providerError);
+                detail = parsed?.error?.message || detail;
+            } catch {
+                // Keep the safe generic message for non-JSON provider responses.
+            }
+
+            throw new Error(detail);
+        }
+
+        const data = await response.json();
+        const outputText = extractOutputText(data);
+
+        if (!outputText) {
+            throw new Error("The AI returned an empty evaluation.");
+        }
+
+        const output = parseJsonOutput(outputText);
+
+        if (!Array.isArray(output.evaluatedAnswers) || !output.evaluatedAnswers.length) {
+            throw new Error("The AI returned an incomplete evaluation.");
+        }
+
+        return output;
+    } catch (error) {
+        if (error?.name === "AbortError") {
+            throw new Error("The AI evaluation took too long. Please try again.");
+        }
+        throw error;
+    } finally {
+        clearTimeout(timeout);
     }
-
-    const data = await response.json();
-    const output = parseJsonOutput(extractOutputText(data));
-
-    if (!Array.isArray(output.evaluatedAnswers) || !output.evaluatedAnswers.length) {
-        throw new Error("The AI returned an incomplete evaluation.");
-    }
-
-    return output;
 };
 
 export default async function handler(req, res) {
