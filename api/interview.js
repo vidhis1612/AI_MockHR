@@ -24,7 +24,7 @@ const extractOutputText = (data) => {
         .join("\n");
 };
 
-const parseQuestion = (text) => {
+const parseJsonOutput = (text) => {
     const cleaned = String(text || "")
         .trim()
         .replace(/^```json\s*/i, "")
@@ -32,16 +32,7 @@ const parseQuestion = (text) => {
         .replace(/\s*```$/i, "")
         .trim();
 
-    try {
-        const parsed = JSON.parse(cleaned);
-        if (typeof parsed.question === "string" && parsed.question.trim()) {
-            return parsed.question.trim();
-        }
-    } catch {
-        // Fall through to a plain-text question.
-    }
-
-    return cleaned.replace(/^\s*question\s*:\s*/i, "").trim();
+    return JSON.parse(cleaned);
 };
 
 const validateSession = async (supabaseUrl, supabaseKey, accessToken) => {
@@ -54,6 +45,130 @@ const validateSession = async (supabaseUrl, supabaseKey, accessToken) => {
 
     if (!response.ok) return null;
     return response.json();
+};
+
+const evaluateInterview = async ({ openAIKey, model, config, answers }) => {
+    const role = String(config?.jobRole || "Software Developer").trim();
+    const type = String(config?.interviewType || "Mixed Interview").trim();
+    const experience = String(config?.experience || "Fresher").trim();
+
+    const transcript = answers
+        .map(
+            (item, index) =>
+                `Question ${index + 1}: ${String(item.question || "")}\nCandidate answer: ${String(item.answer || "")}`
+        )
+        .join("\n\n");
+
+    const prompt = `You are a senior human interviewer and assessment specialist evaluating a completed ${type} interview for a ${role} candidate at the ${experience} experience level.
+
+Evaluate the candidate's actual answers against the questions they were asked. Do NOT score based on answer length alone. Do NOT use fixed/default numbers. Every score must be justified by the content of the answers.
+
+Interview transcript:
+${transcript}
+
+Evaluation rules:
+- Evaluate each answer independently and then form an overall assessment.
+- Communication: clarity, structure, relevance, precision, and ability to explain ideas.
+- Answer quality: whether the candidate directly answered the question, used useful reasoning/examples, and avoided unsupported or vague claims.
+- Technical knowledge: correctness, depth, terminology, reasoning, and role relevance. For HR questions, assess this dimension according to the technical substance actually present rather than inventing technical knowledge.
+- Confidence: assess observable language such as decisiveness, ownership, specificity, and hedging. Do not infer mental state or personality.
+- Overall score should reflect the four dimensions and the actual evidence in the transcript.
+- Adjust expectations for the candidate's stated experience level.
+- For technical questions, identify factual mistakes or misconceptions when present.
+- For behavioral questions, assess specificity, ownership, context, actions, and outcomes.
+- Give actionable feedback tied to the candidate's answers.
+- Do not flatter the candidate without evidence.
+- Do not invent experience, projects, technologies, or facts not present in the answers.
+- Scores must be integers from 0 to 100.
+
+Return ONLY the requested structured JSON. Include a short explanation for every per-answer score.\n`;
+
+    const response = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${openAIKey}`,
+        },
+        body: JSON.stringify({
+            model,
+            input: prompt,
+            max_output_tokens: 2200,
+            text: {
+                format: {
+                    type: "json_schema",
+                    name: "interview_evaluation",
+                    strict: true,
+                    schema: {
+                        type: "object",
+                        additionalProperties: false,
+                        properties: {
+                            overallScore: { type: "integer", minimum: 0, maximum: 100 },
+                            communication: { type: "integer", minimum: 0, maximum: 100 },
+                            answerQuality: { type: "integer", minimum: 0, maximum: 100 },
+                            technicalKnowledge: { type: "integer", minimum: 0, maximum: 100 },
+                            confidence: { type: "integer", minimum: 0, maximum: 100 },
+                            performanceSummary: { type: "string" },
+                            strengths: { type: "array", items: { type: "string" } },
+                            improvements: { type: "array", items: { type: "string" } },
+                            evaluatedAnswers: {
+                                type: "array",
+                                items: {
+                                    type: "object",
+                                    additionalProperties: false,
+                                    properties: {
+                                        question: { type: "string" },
+                                        answer: { type: "string" },
+                                        score: { type: "integer", minimum: 0, maximum: 100 },
+                                        communication: { type: "integer", minimum: 0, maximum: 100 },
+                                        answerQuality: { type: "integer", minimum: 0, maximum: 100 },
+                                        technicalKnowledge: { type: "integer", minimum: 0, maximum: 100 },
+                                        confidence: { type: "integer", minimum: 0, maximum: 100 },
+                                        feedback: { type: "string" },
+                                    },
+                                    required: [
+                                        "question",
+                                        "answer",
+                                        "score",
+                                        "communication",
+                                        "answerQuality",
+                                        "technicalKnowledge",
+                                        "confidence",
+                                        "feedback",
+                                    ],
+                                },
+                            },
+                        },
+                        required: [
+                            "overallScore",
+                            "communication",
+                            "answerQuality",
+                            "technicalKnowledge",
+                            "confidence",
+                            "performanceSummary",
+                            "strengths",
+                            "improvements",
+                            "evaluatedAnswers",
+                        ],
+                    },
+                },
+            },
+        }),
+    });
+
+    if (!response.ok) {
+        const providerError = await response.text();
+        console.error("OpenAI evaluation error:", providerError);
+        throw new Error("The AI could not evaluate this interview.");
+    }
+
+    const data = await response.json();
+    const output = parseJsonOutput(extractOutputText(data));
+
+    if (!Array.isArray(output.evaluatedAnswers) || !output.evaluatedAnswers.length) {
+        throw new Error("The AI returned an incomplete evaluation.");
+    }
+
+    return output;
 };
 
 export default async function handler(req, res) {
@@ -85,11 +200,7 @@ export default async function handler(req, res) {
     }
 
     try {
-        const user = await validateSession(
-            supabaseUrl,
-            supabaseKey,
-            accessToken
-        );
+        const user = await validateSession(supabaseUrl, supabaseKey, accessToken);
 
         if (!user?.id) {
             return send(res, 401, { error: "Invalid or expired session." });
@@ -97,6 +208,25 @@ export default async function handler(req, res) {
 
         const body =
             typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+        const action = body.action || "question";
+
+        if (action === "evaluate") {
+            const answers = Array.isArray(body.answers) ? body.answers.slice(0, 10) : [];
+
+            if (!answers.length) {
+                return send(res, 400, { error: "No interview answers were provided." });
+            }
+
+            const evaluation = await evaluateInterview({
+                openAIKey,
+                model,
+                config: body.config || {},
+                answers,
+            });
+
+            return send(res, 200, evaluation);
+        }
+
         const config = body.config || {};
         const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
         const questionNumber = Number(body.questionNumber || history.length + 1);
@@ -118,23 +248,7 @@ export default async function handler(req, res) {
                   .join("\n\n")
             : "No questions have been asked yet.";
 
-        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience.
-
-This is question ${questionNumber} of at most ${maxQuestions}.
-Previous interview:
-${historyText}
-
-Generate exactly ONE next interview question.
-Rules:
-- Adapt the next question to the candidate's previous answer when one exists.
-- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.
-- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.
-- For mixed interviews, alternate naturally between behavioral and technical areas.
-- Match the stated experience level.
-- Do not repeat a previous question.
-- Do not give feedback, hints, an answer, or multiple questions.
-- Keep it concise and natural, like a human interviewer speaking.
-- Return ONLY valid JSON in this exact shape: {"question":"..."}`;
+        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience.\n\nThis is question ${questionNumber} of at most ${maxQuestions}.\nPrevious interview:\n${historyText}\n\nGenerate exactly ONE next interview question.\nRules:\n- Adapt the next question to the candidate's previous answer when one exists.\n- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.\n- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.\n- For mixed interviews, alternate naturally between behavioral and technical areas.\n- Match the stated experience level.\n- Do not repeat a previous question.\n- Do not give feedback, hints, an answer, or multiple questions.\n- Keep it concise and natural, like a human interviewer speaking.\n- Return ONLY valid JSON in this exact shape: {"question":"..."}`;
 
         const aiResponse = await fetch("https://api.openai.com/v1/responses", {
             method: "POST",
@@ -158,23 +272,37 @@ Rules:
         }
 
         const aiData = await aiResponse.json();
-        const question = parseQuestion(extractOutputText(aiData));
+        const question = extractOutputText(aiData)
+            .trim()
+            .replace(/^```json\s*/i, "")
+            .replace(/^```\s*/i, "")
+            .replace(/\s*```$/i, "")
+            .trim()
+            .replace(/^\s*question\s*:\s*/i, "");
 
-        if (!question) {
+        let parsedQuestion = question;
+        try {
+            const parsed = JSON.parse(question);
+            if (parsed.question) parsedQuestion = parsed.question.trim();
+        } catch {
+            // Plain-text fallback for older model responses.
+        }
+
+        if (!parsedQuestion) {
             return send(res, 502, {
                 error: "The AI interviewer returned an empty question.",
             });
         }
 
         return send(res, 200, {
-            question,
+            question: parsedQuestion,
             questionNumber,
             maxQuestions,
         });
     } catch (error) {
         console.error("AI MockHR interviewer error:", error);
         return send(res, 500, {
-            error: "Unable to generate the interview question right now.",
+            error: error.message || "Unable to process the interview right now.",
         });
     }
 }
