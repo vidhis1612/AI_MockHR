@@ -53,11 +53,7 @@ async function requestInterviewAnalysis(config, answers) {
             "Content-Type": "application/json",
             Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({
-            action: "evaluate",
-            config,
-            answers,
-        }),
+        body: JSON.stringify({ action: "evaluate", config, answers }),
     });
 
     const data = await response.json().catch(() => ({}));
@@ -79,6 +75,7 @@ function App() {
 
     const [interviewConfig, setInterviewConfig] = useState(null);
     const [interviewAnswers, setInterviewAnswers] = useState([]);
+    const [interviewAnalysis, setInterviewAnalysis] = useState(null);
     const [interviewHistory, setInterviewHistory] = useState([]);
 
     useEffect(() => {
@@ -86,13 +83,8 @@ function App() {
 
         const restoreSession = async () => {
             const { data, error } = await supabase.auth.getSession();
-
             if (!mounted) return;
-
-            if (error) {
-                console.error("Could not restore Supabase session:", error);
-            }
-
+            if (error) console.error("Could not restore Supabase session:", error);
             setUser(data?.session?.user ?? null);
             setAuthLoading(false);
         };
@@ -110,6 +102,7 @@ function App() {
             if (!nextUser) {
                 setInterviewConfig(null);
                 setInterviewAnswers([]);
+                setInterviewAnalysis(null);
                 setInterviewHistory([]);
                 setCurrentPage("home");
             }
@@ -134,26 +127,19 @@ function App() {
 
             try {
                 const history = await getInterviewHistory(user.id);
-
                 if (mounted) {
                     setInterviewHistory(history);
                     saveLocalInterviewHistory(user.id, history);
                 }
             } catch (error) {
                 console.error("Could not load Supabase interview history:", error);
-
-                if (mounted) {
-                    setInterviewHistory(loadLocalInterviewHistory(user.id));
-                }
+                if (mounted) setInterviewHistory(loadLocalInterviewHistory(user.id));
             } finally {
-                if (mounted) {
-                    setHistoryLoading(false);
-                }
+                if (mounted) setHistoryLoading(false);
             }
         };
 
         loadHistory();
-
         return () => {
             mounted = false;
         };
@@ -171,7 +157,6 @@ function App() {
 
     const handleLogout = async () => {
         const { error } = await supabase.auth.signOut();
-
         if (error) {
             console.error("Supabase sign-out error:", error);
             return;
@@ -181,6 +166,7 @@ function App() {
         setInterviewHistory([]);
         setInterviewConfig(null);
         setInterviewAnswers([]);
+        setInterviewAnalysis(null);
         setCurrentPage("home");
     };
 
@@ -193,6 +179,7 @@ function App() {
         setAnalysisError("");
         setInterviewConfig(config);
         setInterviewAnswers([]);
+        setInterviewAnalysis(null);
         setCurrentPage("room");
     };
 
@@ -206,14 +193,10 @@ function App() {
         setAnalysisError("");
 
         try {
-            // Scores are generated from the actual transcript by the server-side
-            // AI evaluator. There is deliberately no local/default scoring fallback.
-            const evaluation = await requestInterviewAnalysis(
-                interviewConfig,
-                answers
-            );
+            const evaluation = await requestInterviewAnalysis(interviewConfig, answers);
 
             setInterviewAnswers(evaluation.evaluatedAnswers);
+            setInterviewAnalysis(evaluation);
 
             const savedInterview = await saveInterview({
                 userId: user.id,
@@ -229,8 +212,7 @@ function App() {
         } catch (error) {
             console.error("Could not analyze interview:", error);
             setAnalysisError(
-                error.message ||
-                    "The AI analysis could not be completed. Please check the server AI configuration and try again."
+                error.message || "The AI analysis could not be completed."
             );
         } finally {
             setSavingInterview(false);
@@ -240,68 +222,46 @@ function App() {
     const handleRetakeInterview = () => {
         setAnalysisError("");
         setInterviewAnswers([]);
+        setInterviewAnalysis(null);
         setCurrentPage("setup");
     };
 
     const totalInterviews = interviewHistory.length;
-
     const averageScore =
         totalInterviews > 0
             ? Math.round(
                   interviewHistory.reduce(
-                      (total, interview) =>
-                          total + Number(interview.score || 0),
+                      (total, interview) => total + Number(interview.score || 0),
                       0
                   ) / totalInterviews
               )
             : 0;
-
     const bestScore =
         totalInterviews > 0
-            ? Math.max(
-                  ...interviewHistory.map((interview) =>
-                      Number(interview.score || 0)
-                  )
-              )
+            ? Math.max(...interviewHistory.map((interview) => Number(interview.score || 0)))
             : 0;
-
     const latestScore =
         totalInterviews > 0
-            ? Number(
-                  interviewHistory[interviewHistory.length - 1].score || 0
-              )
+            ? Number(interviewHistory[interviewHistory.length - 1].score || 0)
             : 0;
-
     const progress = averageScore;
 
     let performanceStatus = "Not started";
-
     if (totalInterviews > 0) {
-        if (averageScore >= 85) {
-            performanceStatus = "Excellent";
-        } else if (averageScore >= 70) {
-            performanceStatus = "Good";
-        } else if (averageScore >= 50) {
-            performanceStatus = "Needs Improvement";
-        } else {
-            performanceStatus = "Keep Practicing";
-        }
+        if (averageScore >= 85) performanceStatus = "Excellent";
+        else if (averageScore >= 70) performanceStatus = "Good";
+        else if (averageScore >= 50) performanceStatus = "Needs Improvement";
+        else performanceStatus = "Keep Practicing";
     }
 
     let trend = "—";
-
     if (interviewHistory.length >= 2) {
         const previousScore = Number(
             interviewHistory[interviewHistory.length - 2].score || 0
         );
-
-        if (latestScore > previousScore) {
-            trend = "Improving ↗";
-        } else if (latestScore < previousScore) {
-            trend = "Declining ↘";
-        } else {
-            trend = "Stable →";
-        }
+        if (latestScore > previousScore) trend = "Improving ↗";
+        else if (latestScore < previousScore) trend = "Declining ↘";
+        else trend = "Stable →";
     }
 
     const interviewStats = {
@@ -315,19 +275,13 @@ function App() {
         historyLoading,
     };
 
-    if (authLoading) {
-        return null;
-    }
+    if (authLoading) return null;
 
     return (
         <>
             {currentPage === "home" && (
                 <Home
-                    onStartInterview={() =>
-                        user
-                            ? setCurrentPage("setup")
-                            : setCurrentPage("signin")
-                    }
+                    onStartInterview={() => (user ? setCurrentPage("setup") : setCurrentPage("signin"))}
                     onSignUp={() => setCurrentPage("signup")}
                     onSignIn={() => setCurrentPage("signin")}
                     user={user}
@@ -370,6 +324,7 @@ function App() {
                 <InterviewResults
                     interviewConfig={interviewConfig}
                     interviewAnswers={interviewAnswers}
+                    interviewAnalysis={interviewAnalysis}
                     analysisError={analysisError}
                     onRetake={handleRetakeInterview}
                     onHome={() => setCurrentPage("home")}
