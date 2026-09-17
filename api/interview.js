@@ -79,9 +79,9 @@ Evaluation rules:
 - Give actionable feedback tied to the candidate's answers.
 - Do not flatter the candidate without evidence.
 - Do not invent experience, projects, technologies, or facts not present in the answers.
-- Scores must be integers from 0 to 100.
+- All scores must be integers from 0 to 100.
 
-Return ONLY the requested structured JSON. Include a short explanation for every per-answer score.\n`;
+Return ONLY the requested structured JSON. Include a short explanation for every per-answer score.`;
 
     const response = await fetch("https://api.openai.com/v1/responses", {
         method: "POST",
@@ -102,11 +102,11 @@ Return ONLY the requested structured JSON. Include a short explanation for every
                         type: "object",
                         additionalProperties: false,
                         properties: {
-                            overallScore: { type: "integer", minimum: 0, maximum: 100 },
-                            communication: { type: "integer", minimum: 0, maximum: 100 },
-                            answerQuality: { type: "integer", minimum: 0, maximum: 100 },
-                            technicalKnowledge: { type: "integer", minimum: 0, maximum: 100 },
-                            confidence: { type: "integer", minimum: 0, maximum: 100 },
+                            overallScore: { type: "integer" },
+                            communication: { type: "integer" },
+                            answerQuality: { type: "integer" },
+                            technicalKnowledge: { type: "integer" },
+                            confidence: { type: "integer" },
                             performanceSummary: { type: "string" },
                             strengths: { type: "array", items: { type: "string" } },
                             improvements: { type: "array", items: { type: "string" } },
@@ -118,11 +118,11 @@ Return ONLY the requested structured JSON. Include a short explanation for every
                                     properties: {
                                         question: { type: "string" },
                                         answer: { type: "string" },
-                                        score: { type: "integer", minimum: 0, maximum: 100 },
-                                        communication: { type: "integer", minimum: 0, maximum: 100 },
-                                        answerQuality: { type: "integer", minimum: 0, maximum: 100 },
-                                        technicalKnowledge: { type: "integer", minimum: 0, maximum: 100 },
-                                        confidence: { type: "integer", minimum: 0, maximum: 100 },
+                                        score: { type: "integer" },
+                                        communication: { type: "integer" },
+                                        answerQuality: { type: "integer" },
+                                        technicalKnowledge: { type: "integer" },
+                                        confidence: { type: "integer" },
                                         feedback: { type: "string" },
                                     },
                                     required: [
@@ -230,11 +230,7 @@ export default async function handler(req, res) {
         const config = body.config || {};
         const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
         const questionNumber = Number(body.questionNumber || history.length + 1);
-        const maxQuestions = Math.min(
-            Math.max(Number(body.maxQuestions || 6), 1),
-            10
-        );
-
+        const maxQuestions = Math.min(Math.max(Number(body.maxQuestions || 6), 1), 10);
         const role = String(config.jobRole || "Software Developer").trim();
         const type = String(config.interviewType || "Mixed Interview").trim();
         const experience = String(config.experience || "Fresher").trim();
@@ -256,11 +252,7 @@ export default async function handler(req, res) {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${openAIKey}`,
             },
-            body: JSON.stringify({
-                model,
-                input: prompt,
-                max_output_tokens: 220,
-            }),
+            body: JSON.stringify({ model, input: prompt, max_output_tokens: 220 }),
         });
 
         if (!aiResponse.ok) {
@@ -272,33 +264,28 @@ export default async function handler(req, res) {
         }
 
         const aiData = await aiResponse.json();
-        const question = extractOutputText(aiData)
+        const rawQuestion = extractOutputText(aiData)
             .trim()
             .replace(/^```json\s*/i, "")
             .replace(/^```\s*/i, "")
             .replace(/\s*```$/i, "")
-            .trim()
-            .replace(/^\s*question\s*:\s*/i, "");
+            .trim();
 
-        let parsedQuestion = question;
+        let question = rawQuestion;
         try {
-            const parsed = JSON.parse(question);
-            if (parsed.question) parsedQuestion = parsed.question.trim();
+            const parsed = JSON.parse(rawQuestion);
+            if (parsed.question) question = parsed.question.trim();
         } catch {
             // Plain-text fallback for older model responses.
         }
 
-        if (!parsedQuestion) {
+        if (!question) {
             return send(res, 502, {
                 error: "The AI interviewer returned an empty question.",
             });
         }
 
-        return send(res, 200, {
-            question: parsedQuestion,
-            questionNumber,
-            maxQuestions,
-        });
+        return send(res, 200, { question, questionNumber, maxQuestions });
     } catch (error) {
         console.error("AI MockHR interviewer error:", error);
         return send(res, 500, {
