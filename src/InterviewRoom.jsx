@@ -63,9 +63,14 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
 
             if (fallbackQuestion) {
                 setQuestion(fallbackQuestion);
-                setError("AI interviewer is temporarily unavailable. Using a backup question.");
+                setError(
+                    "AI interviewer is temporarily unavailable. Using a backup question."
+                );
             } else {
-                setError(requestError.message || "Unable to load the next question.");
+                setQuestion("");
+                setError(
+                    requestError.message || "Unable to load the next question."
+                );
             }
         } finally {
             setLoadingQuestion(false);
@@ -83,7 +88,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
     }, [interviewConfig]);
 
     const handleSubmit = async () => {
-        if (!answer.trim() || submitting || loadingQuestion) return;
+        if (!answer.trim() || submitting || loadingQuestion || !question) return;
 
         const newAnswer = {
             question,
@@ -158,11 +163,11 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
 
                 {error && (
                     <motion.div
-                        className="interview-error"
+                        className="interview-inline-error"
                         initial={{ opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
                     >
-                        {error}
+                        <span>{error}</span>
                     </motion.div>
                 )}
 
@@ -215,7 +220,12 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                     <motion.button
                         className="submit-answer-btn"
                         onClick={handleSubmit}
-                        disabled={loadingQuestion || submitting || !answer.trim() || !question}
+                        disabled={
+                            loadingQuestion ||
+                            submitting ||
+                            !answer.trim() ||
+                            !question
+                        }
                         whileHover={{ scale: 1.02, y: -2 }}
                         whileTap={{ scale: 0.97 }}
                     >
