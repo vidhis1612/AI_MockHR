@@ -10,7 +10,7 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
     const [error, setError] = useState(initialError);
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
-    const [resending, setResending] = useState(false);
+    const [resetting, setResetting] = useState(false);
 
     useEffect(() => {
         if (initialError) {
@@ -65,7 +65,7 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
         }
     };
 
-    const handleResendConfirmation = async () => {
+    const handleForgotPassword = async () => {
         setError("");
         setSuccess("");
 
@@ -77,29 +77,27 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
         }
 
         try {
-            setResending(true);
+            setResetting(true);
 
-            const { error: resendError } =
-                await supabase.auth.resend({
-                    type: "signup",
-                    email: cleanEmail,
-                    options: {
-                        emailRedirectTo: window.location.origin,
-                    },
+            const { error: resetError } =
+                await supabase.auth.resetPasswordForEmail(cleanEmail, {
+                    redirectTo: window.location.origin,
                 });
 
-            if (resendError) {
-                console.error("Resend confirmation error:", resendError);
-                setError(resendError.message);
+            if (resetError) {
+                console.error("Password reset error:", resetError);
+                setError("Could not send the password reset email. Please try again later.");
                 return;
             }
 
-            setSuccess("Confirmation email sent. Please check your inbox and spam folder.");
+            setSuccess(
+                "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder."
+            );
         } catch (err) {
-            console.error("Resend confirmation error:", err);
-            setError("Could not resend the confirmation email. Please try again later.");
+            console.error("Password reset error:", err);
+            setError("Could not send the password reset email. Please try again later.");
         } finally {
-            setResending(false);
+            setResetting(false);
         }
     };
 
@@ -177,10 +175,10 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
                     <div className="forgot-password">
                         <button
                             type="button"
-                            onClick={handleResendConfirmation}
-                            disabled={resending}
+                            onClick={handleForgotPassword}
+                            disabled={resetting}
                         >
-                            {resending ? "Sending..." : "Resend confirmation email"}
+                            {resetting ? "Sending..." : "Forgot password?"}
                         </button>
                     </div>
 
