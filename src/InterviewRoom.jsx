@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import questionBank from "./questionBank";
 import { supabase } from "./supabase";
+import "./interview-room.css";
 
 const MAX_QUESTIONS = 6;
 
@@ -62,15 +63,26 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
             const fallbackQuestion = fallbackQuestions[questionNumber - 1];
 
             if (fallbackQuestion) {
-                // Keep the fallback seamless. A temporary API issue should not
-                // interrupt the interview when a valid backup question exists.
+                // Keep a provider/configuration outage invisible to the candidate
+                // when a valid local interview question is available.
                 setQuestion(fallbackQuestion);
                 setError("");
             } else {
-                setQuestion("");
-                setError(
-                    requestError.message || "Unable to load the next question."
-                );
+                // Protect the interview from a short fallback bank or an unknown
+                // role/type combination. The candidate can still continue rather
+                // than getting stuck on an empty question screen.
+                const genericFallbacks = [
+                    "Tell me about yourself and your background.",
+                    "Why are you interested in this role?",
+                    "What is one project you are proud of and why?",
+                    "Describe a challenging problem you solved.",
+                    "How do you approach learning something new?",
+                    "What would you bring to this role?",
+                ];
+                const genericQuestion = genericFallbacks[questionNumber - 1];
+
+                setQuestion(genericQuestion || "Tell me about yourself.");
+                setError("");
             }
         } finally {
             setLoadingQuestion(false);
@@ -199,7 +211,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                         <h1>
                             {loadingQuestion
                                 ? "Preparing your next question..."
-                                : question || "Unable to load a question."}
+                                : question}
                         </h1>
                     </motion.div>
                 </AnimatePresence>
