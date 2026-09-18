@@ -511,13 +511,15 @@ function App() {
             user={user}
             history={interviewHistory}
             historyLoading={historyLoading}
-            totalInterviews={totalInterviews}
-            averageScore={averageScore}
-            bestScore={bestScore}
-            latestScore={latestScore}
-            progress={progress}
-            performanceStatus={performanceStatus}
-            trend={trend}
+            interviewStats={{
+                totalInterviews,
+                averageScore,
+                bestScore,
+                latestScore,
+                progress,
+                performanceStatus,
+                trend,
+            }}
             onStartInterview={() => setCurrentPage("setup")}
             onLogout={handleLogout}
         />
