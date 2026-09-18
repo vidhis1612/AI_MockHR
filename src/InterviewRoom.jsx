@@ -63,14 +63,9 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
             const fallbackQuestion = fallbackQuestions[questionNumber - 1];
 
             if (fallbackQuestion) {
-                // Keep a provider/configuration outage invisible to the candidate
-                // when a valid local interview question is available.
                 setQuestion(fallbackQuestion);
                 setError("");
             } else {
-                // Protect the interview from a short fallback bank or an unknown
-                // role/type combination. The candidate can still continue rather
-                // than getting stuck on an empty question screen.
                 const genericFallbacks = [
                     "Tell me about yourself and your background.",
                     "Why are you interested in this role?",
@@ -79,8 +74,8 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                     "How do you approach learning something new?",
                     "What would you bring to this role?",
                 ];
-                const genericQuestion = genericFallbacks[questionNumber - 1];
 
+                const genericQuestion = genericFallbacks[questionNumber - 1];
                 setQuestion(genericQuestion || "Tell me about yourself.");
                 setError("");
             }
