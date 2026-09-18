@@ -524,6 +524,8 @@ function App() {
                 trend,
             }}
             onStartInterview={() => setCurrentPage("setup")}
+            onSignUp={() => setCurrentPage("signup")}
+            onSignIn={() => setCurrentPage("signin")}
             onLogout={handleLogout}
         />
     );
