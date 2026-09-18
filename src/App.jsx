@@ -71,6 +71,7 @@ function stripSensitiveInterviewData(history) {
                   jobRole: interview.interviewConfig.jobRole || "",
                   interviewType: interview.interviewConfig.interviewType || "",
                   experience: interview.interviewConfig.experience || "",
+                  difficulty: interview.interviewConfig.difficulty || "Medium",
                   resumeFileName: interview.interviewConfig.resumeFileName || "",
                   hasResume: Boolean(
                       interview.interviewConfig.resumeText ||
@@ -132,6 +133,7 @@ function createLocalInterview({ userId, config, evaluation, answers }) {
         jobRole: config?.jobRole || "Not specified",
         interviewType: config?.interviewType || "Not specified",
         experience: config?.experience || "Not specified",
+        difficulty: config?.difficulty || "Medium",
         questionsAnswered: answers?.length || 0,
         evaluatedAnswers: evaluation.evaluatedAnswers || [],
         analysis: {
@@ -185,6 +187,7 @@ function App() {
                       jobRole: interviewConfig.jobRole || "",
                       interviewType: interviewConfig.interviewType || "",
                       experience: interviewConfig.experience || "",
+                      difficulty: interviewConfig.difficulty || "Medium",
                       resumeFileName: interviewConfig.resumeFileName || "",
                       hasResume: Boolean(
                           interviewConfig.resumeText ||
