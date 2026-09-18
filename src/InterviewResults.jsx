@@ -261,6 +261,10 @@ function InterviewResults({
                         <span>Experience</span>
                         <strong>{interviewConfig?.experience || "Not specified"}</strong>
                     </div>
+                    <div>
+                        <span>Difficulty</span>
+                        <strong>{interviewConfig?.difficulty || "Medium"}</strong>
+                    </div>
                 </section>
 
                 <div className="results-actions">
