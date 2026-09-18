@@ -78,6 +78,9 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
                 answers: evaluation.evaluatedAnswers || [],
                 analysis: {
                     performanceSummary: evaluation.performanceSummary || "",
+                    strongestSkill: evaluation.strongestSkill || "",
+                    skillToImprove: evaluation.skillToImprove || "",
+                    recommendedNextStep: evaluation.recommendedNextStep || "",
                     strengths: evaluation.strengths || [],
                     improvements: evaluation.improvements || [],
                 },
