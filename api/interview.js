@@ -77,6 +77,7 @@ const evaluateInterview = async ({ openAIKey, model, config, answers }) => {
     const role = String(config?.jobRole || "Software Developer").trim();
     const type = String(config?.interviewType || "Mixed Interview").trim();
     const experience = String(config?.experience || "Fresher").trim();
+    const difficulty = String(config?.difficulty || "Medium").trim();
     const resumeText = sanitizeResumeText(config?.resumeText);
 
     const normalizedAnswers = answers.slice(0, 10).map((item) => ({
@@ -97,7 +98,7 @@ Candidate answer: ${item.answer}`
 ${resumeText}`
         : "";
 
-    const prompt = `You are a senior human interviewer and assessment specialist evaluating a completed ${type} interview for a ${role} candidate at the ${experience} experience level.
+    const prompt = `You are a senior human interviewer and assessment specialist evaluating a completed ${type} interview for a ${role} candidate at the ${experience} experience level and ${difficulty} difficulty.
 
 Evaluate the candidate's actual answers against the questions they were asked. Do NOT score based on answer length alone. Do NOT use fixed/default numbers. Every score must be justified by the content of the answers.
 
@@ -113,6 +114,7 @@ Evaluation rules:
 - Confidence: assess observable language such as decisiveness, ownership, specificity, and hedging. Do not infer mental state or personality.
 - Overall score must reflect the four dimensions and the actual evidence in the transcript.
 - Adjust expectations for the stated experience level.
+- Adjust expectations for the selected difficulty: Easy focuses on fundamentals and direct questions; Medium uses realistic practical reasoning and moderate depth; Hard uses deeper reasoning, trade-offs, edge cases, and stronger follow-up expectations.
 - For technical questions, identify factual mistakes or misconceptions when present.
 - For behavioral questions, assess specificity, ownership, context, actions, and outcomes.
 - Give actionable feedback tied to the candidate's answers.
@@ -335,6 +337,7 @@ export default async function handler(req, res) {
         const role = String(config.jobRole || "Software Developer").trim();
         const type = String(config.interviewType || "Mixed Interview").trim();
         const experience = String(config.experience || "Fresher").trim();
+        const difficulty = String(config.difficulty || "Medium").trim();
         const resumeText = sanitizeResumeText(config.resumeText);
 
         const historyText = history.length
@@ -352,7 +355,7 @@ Candidate answer: ${sanitizeAnswerText(item.answer)}`
 ${resumeText}`
             : "";
 
-        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience.
+        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience at ${difficulty} difficulty.
 
 This is question ${questionNumber} of at most ${maxQuestions}.
 Previous interview:
@@ -367,7 +370,9 @@ Rules:
 - For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.
 - For mixed interviews, alternate naturally between behavioral and technical areas.
 - Match the stated experience level.
+- Match the selected difficulty. Easy: fundamentals and direct questions. Medium: practical reasoning and realistic depth. Hard: deeper technical or behavioral probing, trade-offs, edge cases, and multi-step reasoning.
 - Do not repeat a previous question.
+- Do not make a Hard question unfair for the candidate’s stated experience level.
 - Do not give feedback, hints, an answer, or multiple questions.
 - Keep it concise and natural, like a human interviewer speaking.`;
 
