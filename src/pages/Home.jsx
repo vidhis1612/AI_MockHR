@@ -742,9 +742,7 @@ function Home({
                                     uses your role and resume to personalize questions, and turns your answers into
                                     actionable feedback you can use for your next attempt.
                                 </p>
-                                <button className="learn-more-start" onClick={() => { setShowLearnMore(false); onStartInterview(); }}>
-                                    Start Your First Interview →
-                                </button>
+                                
                             </div>
 
                             <div className="learn-more-section">
@@ -792,9 +790,7 @@ function Home({
                             <div className="learn-more-section learn-more-cta-section">
                                 <h3>Ready to see how you perform?</h3>
                                 <p>Take an interview, review your AI Insights, then use the feedback to make the next attempt stronger.</p>
-                                <button className="learn-more-start" onClick={() => { setShowLearnMore(false); onStartInterview(); }}>
-                                    Start Interview →
-                                </button>
+                                
                             </div>
                         </motion.section>
                     </motion.div>
