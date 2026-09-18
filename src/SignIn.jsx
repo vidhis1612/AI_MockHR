@@ -43,12 +43,42 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
             if (signInError) {
                 console.error("Supabase sign-in error:", signInError);
 
-                if (signInError.message?.toLowerCase().includes("email not confirmed")) {
+                const authMessage = String(signInError.message || "").toLowerCase();
+                const authCode = String(signInError.code || "").toLowerCase();
+
+                if (
+                    authMessage.includes("supabase is not configured") ||
+                    authMessage.includes("environment variables are missing")
+                ) {
                     setError(
-                        "Your email is not confirmed yet. Please check your inbox for the confirmation email."
+                        "Authentication is not configured on this deployment. Check the VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY environment variables in Vercel."
+                    );
+                } else if (
+                    authMessage.includes("email not confirmed") ||
+                    authCode.includes("email_not_confirmed")
+                ) {
+                    setError(
+                        "Your email is not confirmed yet. Please check your inbox and spam folder for the confirmation email."
+                    );
+                } else if (
+                    authMessage.includes("too many requests") ||
+                    authMessage.includes("rate limit")
+                ) {
+                    setError(
+                        "Too many sign-in attempts. Please wait a few minutes and try again."
+                    );
+                } else if (
+                    authCode.includes("invalid_credentials") ||
+                    authMessage.includes("invalid login credentials")
+                ) {
+                    setError(
+                        "Supabase rejected these credentials. If this account was created recently, confirm the email first. Otherwise use Forgot password to set a new password."
                     );
                 } else {
-                    setError("Invalid email or password. Please check your details.");
+                    setError(
+                        signInError.message ||
+                        "Supabase could not sign you in. Please try again."
+                    );
                 }
 
                 return;
