@@ -52,10 +52,10 @@ const validateSession = async (supabaseUrl, supabaseKey, accessToken) => {
     return response.json();
 };
 
-const evaluateInterview = async ({ openAIKey, model, config, answers }) => {
+const sanitizeResumeText = (value) => String(value || "").replace(/\u0000/g, " ").slice(0, 16000);\n\nconst evaluateInterview = async ({ openAIKey, model, config, answers }) => {
     const role = String(config?.jobRole || "Software Developer").trim();
     const type = String(config?.interviewType || "Mixed Interview").trim();
-    const experience = String(config?.experience || "Fresher").trim();
+    const experience = String(config?.experience || "Fresher").trim();\n    const resumeText = sanitizeResumeText(config?.resumeText);
 
     const transcript = answers
         .map(
@@ -64,7 +64,7 @@ const evaluateInterview = async ({ openAIKey, model, config, answers }) => {
         )
         .join("\n\n");
 
-    const prompt = `You are a senior human interviewer and assessment specialist evaluating a completed ${type} interview for a ${role} candidate at the ${experience} experience level.
+    const resumeContext = resumeText\n        ? `\\n\\nCandidate resume context (use only as evidence; do not invent facts):\\n${resumeText}`\n        : "";\n\n    const prompt = `You are a senior human interviewer and assessment specialist evaluating a completed ${type} interview for a ${role} candidate at the ${experience} experience level.
 
 Evaluate the candidate's actual answers against the questions they were asked. Do NOT score based on answer length alone. Do NOT use fixed/default numbers. Every score must be justified by the content of the answers.
 
@@ -266,7 +266,7 @@ export default async function handler(req, res) {
         const maxQuestions = Math.min(Math.max(Number(body.maxQuestions || 6), 1), 10);
         const role = String(config.jobRole || "Software Developer").trim();
         const type = String(config.interviewType || "Mixed Interview").trim();
-        const experience = String(config.experience || "Fresher").trim();
+        const experience = String(config.experience || "Fresher").trim();\n        const resumeText = sanitizeResumeText(config.resumeText);
 
         const historyText = history.length
             ? history
@@ -277,7 +277,7 @@ export default async function handler(req, res) {
                   .join("\n\n")
             : "No questions have been asked yet.";
 
-        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience.\n\nThis is question ${questionNumber} of at most ${maxQuestions}.\nPrevious interview:\n${historyText}\n\nGenerate exactly ONE next interview question.\nRules:\n- Adapt the next question to the candidate's previous answer when one exists.\n- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.\n- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.\n- For mixed interviews, alternate naturally between behavioral and technical areas.\n- Match the stated experience level.\n- Do not repeat a previous question.\n- Do not give feedback, hints, an answer, or multiple questions.\n- Keep it concise and natural, like a human interviewer speaking.\n- Return ONLY valid JSON in this exact shape: {"question":"..."}`;
+        const resumeContext = resumeText\n            ? `\\n\\nCandidate resume context (use only to ask grounded questions; do not invent facts):\\n${resumeText}`\n            : "";\n\n        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience.\n\nThis is question ${questionNumber} of at most ${maxQuestions}.\nPrevious interview:\n${historyText}${resumeContext}\n\nGenerate exactly ONE next interview question.\nRules:\n- Adapt the next question to the candidate's previous answer when one exists.\n- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.\n- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.\n- For mixed interviews, alternate naturally between behavioral and technical areas.\n- Match the stated experience level.\n- Do not repeat a previous question.\n- Do not give feedback, hints, an answer, or multiple questions.\n- Keep it concise and natural, like a human interviewer speaking.\n- Return ONLY valid JSON in this exact shape: {"question":"..."}`;
 
         const aiResponse = await fetch("https://api.openai.com/v1/responses", {
             method: "POST",
