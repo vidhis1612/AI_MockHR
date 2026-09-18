@@ -4,6 +4,7 @@ const toPersistedConfig = (config = {}) => ({
     jobRole: config.jobRole || "",
     interviewType: config.interviewType || "",
     experience: config.experience || "",
+    difficulty: config.difficulty || "Medium",
     resumeFileName: config.resumeFileName || "",
     hasResume: Boolean(config.resumeText),
 });
