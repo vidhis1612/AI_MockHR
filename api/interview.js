@@ -116,6 +116,10 @@ Evaluation rules:
 - For technical questions, identify factual mistakes or misconceptions when present.
 - For behavioral questions, assess specificity, ownership, context, actions, and outcomes.
 - Give actionable feedback tied to the candidate's answers.
+- Identify the candidate's strongest skill from demonstrated evidence in the interview.
+- Identify one skill or area that would most improve the candidate's performance.
+- Recommend one concrete next step the candidate can take before the next interview.
+- Keep strongestSkill, skillToImprove, and recommendedNextStep concise (one short sentence or phrase each).
 - Do not invent experience, projects, technologies, or facts.
 - All scores must be integers from 0 to 100.
 - Return exactly one evaluatedAnswers item for each interview answer.
@@ -153,6 +157,9 @@ Return only the requested structured JSON.`;
                                 technicalKnowledge: { type: "integer" },
                                 confidence: { type: "integer" },
                                 performanceSummary: { type: "string" },
+                                strongestSkill: { type: "string" },
+                                skillToImprove: { type: "string" },
+                                recommendedNextStep: { type: "string" },
                                 strengths: {
                                     type: "array",
                                     items: { type: "string" },
@@ -194,6 +201,9 @@ Return only the requested structured JSON.`;
                                 "technicalKnowledge",
                                 "confidence",
                                 "performanceSummary",
+                                "strongestSkill",
+                                "skillToImprove",
+                                "recommendedNextStep",
                                 "strengths",
                                 "improvements",
                                 "evaluatedAnswers",
