@@ -21,6 +21,12 @@ create table if not exists public.interviews (
 create index if not exists interviews_user_id_created_at_idx
     on public.interviews (user_id, created_at desc);
 
+-- Supabase's 2026 Data API defaults may require explicit grants for
+-- tables created in the public schema. The app only needs authenticated
+-- users to read, create, and delete their own interview history.
+grant usage on schema public to authenticated;
+grant select, insert, delete on table public.interviews to authenticated;
+
 alter table public.interviews enable row level security;
 
 drop policy if exists "Users can view their own interviews" on public.interviews;
