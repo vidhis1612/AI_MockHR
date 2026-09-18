@@ -216,8 +216,6 @@ function App() {
         setAnalysisError("");
 
         try {
-            // AI evaluation is the critical operation. A database/history failure
-            // must not hide a completed evaluation from the candidate.
             const evaluation = await requestInterviewAnalysis(interviewConfig, answers);
 
             setInterviewAnswers(evaluation.evaluatedAnswers);
@@ -308,17 +306,29 @@ function App() {
     }
 
     if (currentPage === "signin") {
-        return <SignIn onLogin={handleLogin} onSwitchToSignUp={() => setCurrentPage("signup")} />;
+        return (
+            <SignIn
+                onLogin={handleLogin}
+                onBack={() => setCurrentPage("home")}
+                onSignUp={() => setCurrentPage("signup")}
+            />
+        );
     }
 
     if (currentPage === "signup") {
-        return <SignUp onSignUp={handleSignUp} onSwitchToSignIn={() => setCurrentPage("signin")} />;
+        return (
+            <SignUp
+                onSignUp={handleSignUp}
+                onBack={() => setCurrentPage("home")}
+                onSignIn={() => setCurrentPage("signin")}
+            />
+        );
     }
 
     if (currentPage === "setup") {
         return (
             <InterviewSetup
-                onStart={handleStartInterview}
+                onStartInterview={handleStartInterview}
                 onBack={() => setCurrentPage("home")}
             />
         );
@@ -327,11 +337,8 @@ function App() {
     if (currentPage === "room") {
         return (
             <InterviewRoom
-                config={interviewConfig}
+                interviewConfig={interviewConfig}
                 onFinishInterview={handleFinishInterview}
-                onExit={() => setCurrentPage("home")}
-                saving={savingInterview}
-                error={analysisError}
             />
         );
     }
@@ -339,9 +346,9 @@ function App() {
     if (currentPage === "results") {
         return (
             <InterviewResults
-                config={interviewConfig}
-                answers={interviewAnswers}
-                analysis={interviewAnalysis}
+                interviewConfig={interviewConfig}
+                interviewAnswers={interviewAnswers}
+                interviewAnalysis={interviewAnalysis}
                 analysisError={analysisError}
                 onRetake={handleRetakeInterview}
                 onHome={() => setCurrentPage("home")}
