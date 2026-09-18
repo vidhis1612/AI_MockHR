@@ -1,5 +1,13 @@
 import { supabase } from "./supabase";
 
+const toPersistedConfig = (config = {}) => ({
+    jobRole: config.jobRole || "",
+    interviewType: config.interviewType || "",
+    experience: config.experience || "",
+    resumeFileName: config.resumeFileName || "",
+    hasResume: Boolean(config.resumeText),
+});
+
 const mapInterview = (row) => {
     const storedEvaluation = row.evaluated_answers || [];
     const hasStructuredEvaluation =
@@ -21,7 +29,9 @@ const mapInterview = (row) => {
         evaluatedAnswers: hasStructuredEvaluation
             ? storedEvaluation.answers || []
             : storedEvaluation,
-        analysis: hasStructuredEvaluation ? storedEvaluation.analysis || null : null,
+        analysis: hasStructuredEvaluation
+            ? storedEvaluation.analysis || null
+            : null,
         interviewConfig: row.interview_config || {},
     };
 };
@@ -49,13 +59,15 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
         throw new Error("You must be signed in to save an interview.");
     }
 
+    const persistedConfig = toPersistedConfig(config);
+
     const { data, error } = await supabase
         .from("interviews")
         .insert({
             user_id: userId,
-            job_role: config?.jobRole || "Not specified",
-            interview_type: config?.interviewType || "Not specified",
-            experience: config?.experience || "Not specified",
+            job_role: persistedConfig.jobRole || "Not specified",
+            interview_type: persistedConfig.interviewType || "Not specified",
+            experience: persistedConfig.experience || "Not specified",
             score: evaluation.overallScore,
             communication: evaluation.communication,
             answer_quality: evaluation.answerQuality,
@@ -70,10 +82,10 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
                     improvements: evaluation.improvements || [],
                 },
             },
-            interview_config: config || {},
+            interview_config: persistedConfig,
         })
         .select(
-            "id, job_role, interview_type, experience, score, communication, answer_quality, technical_knowledge, confidence, questions_answered, evaluated_answers, interview_config, created_at"
+            "id, job_role, interview_type, experience, score, communication, answer_quality, technical_knowledge, confidence, questions_answered, created_at"
         )
         .single();
 
@@ -81,5 +93,16 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
         throw error;
     }
 
-    return mapInterview(data);
+    return mapInterview({
+        ...data,
+        evaluated_answers: {
+            answers: evaluation.evaluatedAnswers || [],
+            analysis: {
+                performanceSummary: evaluation.performanceSummary || "",
+                strengths: evaluation.strengths || [],
+                improvements: evaluation.improvements || [],
+            },
+        },
+        interview_config: persistedConfig,
+    });
 }
