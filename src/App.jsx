@@ -11,6 +11,41 @@ import { getInterviewHistory, saveInterview } from "./interviewService";
 import { supabase } from "./supabase";
 
 const HISTORY_KEY_PREFIX = "aiMockHR_interviewHistory_";
+const APP_STATE_KEY = "aiMockHR_appState";
+
+function loadAppState() {
+    try {
+        const saved = sessionStorage.getItem(APP_STATE_KEY);
+        if (!saved) return null;
+
+        const parsed = JSON.parse(saved);
+
+        if (!["home", "signin", "signup", "setup", "room", "results"].includes(parsed?.currentPage)) {
+            return null;
+        }
+
+        return parsed;
+    } catch (error) {
+        console.error("Could not restore AI MockHR page state:", error);
+        return null;
+    }
+}
+
+function saveAppState(state) {
+    try {
+        sessionStorage.setItem(APP_STATE_KEY, JSON.stringify(state));
+    } catch (error) {
+        console.error("Could not save AI MockHR page state:", error);
+    }
+}
+
+function clearAppState() {
+    try {
+        sessionStorage.removeItem(APP_STATE_KEY);
+    } catch (error) {
+        console.error("Could not clear AI MockHR page state:", error);
+    }
+}
 
 function getHistoryKey(userId) {
     return `${HISTORY_KEY_PREFIX}${userId}`;
@@ -110,7 +145,10 @@ function createLocalInterview({ userId, config, evaluation, answers }) {
 }
 
 function App() {
-    const [currentPage, setCurrentPage] = useState("home");
+    const [restoredAppState] = useState(loadAppState);
+    const [currentPage, setCurrentPage] = useState(
+        restoredAppState?.currentPage || "home"
+    );
     const [user, setUser] = useState(null);
     const [authLoading, setAuthLoading] = useState(true);
     const [historyLoading, setHistoryLoading] = useState(false);
@@ -120,7 +158,51 @@ function App() {
     const [interviewConfig, setInterviewConfig] = useState(null);
     const [interviewAnswers, setInterviewAnswers] = useState([]);
     const [interviewAnalysis, setInterviewAnalysis] = useState(null);
-    const [interviewHistory, setInterviewHistory] = useState([]);
+    const [interviewHistory, setInterviewHistory] = useState(
+        restoredAppState?.interviewHistory || []
+    );
+
+    // Restore the last page and interview state after a browser refresh.
+    // Resume text is intentionally not persisted for privacy.
+    useEffect(() => {
+        if (!user?.id) return;
+
+        if (
+            (currentPage === "room" || currentPage === "results") &&
+            !interviewConfig
+        ) {
+            setCurrentPage("setup");
+            return;
+        }
+
+        saveAppState({
+            currentPage,
+            interviewConfig: interviewConfig
+                ? {
+                      jobRole: interviewConfig.jobRole || "",
+                      interviewType: interviewConfig.interviewType || "",
+                      experience: interviewConfig.experience || "",
+                      resumeFileName: interviewConfig.resumeFileName || "",
+                      hasResume: Boolean(
+                          interviewConfig.resumeText ||
+                              interviewConfig.hasResume
+                      ),
+                  }
+                : null,
+            interviewAnswers,
+            interviewAnalysis,
+            analysisError,
+            interviewHistory,
+        });
+    }, [
+        user?.id,
+        currentPage,
+        interviewConfig,
+        interviewAnswers,
+        interviewAnalysis,
+        analysisError,
+        interviewHistory,
+    ]);
 
     useEffect(() => {
         let mounted = true;
@@ -129,7 +211,17 @@ function App() {
             const { data, error } = await supabase.auth.getSession();
             if (!mounted) return;
             if (error) console.error("Could not restore Supabase session:", error);
-            setUser(data?.session?.user ?? null);
+            const restoredUser = data?.session?.user ?? null;
+            setUser(restoredUser);
+
+            if (restoredUser && restoredAppState) {
+                setInterviewConfig(restoredAppState.interviewConfig || null);
+                setInterviewAnswers(restoredAppState.interviewAnswers || []);
+                setInterviewAnalysis(restoredAppState.interviewAnalysis || null);
+                setAnalysisError(restoredAppState.analysisError || "");
+                setInterviewHistory(restoredAppState.interviewHistory || []);
+            }
+
             setAuthLoading(false);
         };
 
@@ -190,12 +282,22 @@ function App() {
     }, [user?.id]);
 
     const handleLogin = (userData) => {
+        clearAppState();
         setUser(userData);
+        setInterviewConfig(null);
+        setInterviewAnswers([]);
+        setInterviewAnalysis(null);
+        setAnalysisError("");
         setCurrentPage("home");
     };
 
     const handleSignUp = (userData) => {
+        clearAppState();
         setUser(userData);
+        setInterviewConfig(null);
+        setInterviewAnswers([]);
+        setInterviewAnalysis(null);
+        setAnalysisError("");
         setCurrentPage("home");
     };
 
@@ -211,6 +313,8 @@ function App() {
         setInterviewConfig(null);
         setInterviewAnswers([]);
         setInterviewAnalysis(null);
+        setAnalysisError("");
+        clearAppState();
         setCurrentPage("home");
     };
 
