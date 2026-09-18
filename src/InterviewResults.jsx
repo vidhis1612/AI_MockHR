@@ -70,9 +70,17 @@ function InterviewResults({
 
                 {analysisError && (
                     <div className="results-analysis-error" role="alert">
-                        <strong>AI analysis unavailable</strong>
+                        <strong>
+                            {hasAnalysis
+                                ? "Interview history warning"
+                                : "AI analysis unavailable"}
+                        </strong>
                         <span>{analysisError}</span>
-                        <small>No fabricated score has been shown.</small>
+                        <small>
+                            {hasAnalysis
+                                ? "The score and feedback shown here came from the completed AI analysis."
+                                : "No fabricated score has been shown."}
+                        </small>
                     </div>
                 )}
 
