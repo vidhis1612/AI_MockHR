@@ -253,15 +253,40 @@ function App() {
                 });
             } catch (saveError) {
                 console.error("Could not save interview history:", saveError);
+
+                const errorCode = String(saveError?.code || "");
+                const errorMessage = String(saveError?.message || "").toLowerCase();
+
+                let historyMessage =
+                    "AI analysis completed, but interview history could not be saved.";
+
+                if (
+                    errorCode === "PGRST205" ||
+                    errorCode === "42P01" ||
+                    errorMessage.includes("relation") &&
+                    errorMessage.includes("interviews")
+                ) {
+                    historyMessage =
+                        "AI analysis completed, but the Supabase interviews table is missing. Run the updated supabase/schema.sql file in Supabase SQL Editor.";
+                } else if (
+                    errorCode === "42501" ||
+                    errorMessage.includes("permission denied") ||
+                    errorMessage.includes("not allowed")
+                ) {
+                    historyMessage =
+                        "AI analysis completed, but Supabase denied access to interview history. Run the updated supabase/schema.sql file to apply the authenticated-user grants and RLS policies.";
+                } else {
+                    historyMessage =
+                        "AI analysis completed, but Supabase could not save the interview history. Check the browser console for the database error.";
+                }
+
                 savedInterview = createLocalInterview({
                     userId: user.id,
                     config: interviewConfig,
                     evaluation,
                     answers,
                 });
-                setAnalysisError(
-                    "AI analysis completed, but interview history could not be saved. Run the Supabase schema to enable history saving."
-                );
+                setAnalysisError(historyMessage);
             }
 
             const updatedHistory = [...interviewHistory, savedInterview];
