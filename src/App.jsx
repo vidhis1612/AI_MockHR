@@ -21,18 +21,39 @@ function loadLocalInterviewHistory(userId) {
 
     try {
         const saved = localStorage.getItem(getHistoryKey(userId));
-        return saved ? JSON.parse(saved) : [];
+        return saved ? stripSensitiveInterviewData(JSON.parse(saved)) : [];
     } catch (error) {
         console.error("Could not load local interview history:", error);
         return [];
     }
 }
 
+function stripSensitiveInterviewData(history) {
+    return (history || []).map((interview) => ({
+        ...interview,
+        interviewConfig: interview.interviewConfig
+            ? {
+                  jobRole: interview.interviewConfig.jobRole || "",
+                  interviewType: interview.interviewConfig.interviewType || "",
+                  experience: interview.interviewConfig.experience || "",
+                  resumeFileName: interview.interviewConfig.resumeFileName || "",
+                  hasResume: Boolean(
+                      interview.interviewConfig.resumeText ||
+                          interview.interviewConfig.hasResume
+                  ),
+              }
+            : {},
+    }));
+}
+
 function saveLocalInterviewHistory(userId, history) {
     if (!userId) return;
 
     try {
-        localStorage.setItem(getHistoryKey(userId), JSON.stringify(history));
+        localStorage.setItem(
+            getHistoryKey(userId),
+            JSON.stringify(stripSensitiveInterviewData(history))
+        );
     } catch (error) {
         console.error("Could not save local interview history:", error);
     }
