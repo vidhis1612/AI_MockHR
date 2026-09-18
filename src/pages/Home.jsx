@@ -11,6 +11,7 @@ function Home({
 }) {
     const [showProfile, setShowProfile] = useState(false);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+    const [showLearnMore, setShowLearnMore] = useState(false);
 
     const getInitials = () => {
         if (!user?.email) return "";
@@ -498,6 +499,7 @@ function Home({
 
                         <motion.button
                             className="secondary-btn"
+                            onClick={() => setShowLearnMore(true)}
                             whileHover={{
                                 scale: 1.05,
                                 y: -2
@@ -706,6 +708,98 @@ function Home({
 
             </main>
 
+
+            <AnimatePresence>
+                {showLearnMore && (
+                    <motion.div
+                        className="learn-more-overlay"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        onClick={() => setShowLearnMore(false)}
+                    >
+                        <motion.section
+                            className="learn-more-panel"
+                            initial={{ opacity: 0, y: 35, scale: 0.97 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 25, scale: 0.98 }}
+                            transition={{ duration: 0.25 }}
+                            onClick={(event) => event.stopPropagation()}
+                        >
+                            <button
+                                className="learn-more-close"
+                                onClick={() => setShowLearnMore(false)}
+                                aria-label="Close Learn More"
+                            >
+                                ×
+                            </button>
+
+                            <div className="learn-more-hero">
+                                <span className="learn-more-badge">AI MOCKHR • INTERVIEW PREPARATION</span>
+                                <h2>Practice smarter. <span>Interview better.</span></h2>
+                                <p>
+                                    AI MockHR is your personal interview coach. It simulates realistic interviews,
+                                    uses your role and resume to personalize questions, and turns your answers into
+                                    actionable feedback you can use for your next attempt.
+                                </p>
+                                <button className="learn-more-start" onClick={() => { setShowLearnMore(false); onStartInterview(); }}>
+                                    Start Your First Interview →
+                                </button>
+                            </div>
+
+                            <div className="learn-more-section">
+                                <p className="learn-more-eyebrow">HOW IT WORKS</p>
+                                <h3>From preparation to improvement</h3>
+                                <div className="learn-more-steps">
+                                    <div className="learn-more-step">
+                                        <span>01</span><div><h4>Choose your interview</h4><p>Select a target role, interview type and experience level so the session matches your goal.</p></div>
+                                    </div>
+                                    <div className="learn-more-step">
+                                        <span>02</span><div><h4>Bring your resume</h4><p>Upload your PDF and AI MockHR can ground questions in your real projects, skills and experience.</p></div>
+                                    </div>
+                                    <div className="learn-more-step">
+                                        <span>03</span><div><h4>Talk to the AI interviewer</h4><p>Answer one question at a time. The interviewer adapts its next question to your previous response.</p></div>
+                                    </div>
+                                    <div className="learn-more-step">
+                                        <span>04</span><div><h4>Get your AI assessment</h4><p>Receive evidence-based scores for communication, answer quality, technical knowledge and confidence.</p></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="learn-more-section learn-more-cards-section">
+                                <p className="learn-more-eyebrow">YOUR PRACTICE LOOP</p>
+                                <h3>Everything connects</h3>
+                                <div className="learn-more-cards">
+                                    <article><div>🎯</div><h4>Personalized Questions</h4><p>Questions are shaped around your role, experience, previous answers and resume context.</p></article>
+                                    <article><div>🧠</div><h4>AI Insights</h4><p>Discover your strongest skill, the area to improve and a concrete next step after every interview.</p></article>
+                                    <article><div>📊</div><h4>Progress Tracking</h4><p>Your completed interviews and scores build a personal performance history over time.</p></article>
+                                </div>
+                            </div>
+
+                            <div className="learn-more-flashcard">
+                                <div className="flashcard-face">
+                                    <span className="flashcard-label">QUICK TIP</span>
+                                    <h3>Don't memorize answers.</h3>
+                                    <p>Use practice to improve how you structure your thinking, communicate clearly, and support your answers with specific examples.</p>
+                                </div>
+                                <div className="flashcard-side">
+                                    <strong>Try this:</strong>
+                                    <span>Situation → Action → Result</span>
+                                    <small>Use this structure for behavioral questions.</small>
+                                </div>
+                            </div>
+
+                            <div className="learn-more-section learn-more-cta-section">
+                                <h3>Ready to see how you perform?</h3>
+                                <p>Take an interview, review your AI Insights, then use the feedback to make the next attempt stronger.</p>
+                                <button className="learn-more-start" onClick={() => { setShowLearnMore(false); onStartInterview(); }}>
+                                    Start Interview →
+                                </button>
+                            </div>
+                        </motion.section>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {/* Features */}
 
