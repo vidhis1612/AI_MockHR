@@ -28,12 +28,29 @@ function ResumeUpload({ value, onChange }) {
 
         for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
             const page = await pdf.getPage(pageNumber);
-            const content = await page.getTextContent();
+
+            // Safari can fail inside PDF.js getTextContent() because that method
+            // consumes its ReadableStream with for-await-of. Read the same stream
+            // through its reader API instead, which works in Safari.
+            const reader = page.streamTextContent().getReader();
+            const items = [];
+
+            try {
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    if (Array.isArray(value?.items)) {
+                        items.push(...value.items);
+                    }
+                }
+            } finally {
+                reader.releaseLock();
+            }
 
             let previousY = null;
             const lines = [];
 
-            for (const item of content.items) {
+            for (const item of items) {
                 if (!("str" in item)) continue;
 
                 const text = String(item.str || "").trim();
