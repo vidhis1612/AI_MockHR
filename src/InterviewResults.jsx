@@ -131,6 +131,51 @@ function InterviewResults({
                             </div>
                         </section>
 
+                        <motion.section
+                            className="ai-insights-section"
+                            initial={{ opacity: 0, y: 18 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.5 }}
+                        >
+                            <div className="ai-insights-header">
+                                <div className="ai-insights-icon">🧠</div>
+                                <div>
+                                    <p className="section-eyebrow">PERSONALIZED BY AI</p>
+                                    <h2>AI Insights</h2>
+                                    <p className="results-description">
+                                        Three focused takeaways from your actual interview performance.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="ai-insights-grid">
+                                <InsightCard
+                                    icon="✦"
+                                    label="Your strongest skill"
+                                    value={
+                                        interviewAnalysis.strongestSkill ||
+                                        "No strongest skill was identified."
+                                    }
+                                />
+                                <InsightCard
+                                    icon="↗"
+                                    label="Skill to improve"
+                                    value={
+                                        interviewAnalysis.skillToImprove ||
+                                        "No specific improvement area was identified."
+                                    }
+                                />
+                                <InsightCard
+                                    icon="→"
+                                    label="Recommended next step"
+                                    value={
+                                        interviewAnalysis.recommendedNextStep ||
+                                        "Practice another interview and review the feedback above."
+                                    }
+                                />
+                            </div>
+                        </motion.section>
+
                         <section className="feedback-grid">
                             <FeedbackCard
                                 className="strengths-card"
@@ -228,6 +273,18 @@ function InterviewResults({
                 </div>
             </main>
         </div>
+    );
+}
+
+function InsightCard({ icon, label, value }) {
+    return (
+        <article className="ai-insight-card">
+            <div className="ai-insight-card-icon">{icon}</div>
+            <div>
+                <p>{label}</p>
+                <strong>{value}</strong>
+            </div>
+        </article>
     );
 }
 
