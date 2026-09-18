@@ -7,10 +7,11 @@ function InterviewSetup({ onBack, onStartInterview }) {
     const [jobRole, setJobRole] = useState("");
     const [interviewType, setInterviewType] = useState("");
     const [experience, setExperience] = useState("");
+    const [difficulty, setDifficulty] = useState("Medium");
     const [resume, setResume] = useState(null);
 
     const handleStartInterview = () => {
-        if (!jobRole || !interviewType || !experience) {
+        if (!jobRole || !interviewType || !experience || !difficulty) {
             alert("Please select all interview details.");
             return;
         }
@@ -18,7 +19,7 @@ function InterviewSetup({ onBack, onStartInterview }) {
         onStartInterview({
             jobRole,
             interviewType,
-            experience,
+            difficulty,
             resumeText: resume?.text || "",
             resumeFileName: resume?.fileName || "",
         });
@@ -68,6 +69,26 @@ function InterviewSetup({ onBack, onStartInterview }) {
                         <option value="2–5 Years">2–5 Years</option>
                         <option value="5+ Years">5+ Years</option>
                     </select>
+                </div>
+
+                <div className="form-group">
+                    <label htmlFor="difficulty">Interview Difficulty</label>
+                    <select
+                        id="difficulty"
+                        value={difficulty}
+                        onChange={(e) => setDifficulty(e.target.value)}
+                    >
+                        <option value="Easy">Easy — Foundational</option>
+                        <option value="Medium">Medium — Realistic</option>
+                        <option value="Hard">Hard — Challenging</option>
+                    </select>
+                    <small className="difficulty-hint">
+                        {difficulty === "Easy"
+                            ? "Focuses on fundamentals and clear, direct questions."
+                            : difficulty === "Hard"
+                            ? "Uses deeper reasoning, trade-offs, edge cases, and follow-ups."
+                            : "Balances practical knowledge, reasoning, and realistic interview depth."}
+                    </small>
                 </div>
 
                 <ResumeUpload value={resume} onChange={setResume} />
