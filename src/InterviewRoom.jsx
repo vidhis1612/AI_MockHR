@@ -166,6 +166,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                     <span>{interviewConfig?.jobRole}</span>
                     <span>{interviewConfig?.interviewType}</span>
                     <span>{interviewConfig?.experience}</span>
+                    <span>{interviewConfig?.difficulty || "Medium"} Difficulty</span>
                 </motion.div>
 
                 {error && (
