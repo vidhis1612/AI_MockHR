@@ -27,8 +27,8 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
             return;
         }
 
-        if (password.length < 6) {
-            setError("Password must be at least 6 characters.");
+        if (password.length < 8) {
+            setError("Password must be at least 8 characters.");
             return;
         }
 
@@ -58,10 +58,6 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                 return;
             }
 
-            /*
-             * When email confirmation is enabled, Supabase creates
-             * the account but does not immediately create a session.
-             */
             if (!data.session) {
                 setSuccess(
                     "Account created successfully! Please check your email and click the confirmation link before signing in."
@@ -69,7 +65,6 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                 return;
             }
 
-            // Email confirmation is disabled and the user is logged in immediately.
             if (data.user) {
                 onSignUp(data.user);
             }
@@ -151,6 +146,7 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
 
                         <input
                             type="password"
+                            autoComplete="new-password"
                             placeholder="Create a password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
@@ -162,6 +158,7 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
 
                         <input
                             type="password"
+                            autoComplete="new-password"
                             placeholder="Confirm your password"
                             value={confirmPassword}
                             onChange={(e) =>
