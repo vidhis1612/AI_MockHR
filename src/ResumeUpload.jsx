@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import * as pdfjsLib from "pdfjs-dist";
 import "./ResumeUpload.css";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/build/pdf.worker.mjs",
-    import.meta.url
-).toString();
+const PDFJS_VERSION = "5.4.149";
+const PDFJS_CDN = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
+const PDFJS_WORKER_CDN = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
+
+let pdfjsPromise;
+
+const loadPdfJs = async () => {
+    if (!pdfjsPromise) {
+        pdfjsPromise = import(/* @vite-ignore */ PDFJS_CDN).then((pdfjsLib) => {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_CDN;
+            return pdfjsLib;
+        });
+    }
+
+    return pdfjsPromise;
+};
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const MAX_TEXT_LENGTH = 16000;
@@ -22,35 +33,18 @@ function ResumeUpload({ value, onChange }) {
     }, [value?.previewUrl]);
 
     const extractPdfText = async (file) => {
+        const pdfjsLib = await loadPdfJs();
         const arrayBuffer = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
         const pages = [];
 
         for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
             const page = await pdf.getPage(pageNumber);
-
-            // Safari can fail inside PDF.js getTextContent() because that method
-            // consumes its ReadableStream with for-await-of. Read the same stream
-            // through its reader API instead, which works in Safari.
-            const reader = page.streamTextContent().getReader();
-            const items = [];
-
-            try {
-                while (true) {
-                    const { value, done } = await reader.read();
-                    if (done) break;
-                    if (Array.isArray(value?.items)) {
-                        items.push(...value.items);
-                    }
-                }
-            } finally {
-                reader.releaseLock();
-            }
-
+            const textContent = await page.getTextContent();
             let previousY = null;
             const lines = [];
 
-            for (const item of items) {
+            for (const item of textContent.items) {
                 if (!("str" in item)) continue;
 
                 const text = String(item.str || "").trim();
@@ -74,7 +68,7 @@ function ResumeUpload({ value, onChange }) {
         setError("");
 
         if (!file) return;
-        if (file.type !== "application/pdf") {
+        if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
             setError("Please upload a PDF resume.");
             return;
         }
