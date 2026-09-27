@@ -7,9 +7,13 @@ import App from "./App.jsx";
 import ResetPassword from "./ResetPassword.jsx";
 
 const isPasswordRecovery = () => {
-    const hash = window.location.hash.replace(/^#/, "");
-    const params = new URLSearchParams(hash);
-    return params.get("type") === "recovery";
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const searchParams = new URLSearchParams(window.location.search);
+
+    return (
+        hashParams.get("type") === "recovery" ||
+        searchParams.has("code") && hashParams.get("type") === "recovery"
+    );
 };
 
 const Root = () =>
