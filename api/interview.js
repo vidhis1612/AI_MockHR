@@ -1,4 +1,4 @@
-import { getMcqsForInterview } from "./mcqBank.js";
+import { getMcqsForInterview } from "./_mcqBank.js";
 
 const send = (res, status, body) => {
     res.status(status);
@@ -114,12 +114,7 @@ const evaluateMcqs = (config, mcqAnswers) => {
     const total = questions.length;
     const score = total ? Math.round((correct / total) * 100) : 0;
 
-    return {
-        score,
-        correct,
-        total,
-        results,
-    };
+    return { score, correct, total, results };
 };
 
 const evaluateInterview = async ({
@@ -185,14 +180,8 @@ const evaluateInterview = async ({
                                 strongestSkill: { type: "string" },
                                 skillToImprove: { type: "string" },
                                 recommendedNextStep: { type: "string" },
-                                strengths: {
-                                    type: "array",
-                                    items: { type: "string" },
-                                },
-                                improvements: {
-                                    type: "array",
-                                    items: { type: "string" },
-                                },
+                                strengths: { type: "array", items: { type: "string" } },
+                                improvements: { type: "array", items: { type: "string" } },
                                 evaluatedAnswers: {
                                     type: "array",
                                     items: {
@@ -258,9 +247,7 @@ const evaluateInterview = async ({
         const data = await response.json();
         const outputText = extractOutputText(data);
 
-        if (!outputText) {
-            throw new Error("The AI returned an empty evaluation.");
-        }
+        if (!outputText) throw new Error("The AI returned an empty evaluation.");
 
         const output = parseJsonOutput(outputText);
 
@@ -285,7 +272,7 @@ const evaluateInterview = async ({
         const totalQuestionCount = subjectiveQuestionCount + mcqEvaluation.total;
 
         // Every interview question contributes equally to the final interview score.
-        // With 6 AI questions and 4 MCQs this naturally becomes a 60/40 split.
+        // With 6 AI questions and 4 MCQs this becomes a 60/40 split.
         const combinedScore = totalQuestionCount
             ? Math.round(
                   (Number(output.overallScore || 0) * subjectiveQuestionCount +
@@ -325,24 +312,18 @@ export default async function handler(req, res) {
         ? authHeader.slice(7).trim()
         : "";
 
-    if (!accessToken) {
-        return send(res, 401, { error: "Authentication required." });
-    }
+    if (!accessToken) return send(res, 401, { error: "Authentication required." });
 
     const { supabaseUrl, supabaseKey, openAIKey, model } = getEnvironment();
 
     if (!supabaseUrl || !supabaseKey) {
-        return send(res, 500, {
-            error: "Server Supabase configuration is missing.",
-        });
+        return send(res, 500, { error: "Server Supabase configuration is missing." });
     }
 
     try {
         const user = await validateSession(supabaseUrl, supabaseKey, accessToken);
 
-        if (!user?.id) {
-            return send(res, 401, { error: "Invalid or expired session." });
-        }
+        if (!user?.id) return send(res, 401, { error: "Invalid or expired session." });
 
         const body =
             typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
@@ -351,17 +332,10 @@ export default async function handler(req, res) {
 
         if (action === "mcqs") {
             const questions = getMcqsForInterview(config).map(
-                ({ id, question, options }) => ({
-                    id,
-                    question,
-                    options,
-                })
+                ({ id, question, options }) => ({ id, question, options })
             );
 
-            return send(res, 200, {
-                questions,
-                totalQuestions: questions.length,
-            });
+            return send(res, 200, { questions, totalQuestions: questions.length });
         }
 
         if (!openAIKey) {
@@ -387,9 +361,7 @@ export default async function handler(req, res) {
                 : [];
 
             if (!answers.length && !mcqAnswers.length) {
-                return send(res, 400, {
-                    error: "No interview answers were provided.",
-                });
+                return send(res, 400, { error: "No interview answers were provided." });
             }
 
             const evaluation = await evaluateInterview({
@@ -428,7 +400,7 @@ export default async function handler(req, res) {
             ? `\n\nCandidate resume context (use only to ask grounded questions; do not invent facts):\n${resumeText}`
             : "";
 
-        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience at ${difficulty} difficulty.\n\nThis is question ${questionNumber} of at most ${maxQuestions}.\nPrevious interview:\n${historyText}${resumeContext}\n\nGenerate exactly ONE next interview question.\n\nRules:\n- Adapt the next question to the candidate's previous answer when one exists.\n- Use the resume context when present to ask grounded questions about actual experience, projects, skills, or achievements.\n- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.\n- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.\n- For mixed interviews, alternate naturally between behavioral and technical areas.\n- Match the stated experience level.\n- Match the selected difficulty. Easy: fundamentals and direct questions. Medium: practical reasoning and realistic depth. Hard: deeper technical or behavioral probing, trade-offs, edge cases, and multi-step reasoning.\n- Do not repeat a previous question.\n- Do not make a Hard question unfair for the candidate’s stated experience level.\n- Do not give feedback, hints, an answer, or multiple questions.\n- Keep it concise and natural, like a human interviewer speaking.`;
+        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience at ${difficulty} difficulty.\n\nThis is question ${questionNumber} of at most ${maxQuestions}.\nPrevious interview:\n${historyText}${resumeContext}\n\nGenerate exactly ONE next interview question.\n\nRules:\n- Adapt the next question to the candidate's previous answer when one exists.\n- Use the resume context when present to ask grounded questions about actual experience, projects, skills, or achievements.\n- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.\n- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.\n- For mixed interviews, alternate naturally between behavioral and technical areas.\n- Match the stated experience level.\n- Match the selected difficulty. Easy: fundamentals and direct questions. Medium: practical reasoning and realistic depth. Hard: deeper technical or behavioral probing, trade-offs, edge cases, and multi-step reasoning.\n- Do not repeat a previous question.\n- Do not make a Hard question unfair for the candidate's stated experience level.\n- Do not give feedback, hints, an answer, or multiple questions.\n- Keep it concise and natural, like a human interviewer speaking.`;
 
         const aiResponse = await fetch("https://api.openai.com/v1/responses", {
             method: "POST",
@@ -448,9 +420,7 @@ export default async function handler(req, res) {
                         schema: {
                             type: "object",
                             additionalProperties: false,
-                            properties: {
-                                question: { type: "string" },
-                            },
+                            properties: { question: { type: "string" } },
                             required: ["question"],
                         },
                     },
