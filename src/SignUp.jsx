@@ -1,21 +1,44 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
+import { applySession, authRequest } from "./authApi";
 import "./SignUp.css";
+
+function getAuthErrorMessage(error) {
+    const message = String(error?.message || "").trim();
+    const code = String(error?.code || "").toLowerCase();
+    const lower = message.toLowerCase();
+
+    if (code === "auth_network_error") {
+        return "AI MockHR could not reach its authentication server. Please refresh and try again.";
+    }
+
+    if (lower.includes("already registered") || lower.includes("already exists")) {
+        return "An account with this email already exists. Sign in instead.";
+    }
+
+    if (lower.includes("password")) {
+        return message;
+    }
+
+    if (lower.includes("email")) {
+        return message;
+    }
+
+    return message || "Something went wrong while creating your account. Please try again.";
+}
 
 function SignUp({ onSignUp, onBack, onSignIn }) {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
-
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         setError("");
         setSuccess("");
 
@@ -40,37 +63,37 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
         try {
             setLoading(true);
 
-            const { data, error: signUpError } =
-                await supabase.auth.signUp({
-                    email: cleanEmail,
-                    password,
-                    options: {
-                        data: {
-                            name: cleanName,
-                        },
-                        emailRedirectTo: window.location.origin,
-                    },
-                });
+            const session = await authRequest("signUp", {
+                name: cleanName,
+                email: cleanEmail,
+                password,
+                redirectTo: window.location.origin,
+            });
 
-            if (signUpError) {
-                console.error("Supabase sign-up error:", signUpError);
-                setError(signUpError.message);
-                return;
-            }
-
-            if (!data.session) {
+            if (!session.access_token || !session.refresh_token) {
                 setSuccess(
                     "Account created successfully! Please check your email and click the confirmation link before signing in."
                 );
                 return;
             }
 
-            if (data.user) {
-                onSignUp(data.user);
+            const { data, error: sessionError } = await applySession(
+                supabase,
+                session
+            );
+
+            if (sessionError) {
+                throw sessionError;
+            }
+
+            if (data?.user || session.user) {
+                onSignUp(data?.user || session.user);
+            } else {
+                setError("Your account was created, but no session was returned. Please sign in.");
             }
         } catch (err) {
             console.error("Sign up error:", err);
-            setError("Something went wrong. Please try again.");
+            setError(getAuthErrorMessage(err));
         } finally {
             setLoading(false);
         }
@@ -93,7 +116,6 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                 </div>
 
                 <h1>Create your account</h1>
-
                 <p className="auth-subtitle">
                     Start your AI-powered interview journey.
                 </p>
@@ -121,9 +143,9 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                 <form onSubmit={handleSubmit}>
                     <div className="auth-input-group">
                         <label>Full Name</label>
-
                         <input
                             type="text"
+                            autoComplete="name"
                             placeholder="Enter your full name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
@@ -132,9 +154,9 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
 
                     <div className="auth-input-group">
                         <label>Email</label>
-
                         <input
                             type="email"
+                            autoComplete="email"
                             placeholder="Enter your email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
@@ -143,7 +165,6 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
 
                     <div className="auth-input-group">
                         <label>Password</label>
-
                         <input
                             type="password"
                             autoComplete="new-password"
@@ -155,15 +176,12 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
 
                     <div className="auth-input-group">
                         <label>Confirm Password</label>
-
                         <input
                             type="password"
                             autoComplete="new-password"
                             placeholder="Confirm your password"
                             value={confirmPassword}
-                            onChange={(e) =>
-                                setConfirmPassword(e.target.value)
-                            }
+                            onChange={(e) => setConfirmPassword(e.target.value)}
                         />
                     </div>
 
@@ -174,17 +192,13 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                         whileHover={{ scale: loading ? 1 : 1.02 }}
                         whileTap={{ scale: loading ? 1 : 0.97 }}
                     >
-                        {loading
-                            ? "Creating Account..."
-                            : "Create Account →"}
+                        {loading ? "Creating Account..." : "Create Account →"}
                     </motion.button>
                 </form>
 
                 <p className="auth-switch">
                     Already have an account?{" "}
-                    <button onClick={onSignIn}>
-                        Sign In
-                    </button>
+                    <button onClick={onSignIn}>Sign In</button>
                 </p>
             </motion.div>
         </div>
