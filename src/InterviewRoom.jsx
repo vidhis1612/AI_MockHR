@@ -31,6 +31,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
     const [loadingMcqs, setLoadingMcqs] = useState(true);
     const [loadingQuestion, setLoadingQuestion] = useState(false);
     const [submitting, setSubmitting] = useState(false);
+    const [finishing, setFinishing] = useState(false);
     const [error, setError] = useState("");
 
     const requestMcqs = async () => {
@@ -149,6 +150,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
         setAnswer("");
         setAnswers([]);
         setQuestion("");
+        setFinishing(false);
         requestMcqs();
         // The interview configuration is the only value that should restart an interview.
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -197,7 +199,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
     };
 
     const handleOpenSubmit = async () => {
-        if (!answer.trim() || submitting || loadingQuestion || !question) return;
+        if (!answer.trim() || submitting || loadingQuestion || !question || finishing) return;
 
         const newAnswer = {
             question,
@@ -209,16 +211,22 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
         setAnswer("");
 
         if (updatedAnswers.length >= OPEN_QUESTION_COUNT) {
-            // App.jsx already accepts the completed answer array. The final marker
-            // carries MCQ selections through the existing callback without exposing
-            // the answer key to the browser.
-            onFinishInterview([
-                ...updatedAnswers,
-                {
-                    type: "mcqSubmission",
-                    mcqAnswers,
-                },
-            ]);
+            setFinishing(true);
+            setError("");
+
+            // Use the complete local MCQ array. React state updates are asynchronous,
+            // so the previous implementation could omit the fourth MCQ answer.
+            try {
+                await onFinishInterview([
+                    ...updatedAnswers,
+                    {
+                        type: "mcqSubmission",
+                        mcqAnswers,
+                    },
+                ]);
+            } finally {
+                setFinishing(false);
+            }
             return;
         }
 
@@ -306,6 +314,19 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                     </motion.div>
                 )}
 
+                {finishing && (
+                    <motion.div
+                        className="interview-inline-error"
+                        initial={{ opacity: 0, y: -8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                    >
+                        <strong>Analyzing your complete interview…</strong>
+                        <span>
+                            Your 4 MCQs and 6 AI answers are being evaluated together. Please keep this page open.
+                        </span>
+                    </motion.div>
+                )}
+
                 <AnimatePresence mode="wait">
                     {isMcqPhase ? (
                         <motion.div
@@ -343,7 +364,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                                             onClick={() => setSelectedOption(index)}
                                             role="radio"
                                             aria-checked={selectedOption === index}
-                                            disabled={submitting}
+                                            disabled={submitting || finishing}
                                         >
                                             <span className="mcq-option-letter">
                                                 {String.fromCharCode(65 + index)}
@@ -401,6 +422,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                             disabled={
                                 loadingMcqs ||
                                 submitting ||
+                                finishing ||
                                 selectedOption === null ||
                                 !currentMcqQuestion
                             }
@@ -425,7 +447,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                             value={answer}
                             onChange={(event) => setAnswer(event.target.value)}
                             placeholder="Type your answer here..."
-                            disabled={loadingQuestion || submitting || !question}
+                            disabled={loadingQuestion || submitting || finishing || !question}
                         />
 
                         <motion.button
@@ -434,13 +456,16 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                             disabled={
                                 loadingQuestion ||
                                 submitting ||
+                                finishing ||
                                 !answer.trim() ||
                                 !question
                             }
                             whileHover={{ scale: 1.02, y: -2 }}
                             whileTap={{ scale: 0.97 }}
                         >
-                            {submitting
+                            {finishing
+                                ? "Analyzing Interview..."
+                                : submitting
                                 ? "AI is thinking..."
                                 : currentQuestion === OPEN_QUESTION_COUNT - 1
                                 ? "Finish Interview →"
