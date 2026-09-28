@@ -13,11 +13,14 @@ function getSignInErrorMessage(signInError) {
         authMessage.includes("environment variables are missing") ||
         authMessage.includes("not configured correctly")
     ) {
-        return "Authentication is not configured on this deployment. In Vercel, set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY for the correct environment, then redeploy."
+        return "Authentication is not configured on this deployment. In Vercel, set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY for the correct environment, then redeploy.";
     }
 
-    if (authMessage.includes("configured v\_supabase_url") || authMessage.includes("configured vite_supabase_url")) {
-        return "The Supabase URL configured in Vercel is invalid. Use your Supabase project's HTTPS URL, then redeploy."
+    if (
+        authMessage.includes("configured vite_supabase_url") ||
+        authMessage.includes("configured v_supabase_url")
+    ) {
+        return "The Supabase URL configured in Vercel is invalid. Use your Supabase project's HTTPS URL, then redeploy.";
     }
 
     if (
@@ -26,31 +29,31 @@ function getSignInErrorMessage(signInError) {
         authMessage.includes("network request failed") ||
         authMessage.includes("networkerror")
     ) {
-        return "AI MockHR could not reach Supabase. Check the Vercel Supabase environment variables and make sure the Supabase project is active, then redeploy."
+        return "AI MockHR could not reach Supabase. Check the Vercel Supabase environment variables and make sure the Supabase project is active, then redeploy.";
     }
 
     if (
         authMessage.includes("email not confirmed") ||
         authCode.includes("email_not_confirmed")
     ) {
-        return "Your email is not confirmed yet. Please check your inbox and spam folder for the confirmation email."
+        return "Your email is not confirmed yet. Please check your inbox and spam folder for the confirmation email.";
     }
 
     if (
         authMessage.includes("too many requests") ||
         authMessage.includes("rate limit")
     ) {
-        return "Too many sign-in attempts. Please wait a few minutes and try again."
+        return "Too many sign-in attempts. Please wait a few minutes and try again.";
     }
 
     if (
         authCode.includes("invalid_credentials") ||
         authMessage.includes("invalid login credentials")
     ) {
-        return "Supabase rejected these credentials. If this account was created recently, confirm the email first. Otherwise use Forgot password to set a new password."
+        return "Supabase rejected these credentials. If this account was created recently, confirm the email first. Otherwise use Forgot password to set a new password.";
     }
 
-    return message || "Supabase could not sign you in. Please try again."
+    return message || "Supabase could not sign you in. Please try again.";
 }
 
 function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
