@@ -276,6 +276,13 @@ function App() {
         if (!user) { setCurrentPage("signin"); return; }
         setAnalysisError(""); setInterviewConfig(config); setInterviewAnswers([]); setInterviewAnalysis(null); setCurrentPage("room");
     };
+    const handleStartInterviewFromHome = () => {
+        if (!user) {
+            alert("You have to sign in first.");
+            return;
+        }
+        setCurrentPage("setup");
+    };
 
     const handleFinishInterview = async (answers) => {
         if (!user?.id) { setCurrentPage("signin"); return; }
@@ -352,7 +359,7 @@ function App() {
             history={interviewHistory}
             historyLoading={historyLoading}
             interviewStats={{ totalInterviews, averageScore, bestScore, latestScore, progress, performanceStatus, trend }}
-            onStartInterview={() => setCurrentPage("setup")}
+            onStartInterview={handleStartInterviewFromHome}
             onSignUp={() => setCurrentPage("signup")}
             onSignIn={() => setCurrentPage("signin")}
             onLogout={handleLogout}
