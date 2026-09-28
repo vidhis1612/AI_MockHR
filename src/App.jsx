@@ -12,18 +12,14 @@ import { supabase } from "./supabase";
 
 const HISTORY_KEY_PREFIX = "aiMockHR_interviewHistory_";
 const APP_STATE_KEY = "aiMockHR_appState";
+const ANALYSIS_TIMEOUT_MS = 55000;
 
 function loadAppState() {
     try {
         const saved = sessionStorage.getItem(APP_STATE_KEY);
         if (!saved) return null;
-
         const parsed = JSON.parse(saved);
-
-        if (!["home", "signin", "signup", "setup", "room", "results"].includes(parsed?.currentPage)) {
-            return null;
-        }
-
+        if (!["home", "signin", "signup", "setup", "room", "results"].includes(parsed?.currentPage)) return null;
         return parsed;
     } catch (error) {
         console.error("Could not restore AI MockHR page state:", error);
@@ -32,36 +28,16 @@ function loadAppState() {
 }
 
 function saveAppState(state) {
-    try {
-        sessionStorage.setItem(APP_STATE_KEY, JSON.stringify(state));
-    } catch (error) {
-        console.error("Could not save AI MockHR page state:", error);
-    }
+    try { sessionStorage.setItem(APP_STATE_KEY, JSON.stringify(state)); }
+    catch (error) { console.error("Could not save AI MockHR page state:", error); }
 }
 
 function clearAppState() {
-    try {
-        sessionStorage.removeItem(APP_STATE_KEY);
-    } catch (error) {
-        console.error("Could not clear AI MockHR page state:", error);
-    }
+    try { sessionStorage.removeItem(APP_STATE_KEY); }
+    catch (error) { console.error("Could not clear AI MockHR page state:", error); }
 }
 
-function getHistoryKey(userId) {
-    return `${HISTORY_KEY_PREFIX}${userId}`;
-}
-
-function loadLocalInterviewHistory(userId) {
-    if (!userId) return [];
-
-    try {
-        const saved = localStorage.getItem(getHistoryKey(userId));
-        return saved ? stripSensitiveInterviewData(JSON.parse(saved)) : [];
-    } catch (error) {
-        console.error("Could not load local interview history:", error);
-        return [];
-    }
-}
+function getHistoryKey(userId) { return `${HISTORY_KEY_PREFIX}${userId}`; }
 
 function stripSensitiveInterviewData(history) {
     return (history || []).map((interview) => ({
@@ -73,53 +49,84 @@ function stripSensitiveInterviewData(history) {
                   experience: interview.interviewConfig.experience || "",
                   difficulty: interview.interviewConfig.difficulty || "Medium",
                   resumeFileName: interview.interviewConfig.resumeFileName || "",
-                  hasResume: Boolean(
-                      interview.interviewConfig.resumeText ||
-                          interview.interviewConfig.hasResume
-                  ),
+                  hasResume: Boolean(interview.interviewConfig.resumeText || interview.interviewConfig.hasResume),
               }
             : {},
     }));
 }
 
-function saveLocalInterviewHistory(userId, history) {
-    if (!userId) return;
-
+function loadLocalInterviewHistory(userId) {
+    if (!userId) return [];
     try {
-        localStorage.setItem(
-            getHistoryKey(userId),
-            JSON.stringify(stripSensitiveInterviewData(history))
-        );
+        const saved = localStorage.getItem(getHistoryKey(userId));
+        return saved ? stripSensitiveInterviewData(JSON.parse(saved)) : [];
     } catch (error) {
-        console.error("Could not save local interview history:", error);
+        console.error("Could not load local interview history:", error);
+        return [];
     }
 }
 
+function saveLocalInterviewHistory(userId, history) {
+    if (!userId) return;
+    try { localStorage.setItem(getHistoryKey(userId), JSON.stringify(stripSensitiveInterviewData(history))); }
+    catch (error) { console.error("Could not save local interview history:", error); }
+}
+
 async function requestInterviewAnalysis(config, answers) {
-    const {
-        data: { session },
-    } = await supabase.auth.getSession();
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) throw new Error("Your session has expired. Please sign in again.");
 
-    if (!session?.access_token) {
-        throw new Error("Your session has expired. Please sign in again.");
+    let lastError;
+
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), ANALYSIS_TIMEOUT_MS);
+
+        try {
+            const response = await fetch("/api/interview", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${session.access_token}`,
+                },
+                body: JSON.stringify({ action: "evaluate", config, answers }),
+                signal: controller.signal,
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                const message = data.error || `Interview analysis failed (HTTP ${response.status}).`;
+                const error = new Error(message);
+                error.status = response.status;
+                throw error;
+            }
+
+            if (!data.evaluatedAnswers || !Array.isArray(data.evaluatedAnswers)) {
+                throw new Error("The AI returned an incomplete interview analysis.");
+            }
+
+            return data;
+        } catch (error) {
+            lastError = error?.name === "AbortError"
+                ? new Error("The interview analysis timed out. The AI server did not finish within 55 seconds.")
+                : error;
+
+            console.error(`Interview analysis attempt ${attempt} failed:`, lastError);
+
+            const retryable =
+                lastError?.name === "AbortError" ||
+                lastError?.status === 429 ||
+                Number(lastError?.status) >= 500;
+
+            if (!retryable || attempt === 2) break;
+            await new Promise((resolve) => setTimeout(resolve, 1200));
+        } finally {
+            clearTimeout(timeout);
+        }
     }
 
-    const response = await fetch("/api/interview", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({ action: "evaluate", config, answers }),
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok || !data.evaluatedAnswers) {
-        throw new Error(data.error || "The AI could not analyze this interview.");
-    }
-
-    return data;
+    throw lastError || new Error("The AI could not analyze this interview.");
 }
 
 function createLocalInterview({ userId, config, evaluation, answers }) {
@@ -134,7 +141,7 @@ function createLocalInterview({ userId, config, evaluation, answers }) {
         interviewType: config?.interviewType || "Not specified",
         experience: config?.experience || "Not specified",
         difficulty: config?.difficulty || "Medium",
-        questionsAnswered: answers?.length || 0,
+        questionsAnswered: answers?.filter((item) => item?.type !== "mcqSubmission").length + Number(evaluation.mcqQuestions || 0),
         evaluatedAnswers: evaluation.evaluatedAnswers || [],
         analysis: {
             performanceSummary: evaluation.performanceSummary || "",
@@ -151,75 +158,48 @@ function createLocalInterview({ userId, config, evaluation, answers }) {
 
 function App() {
     const [restoredAppState] = useState(loadAppState);
-    const [currentPage, setCurrentPage] = useState(
-        restoredAppState?.currentPage || "home"
-    );
+    const [currentPage, setCurrentPage] = useState(restoredAppState?.currentPage || "home");
     const [user, setUser] = useState(null);
     const [authLoading, setAuthLoading] = useState(true);
     const [historyLoading, setHistoryLoading] = useState(false);
     const [savingInterview, setSavingInterview] = useState(false);
     const [analysisError, setAnalysisError] = useState("");
-
     const [interviewConfig, setInterviewConfig] = useState(null);
     const [interviewAnswers, setInterviewAnswers] = useState([]);
     const [interviewAnalysis, setInterviewAnalysis] = useState(null);
-    const [interviewHistory, setInterviewHistory] = useState(
-        restoredAppState?.interviewHistory || []
-    );
+    const [interviewHistory, setInterviewHistory] = useState(restoredAppState?.interviewHistory || []);
 
-    // Restore the last page and interview state after a browser refresh.
-    // Resume text is intentionally not persisted for privacy.
     useEffect(() => {
         if (!user?.id) return;
-
-        if (
-            (currentPage === "room" || currentPage === "results") &&
-            !interviewConfig
-        ) {
+        if ((currentPage === "room" || currentPage === "results") && !interviewConfig) {
             setCurrentPage("setup");
             return;
         }
-
         saveAppState({
             currentPage,
-            interviewConfig: interviewConfig
-                ? {
-                      jobRole: interviewConfig.jobRole || "",
-                      interviewType: interviewConfig.interviewType || "",
-                      experience: interviewConfig.experience || "",
-                      difficulty: interviewConfig.difficulty || "Medium",
-                      resumeFileName: interviewConfig.resumeFileName || "",
-                      hasResume: Boolean(
-                          interviewConfig.resumeText ||
-                              interviewConfig.hasResume
-                      ),
-                  }
-                : null,
+            interviewConfig: interviewConfig ? {
+                jobRole: interviewConfig.jobRole || "",
+                interviewType: interviewConfig.interviewType || "",
+                experience: interviewConfig.experience || "",
+                difficulty: interviewConfig.difficulty || "Medium",
+                resumeFileName: interviewConfig.resumeFileName || "",
+                hasResume: Boolean(interviewConfig.resumeText || interviewConfig.hasResume),
+            } : null,
             interviewAnswers,
             interviewAnalysis,
             analysisError,
             interviewHistory,
         });
-    }, [
-        user?.id,
-        currentPage,
-        interviewConfig,
-        interviewAnswers,
-        interviewAnalysis,
-        analysisError,
-        interviewHistory,
-    ]);
+    }, [user?.id, currentPage, interviewConfig, interviewAnswers, interviewAnalysis, analysisError, interviewHistory]);
 
     useEffect(() => {
         let mounted = true;
-
         const restoreSession = async () => {
             const { data, error } = await supabase.auth.getSession();
             if (!mounted) return;
             if (error) console.error("Could not restore Supabase session:", error);
             const restoredUser = data?.session?.user ?? null;
             setUser(restoredUser);
-
             if (restoredUser && restoredAppState) {
                 setInterviewConfig(restoredAppState.interviewConfig || null);
                 setInterviewAnswers(restoredAppState.interviewAnswers || []);
@@ -227,20 +207,13 @@ function App() {
                 setAnalysisError(restoredAppState.analysisError || "");
                 setInterviewHistory(restoredAppState.interviewHistory || []);
             }
-
             setAuthLoading(false);
         };
-
         restoreSession();
-
-        const {
-            data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
             if (!mounted) return;
-
             const nextUser = session?.user ?? null;
             setUser(nextUser);
-
             if (!nextUser) {
                 setInterviewConfig(null);
                 setInterviewAnswers([]);
@@ -249,24 +222,14 @@ function App() {
                 setCurrentPage("home");
             }
         });
-
-        return () => {
-            mounted = false;
-            subscription.unsubscribe();
-        };
+        return () => { mounted = false; subscription.unsubscribe(); };
     }, []);
 
     useEffect(() => {
         let mounted = true;
-
         const loadHistory = async () => {
-            if (!user?.id) {
-                setInterviewHistory([]);
-                return;
-            }
-
+            if (!user?.id) { setInterviewHistory([]); return; }
             setHistoryLoading(true);
-
             try {
                 const history = await getInterviewHistory(user.id);
                 if (mounted) {
@@ -280,166 +243,78 @@ function App() {
                 if (mounted) setHistoryLoading(false);
             }
         };
-
         loadHistory();
-        return () => {
-            mounted = false;
-        };
+        return () => { mounted = false; };
     }, [user?.id]);
 
     const handleLogin = (userData) => {
         clearAppState();
-        setUser(userData);
-        setInterviewConfig(null);
-        setInterviewAnswers([]);
-        setInterviewAnalysis(null);
-        setAnalysisError("");
-        setCurrentPage("home");
+        setUser(userData); setInterviewConfig(null); setInterviewAnswers([]); setInterviewAnalysis(null); setAnalysisError(""); setCurrentPage("home");
     };
-
     const handleSignUp = (userData) => {
         clearAppState();
-        setUser(userData);
-        setInterviewConfig(null);
-        setInterviewAnswers([]);
-        setInterviewAnalysis(null);
-        setAnalysisError("");
-        setCurrentPage("home");
+        setUser(userData); setInterviewConfig(null); setInterviewAnswers([]); setInterviewAnalysis(null); setAnalysisError(""); setCurrentPage("home");
     };
-
     const handleLogout = async () => {
         const { error } = await supabase.auth.signOut();
-        if (error) {
-            console.error("Supabase sign-out error:", error);
-            return;
-        }
-
-        setUser(null);
-        setInterviewHistory([]);
-        setInterviewConfig(null);
-        setInterviewAnswers([]);
-        setInterviewAnalysis(null);
-        setAnalysisError("");
-        clearAppState();
-        setCurrentPage("home");
+        if (error) { console.error("Supabase sign-out error:", error); return; }
+        setUser(null); setInterviewHistory([]); setInterviewConfig(null); setInterviewAnswers([]); setInterviewAnalysis(null); setAnalysisError(""); clearAppState(); setCurrentPage("home");
     };
-
     const handleStartInterview = (config) => {
-        if (!user) {
-            setCurrentPage("signin");
-            return;
-        }
-
-        setAnalysisError("");
-        setInterviewConfig(config);
-        setInterviewAnswers([]);
-        setInterviewAnalysis(null);
-        setCurrentPage("room");
+        if (!user) { setCurrentPage("signin"); return; }
+        setAnalysisError(""); setInterviewConfig(config); setInterviewAnswers([]); setInterviewAnalysis(null); setCurrentPage("room");
     };
 
     const handleFinishInterview = async (answers) => {
-        if (!user?.id) {
-            setCurrentPage("signin");
-            return;
-        }
-
+        if (!user?.id) { setCurrentPage("signin"); return; }
         setSavingInterview(true);
         setAnalysisError("");
-
         try {
             const evaluation = await requestInterviewAnalysis(interviewConfig, answers);
-
             setInterviewAnswers(evaluation.evaluatedAnswers);
             setInterviewAnalysis(evaluation);
-
             let savedInterview;
-
             try {
-                savedInterview = await saveInterview({
-                    userId: user.id,
-                    config: interviewConfig,
-                    evaluation,
-                    answers,
-                });
+                savedInterview = await saveInterview({ userId: user.id, config: interviewConfig, evaluation, answers });
             } catch (saveError) {
                 console.error("Could not save interview history:", saveError);
-
                 const errorCode = String(saveError?.code || "");
                 const errorMessage = String(saveError?.message || "").toLowerCase();
-
-                let historyMessage =
-                    "AI analysis completed, but interview history could not be saved.";
-
-                if (
-                    errorCode === "PGRST205" ||
-                    errorCode === "42P01" ||
-                    errorMessage.includes("relation") &&
-                    errorMessage.includes("interviews")
-                ) {
-                    historyMessage =
-                        "AI analysis completed, but the Supabase interviews table is missing. Run the updated supabase/schema.sql file in Supabase SQL Editor.";
-                } else if (
-                    errorCode === "42501" ||
-                    errorMessage.includes("permission denied") ||
-                    errorMessage.includes("not allowed")
-                ) {
-                    historyMessage =
-                        "AI analysis completed, but Supabase denied access to interview history. Run the updated supabase/schema.sql file to apply the authenticated-user grants and RLS policies.";
-                } else {
-                    historyMessage =
-                        "AI analysis completed, but Supabase could not save the interview history. Check the browser console for the database error.";
+                let historyMessage = "AI analysis completed, but interview history could not be saved.";
+                if ((errorCode === "PGRST205" || errorCode === "42P01") || (errorMessage.includes("relation") && errorMessage.includes("interviews"))) {
+                    historyMessage = "AI analysis completed, but the Supabase interviews table is missing. Run the updated supabase/schema.sql file in Supabase SQL Editor.";
+                } else if (errorCode === "42501" || errorMessage.includes("permission denied") || errorMessage.includes("not allowed")) {
+                    historyMessage = "AI analysis completed, but Supabase denied access to interview history. Run the updated supabase/schema.sql file to apply the authenticated-user grants and RLS policies.";
                 }
-
-                savedInterview = createLocalInterview({
-                    userId: user.id,
-                    config: interviewConfig,
-                    evaluation,
-                    answers,
-                });
+                savedInterview = createLocalInterview({ userId: user.id, config: interviewConfig, evaluation, answers });
                 setAnalysisError(historyMessage);
             }
-
             const updatedHistory = [...interviewHistory, savedInterview];
             setInterviewHistory(updatedHistory);
             saveLocalInterviewHistory(user.id, updatedHistory);
             setCurrentPage("results");
         } catch (error) {
             console.error("Could not analyze interview:", error);
-            setAnalysisError(
-                error.message || "The AI analysis could not be completed."
-            );
+            setInterviewAnswers(answers.filter((item) => item?.type !== "mcqSubmission"));
+            setInterviewAnalysis(null);
+            setAnalysisError(error.message || "The AI analysis could not be completed.");
+            // Never leave the user trapped on Question 10 when the analysis API fails.
+            // Results explicitly reports the failure instead of showing a fabricated score.
+            setCurrentPage("results");
         } finally {
             setSavingInterview(false);
         }
     };
 
     const handleRetakeInterview = () => {
-        setAnalysisError("");
-        setInterviewAnswers([]);
-        setInterviewAnalysis(null);
-        setCurrentPage("setup");
+        setAnalysisError(""); setInterviewAnswers([]); setInterviewAnalysis(null); setCurrentPage("setup");
     };
 
     const totalInterviews = interviewHistory.length;
-    const averageScore =
-        totalInterviews > 0
-            ? Math.round(
-                  interviewHistory.reduce(
-                      (total, interview) => total + Number(interview.score || 0),
-                      0
-                  ) / totalInterviews
-              )
-            : 0;
-    const bestScore =
-        totalInterviews > 0
-            ? Math.max(...interviewHistory.map((interview) => Number(interview.score || 0)))
-            : 0;
-    const latestScore =
-        totalInterviews > 0
-            ? Number(interviewHistory[interviewHistory.length - 1].score || 0)
-            : 0;
+    const averageScore = totalInterviews > 0 ? Math.round(interviewHistory.reduce((total, interview) => total + Number(interview.score || 0), 0) / totalInterviews) : 0;
+    const bestScore = totalInterviews > 0 ? Math.max(...interviewHistory.map((interview) => Number(interview.score || 0))) : 0;
+    const latestScore = totalInterviews > 0 ? Number(interviewHistory[interviewHistory.length - 1].score || 0) : 0;
     const progress = averageScore;
-
     let performanceStatus = "Not started";
     if (totalInterviews > 0) {
         if (averageScore >= 85) performanceStatus = "Excellent";
@@ -447,85 +322,26 @@ function App() {
         else if (averageScore >= 50) performanceStatus = "Needs Improvement";
         else performanceStatus = "Keep Practicing";
     }
-
     let trend = "—";
     if (interviewHistory.length >= 2) {
-        const previousScore = Number(
-            interviewHistory[interviewHistory.length - 2].score || 0
-        );
+        const previousScore = Number(interviewHistory[interviewHistory.length - 2].score || 0);
         const difference = latestScore - previousScore;
         trend = difference > 0 ? `+${difference}` : `${difference}`;
     }
 
-    if (authLoading) {
-        return <div className="app-loading">Loading...</div>;
-    }
-
-    if (currentPage === "signin") {
-        return (
-            <SignIn
-                onLogin={handleLogin}
-                onBack={() => setCurrentPage("home")}
-                onSignUp={() => setCurrentPage("signup")}
-            />
-        );
-    }
-
-    if (currentPage === "signup") {
-        return (
-            <SignUp
-                onSignUp={handleSignUp}
-                onBack={() => setCurrentPage("home")}
-                onSignIn={() => setCurrentPage("signin")}
-            />
-        );
-    }
-
-    if (currentPage === "setup") {
-        return (
-            <InterviewSetup
-                onStartInterview={handleStartInterview}
-                onBack={() => setCurrentPage("home")}
-            />
-        );
-    }
-
-    if (currentPage === "room") {
-        return (
-            <InterviewRoom
-                interviewConfig={interviewConfig}
-                onFinishInterview={handleFinishInterview}
-            />
-        );
-    }
-
-    if (currentPage === "results") {
-        return (
-            <InterviewResults
-                interviewConfig={interviewConfig}
-                interviewAnswers={interviewAnswers}
-                interviewAnalysis={interviewAnalysis}
-                analysisError={analysisError}
-                onRetake={handleRetakeInterview}
-                onHome={() => setCurrentPage("home")}
-            />
-        );
-    }
+    if (authLoading) return <div className="app-loading">Loading...</div>;
+    if (currentPage === "signin") return <SignIn onLogin={handleLogin} onBack={() => setCurrentPage("home")} onSignUp={() => setCurrentPage("signup")} />;
+    if (currentPage === "signup") return <SignUp onSignUp={handleSignUp} onBack={() => setCurrentPage("home")} onSignIn={() => setCurrentPage("signin")} />;
+    if (currentPage === "setup") return <InterviewSetup onStartInterview={handleStartInterview} onBack={() => setCurrentPage("home")} />;
+    if (currentPage === "room") return <InterviewRoom interviewConfig={interviewConfig} onFinishInterview={handleFinishInterview} />;
+    if (currentPage === "results") return <InterviewResults interviewConfig={interviewConfig} interviewAnswers={interviewAnswers} interviewAnalysis={interviewAnalysis} analysisError={analysisError} onRetake={handleRetakeInterview} onHome={() => setCurrentPage("home")} />;
 
     return (
         <Home
             user={user}
             history={interviewHistory}
             historyLoading={historyLoading}
-            interviewStats={{
-                totalInterviews,
-                averageScore,
-                bestScore,
-                latestScore,
-                progress,
-                performanceStatus,
-                trend,
-            }}
+            interviewStats={{ totalInterviews, averageScore, bestScore, latestScore, progress, performanceStatus, trend }}
             onStartInterview={() => setCurrentPage("setup")}
             onSignUp={() => setCurrentPage("signup")}
             onSignIn={() => setCurrentPage("signin")}
