@@ -1,3 +1,5 @@
+import { getMcqById, getMcqsForInterview } from "./mcqBank.js";
+
 const send = (res, status, body) => {
     res.status(status);
     res.setHeader("Content-Type", "application/json");
@@ -73,7 +75,60 @@ const sanitizeAnswerText = (value) =>
         .replace(/\u0000/g, " ")
         .slice(0, 5000);
 
-const evaluateInterview = async ({ openAIKey, model, config, answers }) => {
+const sanitizeMcqAnswer = (value) => {
+    const selectedIndex = Number(value);
+    return Number.isInteger(selectedIndex) && selectedIndex >= 0 && selectedIndex <= 3
+        ? selectedIndex
+        : -1;
+};
+
+const evaluateMcqs = (config, mcqAnswers) => {
+    const questions = getMcqsForInterview(config);
+    const expectedIds = new Set(questions.map((question) => question.id));
+    const submitted = new Map(
+        (Array.isArray(mcqAnswers) ? mcqAnswers : [])
+            .filter((item) => expectedIds.has(String(item?.id || "")))
+            .map((item) => [
+                String(item.id),
+                sanitizeMcqAnswer(item.selectedIndex),
+            ])
+    );
+
+    let correct = 0;
+
+    const results = questions.map((question) => {
+        const selectedIndex = submitted.get(question.id) ?? -1;
+        const isCorrect = selectedIndex === question.correctIndex;
+
+        if (isCorrect) correct += 1;
+
+        return {
+            id: question.id,
+            question: question.question,
+            selectedIndex,
+            correctIndex: question.correctIndex,
+            isCorrect,
+        };
+    });
+
+    const total = questions.length;
+    const score = total ? Math.round((correct / total) * 100) : 0;
+
+    return {
+        score,
+        correct,
+        total,
+        results,
+    };
+};
+
+const evaluateInterview = async ({
+    openAIKey,
+    model,
+    config,
+    answers,
+    mcqAnswers,
+}) => {
     const role = String(config?.jobRole || "Software Developer").trim();
     const type = String(config?.interviewType || "Mixed Interview").trim();
     const experience = String(config?.experience || "Fresher").trim();
@@ -88,47 +143,15 @@ const evaluateInterview = async ({ openAIKey, model, config, answers }) => {
     const transcript = normalizedAnswers
         .map(
             (item, index) =>
-                `Question ${index + 1}: ${item.question}
-Candidate answer: ${item.answer}`
+                `Question ${index + 1}: ${item.question}\nCandidate answer: ${item.answer}`
         )
         .join("\n\n");
 
     const resumeContext = resumeText
-        ? `\n\nCandidate resume context (use only as evidence; do not invent facts):
-${resumeText}`
+        ? `\n\nCandidate resume context (use only as evidence; do not invent facts):\n${resumeText}`
         : "";
 
-    const prompt = `You are a senior human interviewer and assessment specialist evaluating a completed ${type} interview for a ${role} candidate at the ${experience} experience level and ${difficulty} difficulty.
-
-Evaluate the candidate's actual answers against the questions they were asked. Do NOT score based on answer length alone. Do NOT use fixed/default numbers. Every score must be justified by the content of the answers.
-
-Interview transcript:
-${transcript}
-${resumeContext}
-
-Evaluation rules:
-- Evaluate every answer independently and then form an overall assessment.
-- Communication: clarity, structure, relevance, precision, and ability to explain ideas.
-- Answer quality: whether the candidate directly answered the question, used useful reasoning/examples, and avoided unsupported or vague claims.
-- Technical knowledge: correctness, depth, terminology, reasoning, and role relevance. For HR questions, assess only technical substance actually present.
-- Confidence: assess observable language such as decisiveness, ownership, specificity, and hedging. Do not infer mental state or personality.
-- Overall score must reflect the four dimensions and the actual evidence in the transcript.
-- Adjust expectations for the stated experience level.
-- Adjust expectations for the selected difficulty: Easy focuses on fundamentals and direct questions; Medium uses realistic practical reasoning and moderate depth; Hard uses deeper reasoning, trade-offs, edge cases, and stronger follow-up expectations.
-- For technical questions, identify factual mistakes or misconceptions when present.
-- For behavioral questions, assess specificity, ownership, context, actions, and outcomes.
-- Give actionable feedback tied to the candidate's answers.
-- Identify the candidate's strongest skill from demonstrated evidence in the interview.
-- Identify one skill or area that would most improve the candidate's performance.
-- Recommend one concrete next step the candidate can take before the next interview.
-- Keep strongestSkill, skillToImprove, and recommendedNextStep concise (one short sentence or phrase each).
-- Do not invent experience, projects, technologies, or facts.
-- All scores must be integers from 0 to 100.
-- Return exactly one evaluatedAnswers item for each interview answer.
-- Keep every feedback and summary concise so the response cannot be truncated.
-- Do not include the candidate's full answer in the AI output; the server will attach the original answer.
-
-Return only the requested structured JSON.`;
+    const prompt = `You are a senior human interviewer and assessment specialist evaluating a completed ${type} interview for a ${role} candidate at the ${experience} experience level and ${difficulty} difficulty.\n\nEvaluate the candidate's actual answers against the questions they were asked. Do NOT score based on answer length alone. Do NOT use fixed/default numbers. Every score must be justified by the content of the answers.\n\nInterview transcript:\n${transcript}\n${resumeContext}\n\nEvaluation rules:\n- Evaluate every answer independently and then form an overall assessment.\n- Communication: clarity, structure, relevance, precision, and ability to explain ideas.\n- Answer quality: whether the candidate directly answered the question, used useful reasoning/examples, and avoided unsupported or vague claims.\n- Technical knowledge: correctness, depth, terminology, reasoning, and role relevance. For HR questions, assess only technical substance actually present.\n- Confidence: assess observable language such as decisiveness, ownership, specificity, and hedging. Do not infer mental state or personality.\n- The subjective overall score must reflect the four dimensions and the actual evidence in the transcript.\n- Adjust expectations for the stated experience level.\n- Adjust expectations for the selected difficulty: Easy focuses on fundamentals and direct questions; Medium uses realistic practical reasoning and moderate depth; Hard uses deeper reasoning, trade-offs, edge cases, and stronger follow-up expectations.\n- For technical questions, identify factual mistakes or misconceptions when present.\n- For behavioral questions, assess specificity, ownership, context, actions, and outcomes.\n- Give actionable feedback tied to the candidate's answers.\n- Identify the candidate's strongest skill from demonstrated evidence in the interview.\n- Identify one skill or area that would most improve the candidate's performance.\n- Recommend one concrete next step the candidate can take before the next interview.\n- Keep strongestSkill, skillToImprove, and recommendedNextStep concise.\n- Do not invent experience, projects, technologies, or facts.\n- All scores must be integers from 0 to 100.\n- Return exactly one evaluatedAnswers item for each interview answer.\n- Keep every feedback and summary concise so the response cannot be truncated.\n- Do not include the candidate's full answer in the AI output; the server will attach the original answer.\n\nReturn only the requested structured JSON.`;
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 50000);
@@ -252,11 +275,36 @@ Return only the requested structured JSON.`;
 
         output.evaluatedAnswers = output.evaluatedAnswers.map((item, index) => ({
             ...item,
+            type: "open",
             question: normalizedAnswers[index].question,
             answer: normalizedAnswers[index].answer,
         }));
 
-        return output;
+        const mcqEvaluation = evaluateMcqs(config, mcqAnswers);
+        const subjectiveQuestionCount = normalizedAnswers.length;
+        const totalQuestionCount = subjectiveQuestionCount + mcqEvaluation.total;
+
+        // Every interview question contributes equally to the final interview score.
+        // With 6 AI questions and 4 MCQs this naturally becomes a 60/40 split.
+        const combinedScore = totalQuestionCount
+            ? Math.round(
+                  (Number(output.overallScore || 0) * subjectiveQuestionCount +
+                      mcqEvaluation.score * mcqEvaluation.total) /
+                      totalQuestionCount
+              )
+            : mcqEvaluation.score;
+
+        return {
+            ...output,
+            subjectiveScore: Number(output.overallScore || 0),
+            overallScore: combinedScore,
+            totalQuestions: totalQuestionCount,
+            subjectiveQuestions: subjectiveQuestionCount,
+            mcqQuestions: mcqEvaluation.total,
+            mcqScore: mcqEvaluation.score,
+            mcqCorrect: mcqEvaluation.correct,
+            mcqResults: mcqEvaluation.results,
+        };
     } catch (error) {
         if (error?.name === "AbortError") {
             throw new Error("The AI evaluation took too long. Please try again.");
@@ -289,12 +337,6 @@ export default async function handler(req, res) {
         });
     }
 
-    if (!openAIKey) {
-        return send(res, 503, {
-            error: "AI interviewer is not configured yet. Add OPENAI_API_KEY to the server environment.",
-        });
-    }
-
     try {
         const user = await validateSession(supabaseUrl, supabaseKey, accessToken);
 
@@ -305,13 +347,39 @@ export default async function handler(req, res) {
         const body =
             typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
         const action = body.action || "question";
+        const config = body.config || {};
+
+        // Correct answers remain server-side. The client receives only the question/options.
+        if (action === "mcqs") {
+            const questions = getMcqsForInterview(config).map(
+                ({ id, question, options }) => ({
+                    id,
+                    question,
+                    options,
+                })
+            );
+
+            return send(res, 200, {
+                questions,
+                totalQuestions: questions.length,
+            });
+        }
+
+        if (!openAIKey) {
+            return send(res, 503, {
+                error: "AI interviewer is not configured yet. Add OPENAI_API_KEY to the server environment.",
+            });
+        }
 
         if (action === "evaluate") {
             const answers = Array.isArray(body.answers)
                 ? body.answers.slice(0, 10)
                 : [];
+            const mcqAnswers = Array.isArray(body.mcqAnswers)
+                ? body.mcqAnswers.slice(0, 10)
+                : [];
 
-            if (!answers.length) {
+            if (!answers.length && !mcqAnswers.length) {
                 return send(res, 400, {
                     error: "No interview answers were provided.",
                 });
@@ -320,14 +388,14 @@ export default async function handler(req, res) {
             const evaluation = await evaluateInterview({
                 openAIKey,
                 model,
-                config: body.config || {},
+                config,
                 answers,
+                mcqAnswers,
             });
 
             return send(res, 200, evaluation);
         }
 
-        const config = body.config || {};
         const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
         const questionNumber = Number(body.questionNumber || history.length + 1);
         const maxQuestions = Math.min(
@@ -344,37 +412,16 @@ export default async function handler(req, res) {
             ? history
                   .map(
                       (item, index) =>
-                          `Q${index + 1}: ${String(item.question || "")}
-Candidate answer: ${sanitizeAnswerText(item.answer)}`
+                          `Q${index + 1}: ${String(item.question || "")}\nCandidate answer: ${sanitizeAnswerText(item.answer)}`
                   )
                   .join("\n\n")
             : "No questions have been asked yet.";
 
         const resumeContext = resumeText
-            ? `\n\nCandidate resume context (use only to ask grounded questions; do not invent facts):
-${resumeText}`
+            ? `\n\nCandidate resume context (use only to ask grounded questions; do not invent facts):\n${resumeText}`
             : "";
 
-        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience at ${difficulty} difficulty.
-
-This is question ${questionNumber} of at most ${maxQuestions}.
-Previous interview:
-${historyText}${resumeContext}
-
-Generate exactly ONE next interview question.
-
-Rules:
-- Adapt the next question to the candidate's previous answer when one exists.
-- Use the resume context when present to ask grounded questions about actual experience, projects, skills, or achievements.
-- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.
-- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.
-- For mixed interviews, alternate naturally between behavioral and technical areas.
-- Match the stated experience level.
-- Match the selected difficulty. Easy: fundamentals and direct questions. Medium: practical reasoning and realistic depth. Hard: deeper technical or behavioral probing, trade-offs, edge cases, and multi-step reasoning.
-- Do not repeat a previous question.
-- Do not make a Hard question unfair for the candidate’s stated experience level.
-- Do not give feedback, hints, an answer, or multiple questions.
-- Keep it concise and natural, like a human interviewer speaking.`;
+        const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience at ${difficulty} difficulty.\n\nThis is question ${questionNumber} of at most ${maxQuestions}.\nPrevious interview:\n${historyText}${resumeContext}\n\nGenerate exactly ONE next interview question.\n\nRules:\n- Adapt the next question to the candidate's previous answer when one exists.\n- Use the resume context when present to ask grounded questions about actual experience, projects, skills, or achievements.\n- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.\n- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.\n- For mixed interviews, alternate naturally between behavioral and technical areas.\n- Match the stated experience level.\n- Match the selected difficulty. Easy: fundamentals and direct questions. Medium: practical reasoning and realistic depth. Hard: deeper technical or behavioral probing, trade-offs, edge cases, and multi-step reasoning.\n- Do not repeat a previous question.\n- Do not make a Hard question unfair for the candidate’s stated experience level.\n- Do not give feedback, hints, an answer, or multiple questions.\n- Keep it concise and natural, like a human interviewer speaking.`;
 
         const aiResponse = await fetch("https://api.openai.com/v1/responses", {
             method: "POST",
