@@ -80,12 +80,15 @@
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
 }
 
-/* A working fallback question should feel seamless. The warning is only
-   rendered when there is no usable question to continue with. */
 .interview-inline-error {
     width: 100%;
     margin: 0 auto 18px;
     padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
     border: 1px solid #fecaca;
     border-radius: 10px;
     background: #fef2f2;
@@ -93,6 +96,16 @@
     text-align: center;
     font-size: 14px;
     line-height: 1.5;
+}
+
+.retry-mcq-btn {
+    padding: 7px 13px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #b91c1c;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .ai-interviewer {
@@ -141,6 +154,93 @@
     line-height: 1.2;
     letter-spacing: -0.8px;
     font-weight: 700;
+}
+
+.mcq-interviewer {
+    justify-content: flex-start;
+    min-height: 420px;
+}
+
+.mcq-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    margin-bottom: 14px;
+    padding: 6px 12px;
+    border: 1px solid #ddd6fe;
+    border-radius: 999px;
+    background: #f5f3ff;
+    color: #6d28d9;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.mcq-options {
+    width: min(760px, 100%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 30px;
+    text-align: left;
+}
+
+.mcq-option {
+    min-height: 76px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #dbe0e8;
+    border-radius: 13px;
+    background: #ffffff;
+    color: #1f2937;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mcq-option:hover:not(:disabled) {
+    border-color: #a5b4fc;
+    background: #fafaff;
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(99, 102, 241, 0.08);
+}
+
+.mcq-option.selected {
+    border-color: #6366f1;
+    background: #eef2ff;
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.12);
+}
+
+.mcq-option:disabled {
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+.mcq-option-letter {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d1d5db;
+    border-radius: 50%;
+    background: #f9fafb;
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.mcq-option.selected .mcq-option-letter {
+    border-color: #6366f1;
+    background: #6366f1;
+    color: #ffffff;
 }
 
 .answer-section {
@@ -271,6 +371,20 @@
         min-height: 260px;
         padding: 34px 20px 38px;
         border-radius: 16px;
+    }
+
+    .mcq-interviewer {
+        min-height: 380px;
+    }
+
+    .mcq-options {
+        grid-template-columns: 1fr;
+        margin-top: 24px;
+    }
+
+    .mcq-option {
+        min-height: 68px;
+        font-size: 14px;
     }
 
     .ai-avatar {
