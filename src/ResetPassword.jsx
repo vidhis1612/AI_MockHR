@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
+import { authRequest } from "./authApi";
 import "./SignIn.css";
 
 function ResetPassword() {
@@ -28,24 +29,30 @@ function ResetPassword() {
         try {
             setLoading(true);
 
-            const { error: updateError } = await supabase.auth.updateUser({
+            const {
+                data: { session },
+                error: sessionError,
+            } = await supabase.auth.getSession();
+
+            if (sessionError || !session?.access_token) {
+                throw new Error(
+                    "Your password-reset link is missing or has expired. Request a new reset link and try again."
+                );
+            }
+
+            await authRequest("updatePassword", {
+                accessToken: session.access_token,
                 password,
             });
 
-            if (updateError) {
-                console.error("Password update error:", updateError);
-                setError(updateError.message || "Could not update your password.");
-                return;
-            }
-
             setSuccess("Password updated successfully. Redirecting to sign in...");
 
-            await supabase.auth.signOut();
+            await supabase.auth.signOut({ scope: "local" });
 
             window.history.replaceState(
                 {},
                 document.title,
-                window.location.pathname + window.location.search
+                window.location.pathname
             );
 
             window.setTimeout(() => {
@@ -53,7 +60,10 @@ function ResetPassword() {
             }, 900);
         } catch (updateError) {
             console.error("Password update error:", updateError);
-            setError("Could not update your password. Please request a new reset link.");
+            setError(
+                updateError?.message ||
+                    "Could not update your password. Please request a new reset link."
+            );
         } finally {
             setLoading(false);
         }
