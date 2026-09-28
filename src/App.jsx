@@ -72,10 +72,30 @@ function saveLocalInterviewHistory(userId, history) {
     catch (error) { console.error("Could not save local interview history:", error); }
 }
 
-async function requestInterviewAnalysis(config, answers) {
+async function getSessionToken() {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.access_token) throw new Error("Your session has expired. Please sign in again.");
+    return session.access_token;
+}
 
+async function requestLocalInterviewAnalysis(config, answers) {
+    const accessToken = await getSessionToken();
+    const response = await fetch("/api/local-evaluate", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ config, answers }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `Local interview assessment failed (HTTP ${response.status}).`);
+    if (!Array.isArray(data.evaluatedAnswers)) throw new Error("The local assessment returned incomplete results.");
+    return data;
+}
+
+async function requestInterviewAnalysis(config, answers) {
+    const accessToken = await getSessionToken();
     let lastError;
 
     for (let attempt = 1; attempt <= 2; attempt += 1) {
@@ -87,38 +107,29 @@ async function requestInterviewAnalysis(config, answers) {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${session.access_token}`,
+                    Authorization: `Bearer ${accessToken}`,
                 },
                 body: JSON.stringify({ action: "evaluate", config, answers }),
                 signal: controller.signal,
             });
 
             const data = await response.json().catch(() => ({}));
-
             if (!response.ok) {
                 const message = data.error || `Interview analysis failed (HTTP ${response.status}).`;
                 const error = new Error(message);
                 error.status = response.status;
                 throw error;
             }
-
             if (!data.evaluatedAnswers || !Array.isArray(data.evaluatedAnswers)) {
                 throw new Error("The AI returned an incomplete interview analysis.");
             }
-
             return data;
         } catch (error) {
             lastError = error?.name === "AbortError"
                 ? new Error("The interview analysis timed out. The AI server did not finish within 55 seconds.")
                 : error;
-
             console.error(`Interview analysis attempt ${attempt} failed:`, lastError);
-
-            const retryable =
-                lastError?.name === "AbortError" ||
-                lastError?.status === 429 ||
-                Number(lastError?.status) >= 500;
-
+            const retryable = lastError?.name === "AbortError" || lastError?.status === 429 || Number(lastError?.status) >= 500;
             if (!retryable || attempt === 2) break;
             await new Promise((resolve) => setTimeout(resolve, 1200));
         } finally {
@@ -126,7 +137,8 @@ async function requestInterviewAnalysis(config, answers) {
         }
     }
 
-    throw lastError || new Error("The AI could not analyze this interview.");
+    console.warn("OpenAI analysis unavailable; using the protected local transcript fallback.", lastError);
+    return requestLocalInterviewAnalysis(config, answers);
 }
 
 function createLocalInterview({ userId, config, evaluation, answers }) {
@@ -280,11 +292,11 @@ function App() {
                 console.error("Could not save interview history:", saveError);
                 const errorCode = String(saveError?.code || "");
                 const errorMessage = String(saveError?.message || "").toLowerCase();
-                let historyMessage = "AI analysis completed, but interview history could not be saved.";
+                let historyMessage = "Interview assessment completed, but interview history could not be saved.";
                 if ((errorCode === "PGRST205" || errorCode === "42P01") || (errorMessage.includes("relation") && errorMessage.includes("interviews"))) {
-                    historyMessage = "AI analysis completed, but the Supabase interviews table is missing. Run the updated supabase/schema.sql file in Supabase SQL Editor.";
+                    historyMessage = "Interview assessment completed, but the Supabase interviews table is missing. Run the updated supabase/schema.sql file in Supabase SQL Editor.";
                 } else if (errorCode === "42501" || errorMessage.includes("permission denied") || errorMessage.includes("not allowed")) {
-                    historyMessage = "AI analysis completed, but Supabase denied access to interview history. Run the updated supabase/schema.sql file to apply the authenticated-user grants and RLS policies.";
+                    historyMessage = "Interview assessment completed, but Supabase denied access to interview history. Run the updated supabase/schema.sql file to apply the authenticated-user grants and RLS policies.";
                 }
                 savedInterview = createLocalInterview({ userId: user.id, config: interviewConfig, evaluation, answers });
                 setAnalysisError(historyMessage);
@@ -297,9 +309,7 @@ function App() {
             console.error("Could not analyze interview:", error);
             setInterviewAnswers(answers.filter((item) => item?.type !== "mcqSubmission"));
             setInterviewAnalysis(null);
-            setAnalysisError(error.message || "The AI analysis could not be completed.");
-            // Never leave the user trapped on Question 10 when the analysis API fails.
-            // Results explicitly reports the failure instead of showing a fabricated score.
+            setAnalysisError(error.message || "The interview assessment could not be completed.");
             setCurrentPage("results");
         } finally {
             setSavingInterview(false);
