@@ -30,6 +30,9 @@ const mapInterview = (row) => {
         evaluatedAnswers: hasStructuredEvaluation
             ? storedEvaluation.answers || []
             : storedEvaluation,
+        mcqResults: hasStructuredEvaluation
+            ? storedEvaluation.mcqResults || []
+            : [],
         analysis: hasStructuredEvaluation
             ? storedEvaluation.analysis || null
             : null,
@@ -61,6 +64,26 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
     }
 
     const persistedConfig = toPersistedConfig(config);
+    const totalQuestions = Number(
+        evaluation.totalQuestions ||
+            (answers?.filter((item) => item?.type !== "mcqSubmission").length || 0) +
+                Number(evaluation.mcqQuestions || 0)
+    );
+
+    const storedEvaluation = {
+        answers: evaluation.evaluatedAnswers || [],
+        mcqResults: evaluation.mcqResults || [],
+        mcqCorrect: Number(evaluation.mcqCorrect || 0),
+        mcqQuestions: Number(evaluation.mcqQuestions || 0),
+        analysis: {
+            performanceSummary: evaluation.performanceSummary || "",
+            strongestSkill: evaluation.strongestSkill || "",
+            skillToImprove: evaluation.skillToImprove || "",
+            recommendedNextStep: evaluation.recommendedNextStep || "",
+            strengths: evaluation.strengths || [],
+            improvements: evaluation.improvements || [],
+        },
+    };
 
     const { data, error } = await supabase
         .from("interviews")
@@ -74,18 +97,8 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
             answer_quality: evaluation.answerQuality,
             technical_knowledge: evaluation.technicalKnowledge,
             confidence: evaluation.confidence,
-            questions_answered: answers?.length || 0,
-            evaluated_answers: {
-                answers: evaluation.evaluatedAnswers || [],
-                analysis: {
-                    performanceSummary: evaluation.performanceSummary || "",
-                    strongestSkill: evaluation.strongestSkill || "",
-                    skillToImprove: evaluation.skillToImprove || "",
-                    recommendedNextStep: evaluation.recommendedNextStep || "",
-                    strengths: evaluation.strengths || [],
-                    improvements: evaluation.improvements || [],
-                },
-            },
+            questions_answered: totalQuestions,
+            evaluated_answers: storedEvaluation,
             interview_config: persistedConfig,
         })
         .select(
@@ -99,14 +112,7 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
 
     return mapInterview({
         ...data,
-        evaluated_answers: {
-            answers: evaluation.evaluatedAnswers || [],
-            analysis: {
-                performanceSummary: evaluation.performanceSummary || "",
-                strengths: evaluation.strengths || [],
-                improvements: evaluation.improvements || [],
-            },
-        },
+        evaluated_answers: storedEvaluation,
         interview_config: persistedConfig,
     });
 }
