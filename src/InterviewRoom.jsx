@@ -154,12 +154,11 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [interviewConfig]);
 
-    const startOpenQuestions = async (nextMcqAnswers) => {
+    const startOpenQuestions = async () => {
         setPhase("open");
         setCurrentQuestion(0);
         setAnswer("");
         await requestNextQuestion([], 1);
-        return nextMcqAnswers;
     };
 
     const handleMcqNext = async () => {
@@ -187,7 +186,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
         if (currentMcq >= mcqs.length - 1) {
             setSubmitting(true);
             try {
-                await startOpenQuestions(nextMcqAnswers);
+                await startOpenQuestions();
             } finally {
                 setSubmitting(false);
             }
@@ -210,10 +209,16 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
         setAnswer("");
 
         if (updatedAnswers.length >= OPEN_QUESTION_COUNT) {
-            onFinishInterview({
-                answers: updatedAnswers,
-                mcqAnswers,
-            });
+            // App.jsx already accepts the completed answer array. The final marker
+            // carries MCQ selections through the existing callback without exposing
+            // the answer key to the browser.
+            onFinishInterview([
+                ...updatedAnswers,
+                {
+                    type: "mcqSubmission",
+                    mcqAnswers,
+                },
+            ]);
             return;
         }
 
