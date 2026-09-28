@@ -3,6 +3,56 @@ import { motion } from "motion/react";
 import { supabase } from "./supabase";
 import "./SignIn.css";
 
+function getSignInErrorMessage(signInError) {
+    const message = String(signInError?.message || "").trim();
+    const authMessage = message.toLowerCase();
+    const authCode = String(signInError?.code || "").toLowerCase();
+
+    if (
+        authMessage.includes("supabase is not configured") ||
+        authMessage.includes("environment variables are missing") ||
+        authMessage.includes("not configured correctly")
+    ) {
+        return "Authentication is not configured on this deployment. In Vercel, set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY for the correct environment, then redeploy."
+    }
+
+    if (authMessage.includes("configured v\_supabase_url") || authMessage.includes("configured vite_supabase_url")) {
+        return "The Supabase URL configured in Vercel is invalid. Use your Supabase project's HTTPS URL, then redeploy."
+    }
+
+    if (
+        authMessage === "load failed" ||
+        authMessage.includes("failed to fetch") ||
+        authMessage.includes("network request failed") ||
+        authMessage.includes("networkerror")
+    ) {
+        return "AI MockHR could not reach Supabase. Check the Vercel Supabase environment variables and make sure the Supabase project is active, then redeploy."
+    }
+
+    if (
+        authMessage.includes("email not confirmed") ||
+        authCode.includes("email_not_confirmed")
+    ) {
+        return "Your email is not confirmed yet. Please check your inbox and spam folder for the confirmation email."
+    }
+
+    if (
+        authMessage.includes("too many requests") ||
+        authMessage.includes("rate limit")
+    ) {
+        return "Too many sign-in attempts. Please wait a few minutes and try again."
+    }
+
+    if (
+        authCode.includes("invalid_credentials") ||
+        authMessage.includes("invalid login credentials")
+    ) {
+        return "Supabase rejected these credentials. If this account was created recently, confirm the email first. Otherwise use Forgot password to set a new password."
+    }
+
+    return message || "Supabase could not sign you in. Please try again."
+}
+
 function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -42,54 +92,18 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
 
             if (signInError) {
                 console.error("Supabase sign-in error:", signInError);
-
-                const authMessage = String(signInError.message || "").toLowerCase();
-                const authCode = String(signInError.code || "").toLowerCase();
-
-                if (
-                    authMessage.includes("supabase is not configured") ||
-                    authMessage.includes("environment variables are missing")
-                ) {
-                    setError(
-                        "Authentication is not configured on this deployment. Check the VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY environment variables in Vercel."
-                    );
-                } else if (
-                    authMessage.includes("email not confirmed") ||
-                    authCode.includes("email_not_confirmed")
-                ) {
-                    setError(
-                        "Your email is not confirmed yet. Please check your inbox and spam folder for the confirmation email."
-                    );
-                } else if (
-                    authMessage.includes("too many requests") ||
-                    authMessage.includes("rate limit")
-                ) {
-                    setError(
-                        "Too many sign-in attempts. Please wait a few minutes and try again."
-                    );
-                } else if (
-                    authCode.includes("invalid_credentials") ||
-                    authMessage.includes("invalid login credentials")
-                ) {
-                    setError(
-                        "Supabase rejected these credentials. If this account was created recently, confirm the email first. Otherwise use Forgot password to set a new password."
-                    );
-                } else {
-                    setError(
-                        signInError.message ||
-                        "Supabase could not sign you in. Please try again."
-                    );
-                }
-
+                setError(getSignInErrorMessage(signInError));
                 return;
             }
 
             if (data.user) {
                 onLogin(data.user);
+            } else {
+                setError("Supabase did not return a user session. Please try again.");
             }
         } catch (err) {
             console.error("Sign in error:", err);
-            setError("Something went wrong. Please try again.");
+            setError(getSignInErrorMessage(err));
         } finally {
             setLoading(false);
         }
@@ -116,7 +130,7 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
 
             if (resetError) {
                 console.error("Password reset error:", resetError);
-                setError("Could not send the password reset email. Please try again later.");
+                setError(getSignInErrorMessage(resetError));
                 return;
             }
 
@@ -125,7 +139,7 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
             );
         } catch (err) {
             console.error("Password reset error:", err);
-            setError("Could not send the password reset email. Please try again later.");
+            setError(getSignInErrorMessage(err));
         } finally {
             setResetting(false);
         }
