@@ -1,34 +1,61 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+const rawSupabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
 const supabasePublishableKey =
     import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
 
+const isPlaceholder = (value, placeholder) =>
+    !value || value === placeholder || value.includes("YOUR_PROJECT_REF");
+
+const supabaseUrl = rawSupabaseUrl?.replace(/\/+$/, "");
+
 const configurationError = new Error(
-    "Supabase is not configured correctly. Check VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in your local .env file, then restart Vite."
+    "Supabase is not configured correctly for this deployment. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy."
 );
+
+const invalidUrlError = new Error(
+    "The configured VITE_SUPABASE_URL is invalid. It must be the HTTPS URL of your Supabase project."
+);
+
+const hasValidConfiguration =
+    !isPlaceholder(supabaseUrl, "https://YOUR_PROJECT_REF.supabase.co") &&
+    !isPlaceholder(supabasePublishableKey, "sb_publishable_your_key_here");
 
 let supabaseClient = null;
 
-if (supabaseUrl && supabasePublishableKey) {
+if (hasValidConfiguration) {
     try {
-        supabaseClient = createClient(
-            supabaseUrl,
-            supabasePublishableKey
-        );
+        const parsedUrl = new URL(supabaseUrl);
+
+        if (parsedUrl.protocol !== "https:") {
+            throw invalidUrlError;
+        }
+
+        supabaseClient = createClient(supabaseUrl, supabasePublishableKey, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true,
+            },
+        });
     } catch (error) {
         console.error("AI MockHR: Invalid Supabase configuration:", error);
     }
 } else {
     console.error(
-        "AI MockHR: Supabase environment variables are missing. Create a local .env file with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY."
+        "AI MockHR: Supabase environment variables are missing or still contain example values."
     );
 }
+
+const unavailableError = () =>
+    !rawSupabaseUrl || !supabasePublishableKey
+        ? configurationError
+        : invalidUrlError;
 
 const unavailableAuth = {
     getSession: async () => ({
         data: { session: null },
-        error: configurationError,
+        error: unavailableError(),
     }),
 
     onAuthStateChange: () => ({
@@ -41,28 +68,30 @@ const unavailableAuth = {
 
     signInWithPassword: async () => ({
         data: { user: null, session: null },
-        error: configurationError,
+        error: unavailableError(),
     }),
 
     signUp: async () => ({
         data: { user: null, session: null },
-        error: configurationError,
+        error: unavailableError(),
     }),
 
     resend: async () => ({
         data: null,
-        error: configurationError,
+        error: unavailableError(),
     }),
 
     resetPasswordForEmail: async () => ({
         data: null,
-        error: configurationError,
+        error: unavailableError(),
     }),
 
     signOut: async () => ({
-        error: configurationError,
+        error: unavailableError(),
     }),
 };
+
+export const isSupabaseConfigured = Boolean(supabaseClient);
 
 export const supabase = supabaseClient || {
     auth: unavailableAuth,
