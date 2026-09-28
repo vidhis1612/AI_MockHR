@@ -47,10 +47,8 @@ if (!hasMissingConfiguration) {
     );
 }
 
-const unavailableError = () => {
-    if (hasMissingConfiguration) return configurationError;
-    return invalidUrlError;
-};
+const unavailableError = () =>
+    hasMissingConfiguration ? configurationError : invalidUrlError;
 
 const unavailableAuth = {
     getSession: async () => ({
@@ -64,6 +62,11 @@ const unavailableAuth = {
                 unsubscribe: () => {},
             },
         },
+    }),
+
+    setSession: async () => ({
+        data: { session: null, user: null },
+        error: unavailableError(),
     }),
 
     signInWithPassword: async () => ({
@@ -83,6 +86,11 @@ const unavailableAuth = {
 
     resetPasswordForEmail: async () => ({
         data: null,
+        error: unavailableError(),
+    }),
+
+    updateUser: async () => ({
+        data: { user: null },
         error: unavailableError(),
     }),
 
