@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
+import { applySession, authRequest } from "./authApi";
 import "./SignIn.css";
 
 function getSignInErrorMessage(signInError) {
@@ -9,34 +10,29 @@ function getSignInErrorMessage(signInError) {
     const authCode = String(signInError?.code || "").toLowerCase();
 
     if (
+        authCode === "AUTH_NETWORK_ERROR" ||
+        authMessage.includes("could not reach its authentication server")
+    ) {
+        return "AI MockHR could not reach its authentication server. Please refresh the page and try again.";
+    }
+
+    if (
+        authMessage.includes("server supabase configuration is missing") ||
         authMessage.includes("supabase is not configured") ||
-        authMessage.includes("environment variables are missing") ||
-        authMessage.includes("not configured correctly")
+        authMessage.includes("environment variables are missing")
     ) {
-        return "Authentication is not configured on this deployment. In Vercel, set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY for the correct environment, then redeploy.";
+        return "Authentication is not configured on the deployment. Check the Supabase variables in Vercel and redeploy.";
     }
 
-    if (
-        authMessage.includes("configured vite_supabase_url") ||
-        authMessage.includes("configured v_supabase_url")
-    ) {
-        return "The Supabase URL configured in Vercel is invalid. Use your Supabase project's HTTPS URL, then redeploy.";
-    }
-
-    if (
-        authMessage === "load failed" ||
-        authMessage.includes("failed to fetch") ||
-        authMessage.includes("network request failed") ||
-        authMessage.includes("networkerror")
-    ) {
-        return "AI MockHR could not reach Supabase. Check the Vercel Supabase environment variables and make sure the Supabase project is active, then redeploy.";
+    if (authMessage.includes("supabase url is invalid") || authMessage.includes("server supabase url is invalid")) {
+        return "The Supabase project URL configured on the server is invalid.";
     }
 
     if (
         authMessage.includes("email not confirmed") ||
         authCode.includes("email_not_confirmed")
     ) {
-        return "Your email is not confirmed yet. Please check your inbox and spam folder for the confirmation email.";
+        return "Your email is not confirmed yet. Check your inbox and spam folder for the confirmation email.";
     }
 
     if (
@@ -50,30 +46,26 @@ function getSignInErrorMessage(signInError) {
         authCode.includes("invalid_credentials") ||
         authMessage.includes("invalid login credentials")
     ) {
-        return "Supabase rejected these credentials. If this account was created recently, confirm the email first. Otherwise use Forgot password to set a new password.";
+        return "The email or password is incorrect. If you recently created this account, confirm your email first.";
     }
 
-    return message || "Supabase could not sign you in. Please try again.";
+    return message || "Unable to sign you in. Please try again.";
 }
 
 function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-
     const [error, setError] = useState(initialError);
     const [success, setSuccess] = useState("");
     const [loading, setLoading] = useState(false);
     const [resetting, setResetting] = useState(false);
 
     useEffect(() => {
-        if (initialError) {
-            setError(initialError);
-        }
+        if (initialError) setError(initialError);
     }, [initialError]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-
         setError("");
         setSuccess("");
 
@@ -87,22 +79,30 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
         try {
             setLoading(true);
 
-            const { data, error: signInError } =
-                await supabase.auth.signInWithPassword({
-                    email: cleanEmail,
-                    password,
-                });
+            // Use the same-origin Vercel function for the credential exchange.
+            // This avoids browser/Safari failures when calling Supabase Auth directly.
+            const session = await authRequest("signIn", {
+                email: cleanEmail,
+                password,
+            });
 
-            if (signInError) {
-                console.error("Supabase sign-in error:", signInError);
-                setError(getSignInErrorMessage(signInError));
+            const { data, error: sessionError } = await applySession(
+                supabase,
+                session
+            );
+
+            if (sessionError) {
+                console.error("Supabase session setup error:", sessionError);
+                setError(getSignInErrorMessage(sessionError));
                 return;
             }
 
-            if (data.user) {
-                onLogin(data.user);
+            const user = data?.user || session.user;
+
+            if (user) {
+                onLogin(user);
             } else {
-                setError("Supabase did not return a user session. Please try again.");
+                setError("Sign-in succeeded but no user session was returned.");
             }
         } catch (err) {
             console.error("Sign in error:", err);
@@ -126,16 +126,10 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
         try {
             setResetting(true);
 
-            const { error: resetError } =
-                await supabase.auth.resetPasswordForEmail(cleanEmail, {
-                    redirectTo: window.location.origin,
-                });
-
-            if (resetError) {
-                console.error("Password reset error:", resetError);
-                setError(getSignInErrorMessage(resetError));
-                return;
-            }
+            await authRequest("recover", {
+                email: cleanEmail,
+                redirectTo: window.location.origin,
+            });
 
             setSuccess(
                 "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder."
@@ -165,7 +159,6 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
                 </div>
 
                 <h1>Welcome Back 👋</h1>
-
                 <p className="auth-subtitle">
                     Sign in to continue your interview journey.
                 </p>
@@ -193,9 +186,9 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
                 <form onSubmit={handleSubmit}>
                     <div className="auth-input-group">
                         <label>Email</label>
-
                         <input
                             type="email"
+                            autoComplete="email"
                             placeholder="Enter your email"
                             value={email}
                             onChange={(e) => {
@@ -207,9 +200,9 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
 
                     <div className="auth-input-group">
                         <label>Password</label>
-
                         <input
                             type="password"
+                            autoComplete="current-password"
                             placeholder="Enter your password"
                             value={password}
                             onChange={(e) => {
@@ -223,7 +216,7 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
                         <button
                             type="button"
                             onClick={handleForgotPassword}
-                            disabled={resetting}
+                            disabled={resetting || loading}
                         >
                             {resetting ? "Sending..." : "Forgot password?"}
                         </button>
@@ -232,13 +225,9 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
                     <motion.button
                         type="submit"
                         className="auth-submit"
-                        disabled={loading}
-                        whileHover={{
-                            scale: loading ? 1 : 1.02,
-                        }}
-                        whileTap={{
-                            scale: loading ? 1 : 0.97,
-                        }}
+                        disabled={loading || resetting}
+                        whileHover={{ scale: loading ? 1 : 1.02 }}
+                        whileTap={{ scale: loading ? 1 : 0.97 }}
                     >
                         {loading ? "Signing In..." : "Sign In →"}
                     </motion.button>
@@ -246,9 +235,7 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
 
                 <p className="auth-switch">
                     Don't have an account?{" "}
-                    <button onClick={onSignUp}>
-                        Sign Up
-                    </button>
+                    <button onClick={onSignUp}>Sign Up</button>
                 </p>
             </motion.div>
         </div>
