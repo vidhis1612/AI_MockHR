@@ -1,4 +1,4 @@
-import { getMcqById, getMcqsForInterview } from "./mcqBank.js";
+import { getMcqsForInterview } from "./mcqBank.js";
 
 const send = (res, status, body) => {
     res.status(status);
@@ -349,7 +349,6 @@ export default async function handler(req, res) {
         const action = body.action || "question";
         const config = body.config || {};
 
-        // Correct answers remain server-side. The client receives only the question/options.
         if (action === "mcqs") {
             const questions = getMcqsForInterview(config).map(
                 ({ id, question, options }) => ({
@@ -372,10 +371,18 @@ export default async function handler(req, res) {
         }
 
         if (action === "evaluate") {
-            const answers = Array.isArray(body.answers)
-                ? body.answers.slice(0, 10)
+            const submittedAnswers = Array.isArray(body.answers)
+                ? body.answers.slice(0, 11)
                 : [];
-            const mcqAnswers = Array.isArray(body.mcqAnswers)
+            const mcqSubmission = submittedAnswers.find(
+                (item) => item?.type === "mcqSubmission"
+            );
+            const answers = submittedAnswers
+                .filter((item) => item?.type !== "mcqSubmission")
+                .slice(0, 10);
+            const mcqAnswers = Array.isArray(mcqSubmission?.mcqAnswers)
+                ? mcqSubmission.mcqAnswers.slice(0, 10)
+                : Array.isArray(body.mcqAnswers)
                 ? body.mcqAnswers.slice(0, 10)
                 : [];
 
