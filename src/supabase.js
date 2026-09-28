@@ -17,13 +17,13 @@ const invalidUrlError = new Error(
     "The configured VITE_SUPABASE_URL is invalid. It must be the HTTPS URL of your Supabase project."
 );
 
-const hasValidConfiguration =
-    !isPlaceholder(supabaseUrl, "https://YOUR_PROJECT_REF.supabase.co") &&
-    !isPlaceholder(supabasePublishableKey, "sb_publishable_your_key_here");
+const hasMissingConfiguration =
+    isPlaceholder(supabaseUrl, "https://YOUR_PROJECT_REF.supabase.co") ||
+    isPlaceholder(supabasePublishableKey, "sb_publishable_your_key_here");
 
 let supabaseClient = null;
 
-if (hasValidConfiguration) {
+if (!hasMissingConfiguration) {
     try {
         const parsedUrl = new URL(supabaseUrl);
 
@@ -47,10 +47,10 @@ if (hasValidConfiguration) {
     );
 }
 
-const unavailableError = () =>
-    !rawSupabaseUrl || !supabasePublishableKey
-        ? configurationError
-        : invalidUrlError;
+const unavailableError = () => {
+    if (hasMissingConfiguration) return configurationError;
+    return invalidUrlError;
+};
 
 const unavailableAuth = {
     getSession: async () => ({
