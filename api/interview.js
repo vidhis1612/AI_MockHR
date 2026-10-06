@@ -15,7 +15,10 @@ const getEnvironment = () => ({
         process.env.SUPABASE_PUBLISHABLE_KEY ||
         process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
     openAIKey: process.env.OPENAI_API_KEY,
-    model: process.env.OPENAI_MODEL || "gpt-5.6-luna",
+    model:
+        process.env.OPENAI_MODEL === "gpt-5.6-luna" || !process.env.OPENAI_MODEL
+            ? "gpt-6-luna"
+            : process.env.OPENAI_MODEL,
 });
 
 const extractOutputText = (data) => {
