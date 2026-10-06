@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
-import { applySession, authRequest } from "./authApi";
+
 import "./SignUp.css";
 
 function getAuthErrorMessage(error) {
@@ -63,33 +63,28 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
         try {
             setLoading(true);
 
-            const session = await authRequest("signUp", {
-                name: cleanName,
-                email: cleanEmail,
-                password,
-                redirectTo: window.location.origin,
-            });
+            // Use Supabase's official browser auth flow for account creation.
+            // This avoids depending on the local/Vercel auth proxy.
+            const { data, error: signUpError } =
+                await supabase.auth.signUp({
+                    email: cleanEmail,
+                    password,
+                    options: {
+                        data: { name: cleanName },
+                        emailRedirectTo: window.location.origin,
+                    },
+                });
 
-            if (!session.access_token || !session.refresh_token) {
+            if (signUpError) {
+                throw signUpError;
+            }
+
+            if (data?.session && data?.user) {
+                onSignUp(data.user);
+            } else {
                 setSuccess(
                     "Account created successfully! Please check your email and click the confirmation link before signing in."
                 );
-                return;
-            }
-
-            const { data, error: sessionError } = await applySession(
-                supabase,
-                session
-            );
-
-            if (sessionError) {
-                throw sessionError;
-            }
-
-            if (data?.user || session.user) {
-                onSignUp(data?.user || session.user);
-            } else {
-                setError("Your account was created, but no session was returned. Please sign in.");
             }
         } catch (err) {
             console.error("Sign up error:", err);
