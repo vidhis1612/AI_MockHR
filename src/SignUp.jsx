@@ -63,27 +63,36 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
         try {
             setLoading(true);
 
-            // Use Supabase's official browser auth flow for account creation.
-            // This avoids depending on the local/Vercel auth proxy.
-            const { data, error: signUpError } =
-                await supabase.auth.signUp({
-                    email: cleanEmail,
-                    password,
-                    options: {
-                        data: { name: cleanName },
-                        emailRedirectTo: window.location.origin,
-                    },
-                });
+            // Use the same-origin API for account creation so local Safari
+            // and the deployed app use the same authentication path.
+            const session = await authRequest("signUp", {
+                name: cleanName,
+                email: cleanEmail,
+                password,
+                redirectTo: window.location.origin,
+            });
 
-            if (signUpError) {
-                throw signUpError;
-            }
-
-            if (data?.session && data?.user) {
-                onSignUp(data.user);
-            } else {
+            if (!session.access_token || !session.refresh_token) {
                 setSuccess(
                     "Account created successfully! Please check your email and click the confirmation link before signing in."
+                );
+                return;
+            }
+
+            const { data, error: sessionError } = await applySession(
+                supabase,
+                session
+            );
+
+            if (sessionError) {
+                throw sessionError;
+            }
+
+            if (data?.user || session.user) {
+                onSignUp(data?.user || session.user);
+            } else {
+                setError(
+                    "Your account was created, but no session was returned. Please sign in."
                 );
             }
         } catch (err) {
