@@ -14,6 +14,7 @@ const HISTORY_KEY_PREFIX = "aiMockHR_interviewHistory_";
 const APP_STATE_KEY = "aiMockHR_appState";
 // Keep both client attempts below Vercel's 60-second function limit.
 const ANALYSIS_TIMEOUT_MS = 24000;
+const LOCAL_ANALYSIS_TIMEOUT_MS = 10000;
 
 function loadAppState() {
     try {
@@ -81,14 +82,28 @@ async function getSessionToken() {
 
 async function requestLocalInterviewAnalysis(config, answers) {
     const accessToken = await getSessionToken();
-    const response = await fetch("/api/local-evaluate", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
-        },
-        body: JSON.stringify({ config, answers }),
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), LOCAL_ANALYSIS_TIMEOUT_MS);
+
+    let response;
+    try {
+        response = await fetch("/api/local-evaluate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({ config, answers }),
+            signal: controller.signal,
+        });
+    } catch (error) {
+        if (error?.name === "AbortError") {
+            throw new Error("The local interview assessment timed out. Please retry the interview.");
+        }
+        throw error;
+    } finally {
+        clearTimeout(timeout);
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || `Local interview assessment failed (HTTP ${response.status}).`);
     if (!Array.isArray(data.evaluatedAnswers)) throw new Error("The local assessment returned incomplete results.");
@@ -127,7 +142,7 @@ async function requestInterviewAnalysis(config, answers) {
             return data;
         } catch (error) {
             lastError = error?.name === "AbortError"
-                ? new Error("The interview analysis timed out. The AI server did not finish within 55 seconds.")
+                ? new Error("The interview analysis timed out. The AI server did not finish within 24 seconds.")
                 : error;
             console.error(`Interview analysis attempt ${attempt} failed:`, lastError);
             const retryable = lastError?.name === "AbortError" || lastError?.status === 429 || Number(lastError?.status) >= 500;
@@ -171,7 +186,7 @@ function createLocalInterview({ userId, config, evaluation, answers }) {
 
 function App() {
     const [restoredAppState] = useState(loadAppState);
-    const [currentPage, setCurrentPage] = useState(restoredAppState?.currentPage || "home");
+    const [currentPage, setCurrentPage] = useState("home");
     const [user, setUser] = useState(null);
     const [authLoading, setAuthLoading] = useState(true);
     const [historyLoading, setHistoryLoading] = useState(false);
@@ -180,7 +195,7 @@ function App() {
     const [interviewConfig, setInterviewConfig] = useState(null);
     const [interviewAnswers, setInterviewAnswers] = useState([]);
     const [interviewAnalysis, setInterviewAnalysis] = useState(null);
-    const [interviewHistory, setInterviewHistory] = useState(restoredAppState?.interviewHistory || []);
+    const [interviewHistory, setInterviewHistory] = useState([]);
 
     useEffect(() => {
         if (!user?.id) return;
@@ -189,6 +204,7 @@ function App() {
             return;
         }
         saveAppState({
+            userId: user.id,
             currentPage,
             interviewConfig: interviewConfig ? {
                 jobRole: interviewConfig.jobRole || "",
@@ -213,13 +229,28 @@ function App() {
             if (error) console.error("Could not restore Supabase session:", error);
             const restoredUser = data?.session?.user ?? null;
             setUser(restoredUser);
-            if (restoredUser && restoredAppState) {
+
+            const canRestoreAppState =
+                Boolean(restoredUser?.id) &&
+                restoredAppState?.userId === restoredUser.id;
+
+            if (canRestoreAppState) {
+                setCurrentPage(restoredAppState.currentPage || "home");
                 setInterviewConfig(restoredAppState.interviewConfig || null);
                 setInterviewAnswers(restoredAppState.interviewAnswers || []);
                 setInterviewAnalysis(restoredAppState.interviewAnalysis || null);
                 setAnalysisError(restoredAppState.analysisError || "");
                 setInterviewHistory(restoredAppState.interviewHistory || []);
+            } else {
+                clearAppState();
+                setCurrentPage("home");
+                setInterviewConfig(null);
+                setInterviewAnswers([]);
+                setInterviewAnalysis(null);
+                setAnalysisError("");
+                setInterviewHistory([]);
             }
+
             setAuthLoading(false);
         };
         restoreSession();
