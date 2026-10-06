@@ -81,7 +81,11 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
         questionAbortRef.current?.abort();
         const controller = new AbortController();
         questionAbortRef.current = controller;
-        const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+        let timedOut = false;
+        const timeout = setTimeout(() => {
+            timedOut = true;
+            controller.abort();
+        }, REQUEST_TIMEOUT_MS);
         setLoadingQuestion(true);
         setError("");
 
@@ -100,26 +104,34 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
             if (controller.signal.aborted) return;
             setQuestion(data.question);
         } catch (requestError) {
-            if (requestError?.name === "AbortError") {
-                if (controller.signal.aborted) return;
+            if (requestError?.name === "AbortError" && !timedOut) return;
+
+            console.error("AI interviewer request failed:", requestError);
+            const fallbackQuestion = fallbackQuestions[questionNumber - 1];
+            if (fallbackQuestion) {
+                setQuestion(fallbackQuestion);
+                setError(
+                    timedOut
+                        ? "The AI interviewer timed out, so a fallback question was used."
+                        : "The AI interviewer was unavailable, so a fallback question was used."
+                );
             } else {
-                console.error("AI interviewer request failed:", requestError);
-                const fallbackQuestion = fallbackQuestions[questionNumber - 1];
-                if (fallbackQuestion) {
-                    setQuestion(fallbackQuestion);
-                    setError("The AI interviewer timed out or was unavailable, so a fallback question was used.");
-                } else {
-                    const genericFallbacks = [
-                        "Tell me about yourself and your background.",
-                        "Why are you interested in this role?",
-                        "What is one project you are proud of and why?",
-                        "Describe a challenging problem you solved.",
-                        "How do you approach learning something new?",
-                        "What would you bring to this role?",
-                    ];
-                    setQuestion(genericFallbacks[questionNumber - 1] || "Tell me about yourself.");
-                    setError("The AI interviewer was unavailable, so a fallback question was used.");
-                }
+                const genericFallbacks = [
+                    "Tell me about yourself and your background.",
+                    "Why are you interested in this role?",
+                    "What is one project you are proud of and why?",
+                    "Describe a challenging problem you solved.",
+                    "How do you approach learning something new?",
+                    "What would you bring to this role?",
+                ];
+                setQuestion(
+                    genericFallbacks[questionNumber - 1] || "Tell me about yourself."
+                );
+                setError(
+                    timedOut
+                        ? "The AI interviewer timed out, so a fallback question was used."
+                        : "The AI interviewer was unavailable, so a fallback question was used."
+                );
             }
         } finally {
             clearTimeout(timeout);
