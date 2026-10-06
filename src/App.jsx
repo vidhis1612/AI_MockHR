@@ -12,7 +12,8 @@ import { supabase } from "./supabase";
 
 const HISTORY_KEY_PREFIX = "aiMockHR_interviewHistory_";
 const APP_STATE_KEY = "aiMockHR_appState";
-const ANALYSIS_TIMEOUT_MS = 55000;
+// Keep both client attempts below Vercel's 60-second function limit.
+const ANALYSIS_TIMEOUT_MS = 24000;
 
 function loadAppState() {
     try {
