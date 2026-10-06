@@ -47,22 +47,30 @@ const supabaseRequest = async ({ supabaseUrl, supabaseKey, path, method = "POST"
         headers.Authorization = `Bearer ${accessToken}`;
     }
 
-    const response = await fetch(`${supabaseUrl}${path}`, {
-        method,
-        headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
-    });
-
-    const text = await response.text();
-    let data = {};
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
 
     try {
-        data = text ? JSON.parse(text) : {};
-    } catch {
-        data = { message: text || "Supabase returned an empty response." };
-    }
+        const response = await fetch(`${supabaseUrl}${path}`, {
+            method,
+            headers,
+            body: body === undefined ? undefined : JSON.stringify(body),
+            signal: controller.signal,
+        });
 
-    return { response, data };
+        const text = await response.text();
+        let data = {};
+
+        try {
+            data = text ? JSON.parse(text) : {};
+        } catch {
+            data = { message: text || "Supabase returned an empty response." };
+        }
+
+        return { response, data };
+    } finally {
+        clearTimeout(timeout);
+    }
 };
 
 export default async function handler(req, res) {
@@ -255,8 +263,34 @@ export default async function handler(req, res) {
         return send(res, 400, { error: "Unknown authentication action." });
     } catch (error) {
         console.error("AI MockHR auth API error:", error);
+
+        const cause = error?.cause || error;
+        const code = String(cause?.code || "").toUpperCase();
+        const message = String(cause?.message || "").toLowerCase();
+
+        if (cause?.name === "AbortError") {
+            return send(res, 504, {
+                error: "Supabase authentication timed out after 15 seconds. Check that the Supabase project is active and reachable.",
+                code: "SUPABASE_TIMEOUT",
+            });
+        }
+
+        if (
+            code === "ENOTFOUND" ||
+            code === "EAI_AGAIN" ||
+            code === "ECONNREFUSED" ||
+            message.includes("dns") ||
+            message.includes("getaddrinfo")
+        ) {
+            return send(res, 502, {
+                error: "The authentication server could not resolve or connect to the configured Supabase project. Check VITE_SUPABASE_URL/SUPABASE_URL and that the Supabase project is active.",
+                code: "SUPABASE_NETWORK_ERROR",
+            });
+        }
+
         return send(res, 502, {
-            error: "AI MockHR could not reach Supabase from the server. Please check the Supabase project URL, key, and project status.",
+            error: "AI MockHR could not reach Supabase from the server. Check the Supabase project URL, publishable key, and project status.",
+            code: "SUPABASE_CONNECTION_ERROR",
         });
     }
 }
