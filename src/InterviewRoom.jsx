@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import questionBank from "./questionBank";
 import { supabase } from "./supabase";
 import "./interview-room.css";
@@ -7,6 +7,7 @@ import "./interview-room.css";
 const MCQ_COUNT = 4;
 const OPEN_QUESTION_COUNT = 6;
 const TOTAL_QUESTIONS = MCQ_COUNT + OPEN_QUESTION_COUNT;
+const REQUEST_TIMEOUT_MS = 15000;
 
 function InterviewRoom({ interviewConfig, onFinishInterview }) {
     const fallbackQuestions = useMemo(
@@ -31,67 +32,101 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
     const [submitting, setSubmitting] = useState(false);
     const [finishing, setFinishing] = useState(false);
     const [error, setError] = useState("");
+    const mcqAbortRef = useRef(null);
+    const questionAbortRef = useRef(null);
 
     const requestMcqs = async () => {
+        mcqAbortRef.current?.abort();
+        const controller = new AbortController();
+        mcqAbortRef.current = controller;
+        const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
         setLoadingMcqs(true);
         setError("");
+
         try {
             const { data: { session } } = await supabase.auth.getSession();
             if (!session?.access_token) throw new Error("Your session has expired. Please sign in again.");
+
             const response = await fetch("/api/interview", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
                 body: JSON.stringify({ action: "mcqs", config: interviewConfig }),
+                signal: controller.signal,
             });
             const data = await response.json().catch(() => ({}));
             if (!response.ok || !Array.isArray(data.questions) || !data.questions.length) {
                 throw new Error(data.error || "MCQ questions are unavailable.");
             }
+            if (controller.signal.aborted) return;
             setMcqs(data.questions.slice(0, MCQ_COUNT));
             setCurrentMcq(0);
             setSelectedOption(null);
         } catch (requestError) {
-            console.error("MCQ request failed:", requestError);
-            setError(requestError.message || "Could not load the multiple-choice questions.");
+            if (requestError?.name === "AbortError") {
+                if (controller.signal.aborted) return;
+            } else {
+                console.error("MCQ request failed:", requestError);
+                setError(requestError.message || "Could not load the multiple-choice questions.");
+            }
         } finally {
-            setLoadingMcqs(false);
+            clearTimeout(timeout);
+            if (mcqAbortRef.current === controller) {
+                mcqAbortRef.current = null;
+                setLoadingMcqs(false);
+            }
         }
     };
 
     const requestNextQuestion = async (history, questionNumber) => {
+        questionAbortRef.current?.abort();
+        const controller = new AbortController();
+        questionAbortRef.current = controller;
+        const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
         setLoadingQuestion(true);
         setError("");
+
         try {
             const { data: { session } } = await supabase.auth.getSession();
             if (!session?.access_token) throw new Error("Your session has expired. Please sign in again.");
+
             const response = await fetch("/api/interview", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
                 body: JSON.stringify({ config: interviewConfig, history, questionNumber, maxQuestions: OPEN_QUESTION_COUNT }),
+                signal: controller.signal,
             });
             const data = await response.json().catch(() => ({}));
             if (!response.ok || !data.question) throw new Error(data.error || "AI interviewer is unavailable.");
+            if (controller.signal.aborted) return;
             setQuestion(data.question);
         } catch (requestError) {
-            console.error("AI interviewer request failed:", requestError);
-            const fallbackQuestion = fallbackQuestions[questionNumber - 1];
-            if (fallbackQuestion) {
-                setQuestion(fallbackQuestion);
-                setError("");
+            if (requestError?.name === "AbortError") {
+                if (controller.signal.aborted) return;
             } else {
-                const genericFallbacks = [
-                    "Tell me about yourself and your background.",
-                    "Why are you interested in this role?",
-                    "What is one project you are proud of and why?",
-                    "Describe a challenging problem you solved.",
-                    "How do you approach learning something new?",
-                    "What would you bring to this role?",
-                ];
-                setQuestion(genericFallbacks[questionNumber - 1] || "Tell me about yourself.");
-                setError("");
+                console.error("AI interviewer request failed:", requestError);
+                const fallbackQuestion = fallbackQuestions[questionNumber - 1];
+                if (fallbackQuestion) {
+                    setQuestion(fallbackQuestion);
+                    setError("The AI interviewer timed out or was unavailable, so a fallback question was used.");
+                } else {
+                    const genericFallbacks = [
+                        "Tell me about yourself and your background.",
+                        "Why are you interested in this role?",
+                        "What is one project you are proud of and why?",
+                        "Describe a challenging problem you solved.",
+                        "How do you approach learning something new?",
+                        "What would you bring to this role?",
+                    ];
+                    setQuestion(genericFallbacks[questionNumber - 1] || "Tell me about yourself.");
+                    setError("The AI interviewer was unavailable, so a fallback question was used.");
+                }
             }
         } finally {
-            setLoadingQuestion(false);
+            clearTimeout(timeout);
+            if (questionAbortRef.current === controller) {
+                questionAbortRef.current = null;
+                setLoadingQuestion(false);
+            }
         }
     };
 
@@ -107,6 +142,10 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
         setQuestion("");
         setFinishing(false);
         requestMcqs();
+        return () => {
+            mcqAbortRef.current?.abort();
+            questionAbortRef.current?.abort();
+        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [interviewConfig]);
 
