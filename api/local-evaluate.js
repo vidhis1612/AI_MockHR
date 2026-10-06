@@ -91,7 +91,7 @@ const buildFallbackEvaluation = ({ config, answers, mcqAnswers }) => {
     if (!improvements.length) improvements.push("Keep practicing with progressively harder questions and measurable examples.");
     return {
         analysisMode: "local-fallback",
-        analysisWarning: "OpenAI AI analysis was unavailable because the API account has no usable credits or reached a usage limit. This result is a local transcript assessment, not an AI-generated evaluation.",
+        analysisWarning: "AI analysis was unavailable, so this result uses a local transcript assessment instead. No AI-generated score is being presented as the fallback.",
         overallScore,
         subjectiveScore,
         communication,
