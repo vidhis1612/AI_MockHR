@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
-import { applySession, authRequest } from "./authApi";
+
 import "./SignIn.css";
 
 function getSignInErrorMessage(signInError) {
@@ -79,25 +79,21 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
         try {
             setLoading(true);
 
-            // Use the same-origin Vercel function for the credential exchange.
-            // This avoids browser/Safari failures when calling Supabase Auth directly.
-            const session = await authRequest("signIn", {
-                email: cleanEmail,
-                password,
-            });
+            // Supabase Auth is designed to handle the credential exchange in the browser.
+            // Using the official client removes the fragile local/Vercel auth proxy from the sign-in path.
+            const { data, error: signInError } =
+                await supabase.auth.signInWithPassword({
+                    email: cleanEmail,
+                    password,
+                });
 
-            const { data, error: sessionError } = await applySession(
-                supabase,
-                session
-            );
-
-            if (sessionError) {
-                console.error("Supabase session setup error:", sessionError);
-                setError(getSignInErrorMessage(sessionError));
+            if (signInError) {
+                console.error("Supabase sign-in error:", signInError);
+                setError(getSignInErrorMessage(signInError));
                 return;
             }
 
-            const user = data?.user || session.user;
+            const user = data?.user;
 
             if (user) {
                 onLogin(user);
@@ -126,10 +122,14 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
         try {
             setResetting(true);
 
-            await authRequest("recover", {
-                email: cleanEmail,
-                redirectTo: window.location.origin,
-            });
+            const { error: resetError } =
+                await supabase.auth.resetPasswordForEmail(cleanEmail, {
+                    redirectTo: window.location.origin,
+                });
+
+            if (resetError) {
+                throw resetError;
+            }
 
             setSuccess(
                 "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder."
