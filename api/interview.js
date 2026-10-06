@@ -56,6 +56,38 @@ const parseJsonOutput = (text) => {
     }
 };
 
+const clampScore = (value) =>
+    Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
+
+const sanitizeEvaluation = (evaluation) => ({
+    overallScore: clampScore(evaluation?.overallScore),
+    communication: clampScore(evaluation?.communication),
+    answerQuality: clampScore(evaluation?.answerQuality),
+    technicalKnowledge: clampScore(evaluation?.technicalKnowledge),
+    confidence: clampScore(evaluation?.confidence),
+    performanceSummary: String(evaluation?.performanceSummary || "").slice(0, 1200),
+    strongestSkill: String(evaluation?.strongestSkill || "").slice(0, 300),
+    skillToImprove: String(evaluation?.skillToImprove || "").slice(0, 300),
+    recommendedNextStep: String(evaluation?.recommendedNextStep || "").slice(0, 500),
+    strengths: Array.isArray(evaluation?.strengths)
+        ? evaluation.strengths.map((item) => String(item || "").slice(0, 300)).filter(Boolean).slice(0, 8)
+        : [],
+    improvements: Array.isArray(evaluation?.improvements)
+        ? evaluation.improvements.map((item) => String(item || "").slice(0, 300)).filter(Boolean).slice(0, 8)
+        : [],
+    evaluatedAnswers: Array.isArray(evaluation?.evaluatedAnswers)
+        ? evaluation.evaluatedAnswers.map((item) => ({
+              question: String(item?.question || "").slice(0, 2000),
+              score: clampScore(item?.score),
+              communication: clampScore(item?.communication),
+              answerQuality: clampScore(item?.answerQuality),
+              technicalKnowledge: clampScore(item?.technicalKnowledge),
+              confidence: clampScore(item?.confidence),
+              feedback: String(item?.feedback || "").slice(0, 600),
+          }))
+        : [],
+});
+
 const validateSession = async (supabaseUrl, supabaseKey, accessToken) => {
     const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
         headers: {
@@ -252,7 +284,7 @@ const evaluateInterview = async ({
 
         if (!outputText) throw new Error("The AI returned an empty evaluation.");
 
-        const output = parseJsonOutput(outputText);
+        const output = sanitizeEvaluation(parseJsonOutput(outputText));
 
         if (
             !Array.isArray(output.evaluatedAnswers) ||
@@ -405,7 +437,12 @@ export default async function handler(req, res) {
 
         const prompt = `You are the interviewer inside AI MockHR. Conduct a realistic ${type} interview for a ${role} candidate with ${experience} experience at ${difficulty} difficulty.\n\nThis is question ${questionNumber} of at most ${maxQuestions}.\nPrevious interview:\n${historyText}${resumeContext}\n\nGenerate exactly ONE next interview question.\n\nRules:\n- Adapt the next question to the candidate's previous answer when one exists.\n- Use the resume context when present to ask grounded questions about actual experience, projects, skills, or achievements.\n- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.\n- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.\n- For mixed interviews, alternate naturally between behavioral and technical areas.\n- Match the stated experience level.\n- Match the selected difficulty. Easy: fundamentals and direct questions. Medium: practical reasoning and realistic depth. Hard: deeper technical or behavioral probing, trade-offs, edge cases, and multi-step reasoning.\n- Do not repeat a previous question.\n- Do not make a Hard question unfair for the candidate's stated experience level.\n- Do not give feedback, hints, an answer, or multiple questions.\n- Keep it concise and natural, like a human interviewer speaking.`;
 
-        const aiResponse = await fetch("https://api.openai.com/v1/responses", {
+        const questionController = new AbortController();
+        const questionTimeout = setTimeout(() => questionController.abort(), 12000);
+
+        let aiResponse;
+        try {
+            aiResponse = await fetch("https://api.openai.com/v1/responses", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -429,7 +466,18 @@ export default async function handler(req, res) {
                     },
                 },
             }),
-        });
+                signal: questionController.signal,
+            });
+        } catch (error) {
+            if (error?.name === "AbortError") {
+                return send(res, 504, {
+                    error: "The AI interviewer took too long to generate a question. A fallback question can be used.",
+                });
+            }
+            throw error;
+        } finally {
+            clearTimeout(questionTimeout);
+        }
 
         if (!aiResponse.ok) {
             const providerError = await aiResponse.text();
