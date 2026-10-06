@@ -42,19 +42,26 @@ function clearAppState() {
 function getHistoryKey(userId) { return `${HISTORY_KEY_PREFIX}${userId}`; }
 
 function stripSensitiveInterviewData(history) {
-    return (history || []).map((interview) => ({
-        ...interview,
-        interviewConfig: interview.interviewConfig
-            ? {
-                  jobRole: interview.interviewConfig.jobRole || "",
-                  interviewType: interview.interviewConfig.interviewType || "",
-                  experience: interview.interviewConfig.experience || "",
-                  difficulty: interview.interviewConfig.difficulty || "Medium",
-                  resumeFileName: interview.interviewConfig.resumeFileName || "",
-                  hasResume: Boolean(interview.interviewConfig.resumeText || interview.interviewConfig.hasResume),
-              }
-            : {},
-    }));
+    return (history || []).map((interview) => {
+        const { evaluatedAnswers, analysis, ...safeInterview } = interview;
+
+        return {
+            ...safeInterview,
+            interviewConfig: interview.interviewConfig
+                ? {
+                      jobRole: interview.interviewConfig.jobRole || "",
+                      interviewType: interview.interviewConfig.interviewType || "",
+                      experience: interview.interviewConfig.experience || "",
+                      difficulty: interview.interviewConfig.difficulty || "Medium",
+                      resumeFileName: interview.interviewConfig.resumeFileName || "",
+                      hasResume: Boolean(
+                          interview.interviewConfig.resumeText ||
+                              interview.interviewConfig.hasResume
+                      ),
+                  }
+                : {},
+        };
+    });
 }
 
 function loadLocalInterviewHistory(userId) {
@@ -212,14 +219,14 @@ function App() {
                 experience: interviewConfig.experience || "",
                 difficulty: interviewConfig.difficulty || "Medium",
                 resumeFileName: interviewConfig.resumeFileName || "",
+                resumeText: interviewConfig.resumeText || "",
                 hasResume: Boolean(interviewConfig.resumeText || interviewConfig.hasResume),
             } : null,
             interviewAnswers,
             interviewAnalysis,
             analysisError,
-            interviewHistory,
         });
-    }, [user?.id, currentPage, interviewConfig, interviewAnswers, interviewAnalysis, analysisError, interviewHistory]);
+    }, [user?.id, currentPage, interviewConfig, interviewAnswers, interviewAnalysis, analysisError]);
 
     useEffect(() => {
         let mounted = true;
@@ -240,7 +247,7 @@ function App() {
                 setInterviewAnswers(restoredAppState.interviewAnswers || []);
                 setInterviewAnalysis(restoredAppState.interviewAnalysis || null);
                 setAnalysisError(restoredAppState.analysisError || "");
-                setInterviewHistory(restoredAppState.interviewHistory || []);
+                setInterviewHistory([]);
             } else {
                 clearAppState();
                 setCurrentPage("home");
