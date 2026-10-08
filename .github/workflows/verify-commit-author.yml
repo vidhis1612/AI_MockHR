@@ -1,0 +1,71 @@
+name: Verify GitHub Contribution Identity
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  verify-author:
+    name: Verify commit identity
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify commit author and committer
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ALLOWED_EMAILS=(
+            "vidhis1612@gmail.com"
+            "285903718+vidhis1612@users.noreply.github.com"
+            "vidhis1612@users.noreply.github.com"
+          )
+
+          is_allowed() {
+            local email="$1"
+            for allowed in "${ALLOWED_EMAILS[@]}"; do
+              [[ "$email" == "$allowed" ]] && return 0
+            done
+            return 1
+          }
+
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            if [[ -n "${{ github.event.before }}" && "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]]; then
+              RANGE="${{ github.event.before }}..${{ github.sha }}"
+            else
+              RANGE="${{ github.sha }}^..${{ github.sha }}"
+            fi
+          fi
+
+          bad=0
+          while IFS= read -r sha; do
+            [[ -z "$sha" ]] && continue
+            author_email="$(git show -s --format='%ae' "$sha")"
+            committer_email="$(git show -s --format='%ce' "$sha")"
+
+            if ! is_allowed "$author_email" || ! is_allowed "$committer_email"; then
+              echo "::error title=Wrong GitHub identity::Commit $sha uses author=$author_email and committer=$committer_email. Use the Vidhi Sharma GitHub identity email."
+              bad=1
+            fi
+          done < <(git rev-list "$RANGE")
+
+          if [[ "$bad" -ne 0 ]]; then
+            echo ""
+            echo "Commit rejected by identity check."
+            echo "Configure Git before committing:"
+            echo '  git config --global user.name "vidhis1612"'
+            echo '  git config --global user.email "vidhis1612@gmail.com"'
+            exit 1
+          fi
+
+          echo "All commits use an approved Vidhi Sharma GitHub identity."
