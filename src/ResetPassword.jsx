@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
+import { authRequest } from "./authApi";
 import "./SignIn.css";
 
 function getPasswordErrorMessage(error) {
@@ -57,7 +58,21 @@ function ResetPassword() {
             const { error: updateError } =
                 await supabase.auth.updateUser({ password });
 
-            if (updateError) throw updateError;
+            if (updateError) {
+                const message = String(updateError?.message || "").toLowerCase();
+                const isNetworkFailure =
+                    message.includes("failed to fetch") ||
+                    message.includes("load failed") ||
+                    message.includes("network") ||
+                    message.includes("fetch");
+
+                if (!isNetworkFailure) throw updateError;
+
+                await authRequest("updatePassword", {
+                    accessToken: session.access_token,
+                    password,
+                });
+            }
 
             setSuccess("Password updated successfully. Redirecting to sign in...");
 
