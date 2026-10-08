@@ -1,8 +1,22 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
-import { authRequest } from "./authApi";
 import "./SignIn.css";
+
+function getPasswordErrorMessage(error) {
+    const message = String(error?.message || "").trim();
+    const lower = message.toLowerCase();
+
+    if (lower.includes("supabase is not configured") || lower.includes("environment variables are missing")) {
+        return "Authentication is not configured on this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.";
+    }
+
+    if (lower.includes("failed to fetch") || lower.includes("network") || lower.includes("fetch")) {
+        return "Could not connect to Supabase. Check that the Supabase project is active and that VITE_SUPABASE_URL is correct.";
+    }
+
+    return message || "Could not update your password. Please request a new reset link.";
+}
 
 function ResetPassword() {
     const [password, setPassword] = useState("");
@@ -40,10 +54,10 @@ function ResetPassword() {
                 );
             }
 
-            await authRequest("updatePassword", {
-                accessToken: session.access_token,
-                password,
-            });
+            const { error: updateError } =
+                await supabase.auth.updateUser({ password });
+
+            if (updateError) throw updateError;
 
             setSuccess("Password updated successfully. Redirecting to sign in...");
 
@@ -60,10 +74,7 @@ function ResetPassword() {
             }, 900);
         } catch (updateError) {
             console.error("Password update error:", updateError);
-            setError(
-                updateError?.message ||
-                    "Could not update your password. Please request a new reset link."
-            );
+            setError(getPasswordErrorMessage(updateError));
         } finally {
             setLoading(false);
         }
