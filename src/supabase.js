@@ -1,8 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
 
-const rawSupabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
-const supabasePublishableKey =
-    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+const rawSupabaseUrl = (
+    import.meta.env.VITE_SUPABASE_URL ||
+    import.meta.env.VITE_SUPABASE_PROJECT_URL ||
+    ""
+).trim();
+
+const supabasePublishableKey = (
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    import.meta.env.VITE_SUPABASE_ANON_KEY ||
+    import.meta.env.VITE_SUPABASE_KEY ||
+    ""
+).trim();
 
 const isPlaceholder = (value, placeholder) =>
     !value || value === placeholder || value.includes("YOUR_PROJECT_REF");
@@ -27,7 +36,10 @@ if (!hasMissingConfiguration) {
     try {
         const parsedUrl = new URL(supabaseUrl);
 
-        if (parsedUrl.protocol !== "https:") {
+        if (
+            parsedUrl.protocol !== "https:" ||
+            !parsedUrl.hostname.endsWith(".supabase.co")
+        ) {
             throw invalidUrlError;
         }
 
