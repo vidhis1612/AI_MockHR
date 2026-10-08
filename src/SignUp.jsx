@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
-import { applySession, authRequest } from "./authApi";
 
 import "./SignUp.css";
 
@@ -10,19 +9,19 @@ function getAuthErrorMessage(error) {
     const code = String(error?.code || "").toLowerCase();
     const lower = message.toLowerCase();
 
-    if (code === "auth_network_error") {
-        return "AI MockHR could not reach its authentication server. Please refresh and try again.";
+    if (lower.includes("supabase is not configured") || lower.includes("environment variables are missing")) {
+        return "Authentication is not configured on this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.";
+    }
+
+    if (lower.includes("failed to fetch") || lower.includes("network") || lower.includes("fetch")) {
+        return "Could not connect to Supabase. Check that the Supabase project is active and that VITE_SUPABASE_URL is correct.";
     }
 
     if (lower.includes("already registered") || lower.includes("already exists")) {
         return "An account with this email already exists. Sign in instead.";
     }
 
-    if (lower.includes("password")) {
-        return message;
-    }
-
-    if (lower.includes("email")) {
+    if (lower.includes("password") || lower.includes("email")) {
         return message;
     }
 
@@ -64,36 +63,29 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
         try {
             setLoading(true);
 
-            // Keep account creation on the same-origin auth API as sign-in.
-            // The returned Supabase session is then installed in the browser.
-            const session = await authRequest("signUp", {
-                name: cleanName,
+            const { data, error: signUpError } = await supabase.auth.signUp({
                 email: cleanEmail,
                 password,
-                redirectTo: window.location.origin,
+                options: {
+                    data: { name: cleanName },
+                    emailRedirectTo: window.location.origin,
+                },
             });
 
-            if (!session.access_token || !session.refresh_token) {
+            if (signUpError) throw signUpError;
+
+            if (!data?.session) {
                 setSuccess(
                     "Account created successfully! Please check your email and click the confirmation link before signing in."
                 );
                 return;
             }
 
-            const { data, error: sessionError } = await applySession(
-                supabase,
-                session
-            );
-
-            if (sessionError) {
-                throw sessionError;
-            }
-
-            if (data?.user || session.user) {
-                onSignUp(data?.user || session.user);
+            if (data?.user) {
+                onSignUp(data.user);
             } else {
                 setError(
-                    "Your account was created, but no session was returned. Please sign in."
+                    "Your account was created, but no user session was returned. Please sign in."
                 );
             }
         } catch (err) {
