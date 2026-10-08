@@ -7,13 +7,21 @@ const send = (res, status, body) => {
 
 const getEnvironment = () => ({
     supabaseUrl: (
-        process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || ""
+        process.env.SUPABASE_URL ||
+        process.env.SUPABASE_PROJECT_URL ||
+        process.env.VITE_SUPABASE_URL ||
+        process.env.VITE_SUPABASE_PROJECT_URL ||
+        ""
     )
         .trim()
         .replace(/\/+$/, ""),
     supabaseKey: (
         process.env.SUPABASE_PUBLISHABLE_KEY ||
+        process.env.SUPABASE_ANON_KEY ||
+        process.env.SUPABASE_KEY ||
         process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.VITE_SUPABASE_ANON_KEY ||
+        process.env.VITE_SUPABASE_KEY ||
         ""
     ).trim(),
 });
