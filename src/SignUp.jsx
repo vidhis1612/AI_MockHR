@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
+import { applySession, authRequest } from "./authApi";
 
 import "./SignUp.css";
 
@@ -63,8 +64,8 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
         try {
             setLoading(true);
 
-            // Use the same-origin API for account creation so local Safari
-            // and the deployed app use the same authentication path.
+            // Keep account creation on the same-origin auth API as sign-in.
+            // The returned Supabase session is then installed in the browser.
             const session = await authRequest("signUp", {
                 name: cleanName,
                 email: cleanEmail,
