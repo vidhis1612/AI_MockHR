@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
+import { applySession, authRequest } from "./authApi";
 
 import "./SignUp.css";
 
@@ -72,7 +73,44 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                 },
             });
 
-            if (signUpError) throw signUpError;
+            if (signUpError) {
+                const message = String(signUpError?.message || "").toLowerCase();
+                const isNetworkFailure =
+                    message.includes("failed to fetch") ||
+                    message.includes("load failed") ||
+                    message.includes("network") ||
+                    message.includes("fetch");
+
+                if (!isNetworkFailure) throw signUpError;
+
+                const serverSession = await authRequest("signUp", {
+                    name: cleanName,
+                    email: cleanEmail,
+                    password,
+                    redirectTo: window.location.origin,
+                });
+
+                if (!serverSession?.access_token || !serverSession?.refresh_token) {
+                    setSuccess(
+                        "Account created successfully! Please check your email and click the confirmation link before signing in."
+                    );
+                    return;
+                }
+
+                const { error: sessionError } = await applySession(
+                    supabase,
+                    serverSession
+                );
+
+                if (sessionError) throw sessionError;
+
+                if (serverSession?.user) {
+                    onSignUp(serverSession.user);
+                    return;
+                }
+
+                throw signUpError;
+            }
 
             if (!data?.session) {
                 setSuccess(
