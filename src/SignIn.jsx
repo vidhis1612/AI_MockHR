@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
-import { applySession, authRequest } from "./authApi";
 
 import "./SignIn.css";
 
@@ -10,43 +9,23 @@ function getSignInErrorMessage(signInError) {
     const authMessage = message.toLowerCase();
     const authCode = String(signInError?.code || "").toLowerCase();
 
-    if (
-        authCode === "AUTH_NETWORK_ERROR" ||
-        authMessage.includes("could not reach its authentication server")
-    ) {
-        return "AI MockHR could not reach its authentication server. Please refresh the page and try again.";
+    if (authMessage.includes("supabase is not configured") || authMessage.includes("environment variables are missing")) {
+        return "Authentication is not configured on this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.";
     }
 
-    if (
-        authMessage.includes("server supabase configuration is missing") ||
-        authMessage.includes("supabase is not configured") ||
-        authMessage.includes("environment variables are missing")
-    ) {
-        return "Authentication is not configured on the deployment. Check the Supabase variables in Vercel and redeploy.";
+    if (authMessage.includes("failed to fetch") || authMessage.includes("network") || authMessage.includes("fetch")) {
+        return "Could not connect to Supabase. Check that the Supabase project is active and that VITE_SUPABASE_URL is correct.";
     }
 
-    if (authMessage.includes("supabase url is invalid") || authMessage.includes("server supabase url is invalid")) {
-        return "The Supabase project URL configured on the server is invalid.";
-    }
-
-    if (
-        authMessage.includes("email not confirmed") ||
-        authCode.includes("email_not_confirmed")
-    ) {
+    if (authMessage.includes("email not confirmed") || authCode.includes("email_not_confirmed")) {
         return "Your email is not confirmed yet. Check your inbox and spam folder for the confirmation email.";
     }
 
-    if (
-        authMessage.includes("too many requests") ||
-        authMessage.includes("rate limit")
-    ) {
+    if (authMessage.includes("too many requests") || authMessage.includes("rate limit")) {
         return "Too many sign-in attempts. Please wait a few minutes and try again.";
     }
 
-    if (
-        authCode.includes("invalid_credentials") ||
-        authMessage.includes("invalid login credentials")
-    ) {
+    if (authCode.includes("invalid_credentials") || authMessage.includes("invalid login credentials")) {
         return "The email or password is incorrect. If you recently created this account, confirm your email first.";
     }
 
@@ -80,29 +59,18 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
         try {
             setLoading(true);
 
-            // Use the same-origin API for the credential exchange.
-            // This avoids browser/Safari cross-origin failures while keeping
-            // the Supabase session in the browser after the token exchange.
-            const session = await authRequest("signIn", {
-                email: cleanEmail,
-                password,
-            });
+            const { data, error: signInError } =
+                await supabase.auth.signInWithPassword({
+                    email: cleanEmail,
+                    password,
+                });
 
-            const { data, error: sessionError } = await applySession(
-                supabase,
-                session
-            );
-
-            if (sessionError) {
-                console.error("Supabase session setup error:", sessionError);
-                setError(getSignInErrorMessage(sessionError));
-                return;
+            if (signInError) {
+                throw signInError;
             }
 
-            const user = data?.user || session.user;
-
-            if (user) {
-                onLogin(user);
+            if (data?.user) {
+                onLogin(data.user);
             } else {
                 setError("Sign-in succeeded but no user session was returned.");
             }
@@ -128,10 +96,12 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
         try {
             setResetting(true);
 
-            await authRequest("recover", {
-                email: cleanEmail,
-                redirectTo: window.location.origin,
-            });
+            const { error: resetError } =
+                await supabase.auth.resetPasswordForEmail(cleanEmail, {
+                    redirectTo: window.location.origin,
+                });
+
+            if (resetError) throw resetError;
 
             setSuccess(
                 "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder."
