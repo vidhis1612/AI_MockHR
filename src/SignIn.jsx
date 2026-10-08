@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
+import { applySession, authRequest } from "./authApi";
 
 import "./SignIn.css";
 
@@ -66,6 +67,32 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
                 });
 
             if (signInError) {
+                const message = String(signInError?.message || "").toLowerCase();
+                const isNetworkFailure =
+                    message.includes("failed to fetch") ||
+                    message.includes("load failed") ||
+                    message.includes("network") ||
+                    message.includes("fetch");
+
+                if (!isNetworkFailure) throw signInError;
+
+                const serverSession = await authRequest("signIn", {
+                    email: cleanEmail,
+                    password,
+                });
+
+                const { error: sessionError } = await applySession(
+                    supabase,
+                    serverSession
+                );
+
+                if (sessionError) throw sessionError;
+
+                if (serverSession?.user) {
+                    onLogin(serverSession.user);
+                    return;
+                }
+
                 throw signInError;
             }
 
@@ -101,7 +128,21 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
                     redirectTo: window.location.origin,
                 });
 
-            if (resetError) throw resetError;
+            if (resetError) {
+                const message = String(resetError?.message || "").toLowerCase();
+                const isNetworkFailure =
+                    message.includes("failed to fetch") ||
+                    message.includes("load failed") ||
+                    message.includes("network") ||
+                    message.includes("fetch");
+
+                if (!isNetworkFailure) throw resetError;
+
+                await authRequest("recover", {
+                    email: cleanEmail,
+                    redirectTo: window.location.origin,
+                });
+            }
 
             setSuccess(
                 "If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder."
