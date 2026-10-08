@@ -13,8 +13,8 @@ function getAuthErrorMessage(error) {
         return "Authentication is not configured on this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.";
     }
 
-    if (lower.includes("failed to fetch") || lower.includes("network") || lower.includes("fetch")) {
-        return "Could not connect to Supabase. Check that the Supabase project is active and that VITE_SUPABASE_URL is correct.";
+    if (lower.includes("failed to fetch") || lower.includes("load failed") || lower.includes("network") || lower.includes("fetch")) {
+        return "Could not connect to Supabase from this deployment. Check that the Supabase project is active, its URL is correct, and that your Vercel deployment has the current Supabase environment variables.";
     }
 
     if (lower.includes("already registered") || lower.includes("already exists")) {
