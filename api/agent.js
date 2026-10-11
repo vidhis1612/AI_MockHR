@@ -104,9 +104,20 @@ const getProviderError = (provider, status, data) => {
             error: `The configured ${providerName} model is unavailable. Check the ${provider === "gemini" ? "GEMINI_MODEL" : "OPENAI_MODEL"} setting.`,
         };
     }
+    if (status === 400) {
+        const detail = String(data?.error?.message || "").replace(/[\r\n]+/g, " ").slice(0, 240);
+        return {
+            status: 502,
+            error: detail
+                ? `${providerName} rejected the request: ${detail}`
+                : `${providerName} rejected the request. Check the model and request settings.`,
+        };
+    }
     return {
         status: 502,
-        error: `${providerName} could not generate a reply. Check the server model configuration and try again.`,
+        error: status >= 500
+            ? `${providerName} is temporarily unavailable (HTTP ${status}). Please retry shortly.`
+            : `${providerName} could not generate a reply (HTTP ${status}). Check the server logs for details.`,
     };
 };
 
@@ -196,9 +207,10 @@ export default async function handler(req, res) {
                             role: message.role === "assistant" ? "model" : "user",
                             parts: [{ text: message.content }],
                         })),
+                        // Gemini 3.x thinking models manage reasoning internally;
+                        // omit temperature to avoid unsupported-parameter errors.
                         generationConfig: {
                             maxOutputTokens: 900,
-                            temperature: 0.7,
                         },
                     }),
                     signal: controller.signal,
