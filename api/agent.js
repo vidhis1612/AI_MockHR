@@ -24,7 +24,7 @@ const getEnvironment = () => ({
         ""
     ).trim(),
     geminiKey: (process.env.GEMINI_API_KEY || "").trim(),
-    geminiModel: (process.env.GEMINI_MODEL || "gemini-2.5-flash").trim(),
+    geminiModel: (process.env.GEMINI_MODEL || "gemini-3.8-flash").trim(),
     openAIKey: (process.env.OPENAI_API_KEY || "").trim(),
     openAIModel: (process.env.OPENAI_MODEL || "gpt-4.1-mini").trim(),
 });
@@ -98,7 +98,7 @@ const getProviderError = (provider, status, data) => {
                 : "OpenAI rejected the API key. Check OPENAI_API_KEY in your server environment.",
         };
     }
-    if (status === 400 && (message.includes("model") || message.includes("not found"))) {
+    if ((status === 400 || status === 404) && (message.includes("model") || message.includes("not found") || message.includes("not supported"))) {
         return {
             status: 502,
             error: `The configured ${providerName} model is unavailable. Check the ${provider === "gemini" ? "GEMINI_MODEL" : "OPENAI_MODEL"} setting.`,
