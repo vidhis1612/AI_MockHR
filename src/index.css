@@ -1407,65 +1407,68 @@ html, body, #root {
 .theme-switch {
     position: relative;
     flex: 0 0 auto;
-    width: 68px;
-    height: 38px;
+    width: 170px;
+    height: 96px;
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 7px;
+    padding: 10px;
     overflow: hidden;
-    border: 1px solid #cbd5e1;
+    border: 0;
     border-radius: 999px;
-    background: linear-gradient(135deg, #e9efff, #dbeafe);
-    color: #4f46e5;
+    background: #dfe8ff;
+    color: #4b3ff2;
     cursor: pointer;
-    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
-    transition: background 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: background 280ms ease, box-shadow 250ms ease;
 }
 
 .theme-switch.is-dark {
-    border-color: #45416f;
-    background: linear-gradient(135deg, #282447, #111827);
-    color: #f5d98b;
+    background: #24213f;
+    color: #4338ee;
 }
 
 .theme-switch-icon {
     z-index: 1;
-    width: 20px;
-    text-align: center;
-    font-size: 15px;
+    width: 75px;
+    height: 75px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 35px;
     line-height: 1;
     pointer-events: none;
-    transition: opacity 200ms ease;
+    transition: color 220ms ease, opacity 220ms ease;
 }
 
 .theme-switch-sun { opacity: 1; }
-.theme-switch-moon { opacity: 0.55; }
+.theme-switch-moon { opacity: 0.7; }
 
 .theme-switch.is-dark .theme-switch-sun { opacity: 0.55; }
 .theme-switch.is-dark .theme-switch-moon { opacity: 1; }
 
 .theme-switch-thumb {
     position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 30px;
-    height: 30px;
+    top: 10px;
+    left: 10px;
+    width: 75px;
+    height: 75px;
     border-radius: 50%;
     background: #ffffff;
-    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
     transform: translateX(0);
-    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), background 250ms ease, box-shadow 250ms ease;
+    transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1), background 250ms ease, box-shadow 250ms ease;
 }
 
 .theme-switch.is-dark .theme-switch-thumb {
-    transform: translateX(30px);
-    background: #e8e7ff;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    transform: translateX(74px);
+    background: #e8e5ff;
+    box-shadow: none;
 }
 
 .theme-switch:hover {
-    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.18), inset 0 1px 3px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 5px 18px rgba(99, 102, 241, 0.12);
 }
 
 .theme-switch:focus-visible {
@@ -1594,15 +1597,23 @@ html, body, #root {
 
 @media (max-width: 600px) {
     .theme-switch {
-        width: 62px;
-        height: 36px;
+        width: 58px;
+        height: 34px;
+        padding: 4px;
+    }
+    .theme-switch-icon {
+        width: 26px;
+        height: 26px;
+        font-size: 14px;
     }
     .theme-switch-thumb {
-        width: 28px;
-        height: 28px;
+        top: 4px;
+        left: 4px;
+        width: 26px;
+        height: 26px;
     }
     .theme-switch.is-dark .theme-switch-thumb {
-        transform: translateX(26px);
+        transform: translateX(24px);
     }
 }
 
