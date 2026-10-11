@@ -16,7 +16,7 @@ const getEnvironment = () => ({
         process.env.VITE_SUPABASE_URL ||
         process.env.VITE_SUPABASE_PROJECT_URL ||
         ""
-    ).trim().replace(/\\/+$/, ""),
+    ).trim().replace(/\/+$/, ""),
     supabaseKey: (
         process.env.SUPABASE_PUBLISHABLE_KEY ||
         process.env.SUPABASE_ANON_KEY ||
