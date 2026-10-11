@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import CareerAgent from "../components/CareerAgent";
 
 function Home({
     onStartInterview,
@@ -1031,6 +1032,7 @@ function Home({
                 </p>
             </motion.footer>
 
+            <CareerAgent user={user} interviewStats={interviewStats} />
         </div>
     );
 }
