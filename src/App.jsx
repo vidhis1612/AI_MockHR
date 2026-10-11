@@ -12,6 +12,16 @@ import { supabase } from "./supabase";
 
 const HISTORY_KEY_PREFIX = "aiMockHR_interviewHistory_";
 const APP_STATE_KEY = "aiMockHR_appState";
+const THEME_KEY = "aiMockHR_theme";
+
+function loadTheme() {
+    try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        return savedTheme === "dark" ? "dark" : "light";
+    } catch {
+        return "light";
+    }
+}
 // Keep both client attempts below Vercel's 60-second function limit.
 const ANALYSIS_TIMEOUT_MS = 24000;
 const LOCAL_ANALYSIS_TIMEOUT_MS = 10000;
@@ -193,6 +203,16 @@ function createLocalInterview({ userId, config, evaluation, answers }) {
 
 function App() {
     const [restoredAppState] = useState(loadAppState);
+    const [theme, setTheme] = useState(loadTheme);
+
+    useEffect(() => {
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        try { localStorage.setItem(THEME_KEY, theme); }
+        catch (error) { console.warn("Could not save AI MockHR theme preference:", error); }
+    }, [theme]);
+
+    const handleToggleTheme = () => setTheme((current) => current === "dark" ? "light" : "dark");
     const [currentPage, setCurrentPage] = useState("home");
     const [user, setUser] = useState(null);
     const [authLoading, setAuthLoading] = useState(true);
@@ -402,6 +422,8 @@ function App() {
             onSignUp={() => setCurrentPage("signup")}
             onSignIn={() => setCurrentPage("signin")}
             onLogout={handleLogout}
+            theme={theme}
+            onToggleTheme={handleToggleTheme}
         />
     );
 }
