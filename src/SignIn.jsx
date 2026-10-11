@@ -14,7 +14,7 @@ function getSignInErrorMessage(signInError) {
         return "Authentication is not configured on this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.";
     }
 
-    if (authMessage.includes("failed to fetch") || authMessage.includes("load failed") || authMessage.includes("network") || authMessage.includes("fetch")) {
+    if (authMessage.includes("bad gateway") || authMessage.includes("gateway timeout") || authCode.includes("502") || authCode.includes("503") || authCode.includes("504") || authMessage.includes("failed to fetch") || authMessage.includes("load failed") || authMessage.includes("network") || authMessage.includes("fetch") || Number(signInError?.status) >= 500) {
         return "Could not connect to Supabase from this deployment. Check that the Supabase project is active, its URL is correct, and that your Vercel deployment has the current Supabase environment variables.";
     }
 
@@ -69,10 +69,14 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
             if (signInError) {
                 const message = String(signInError?.message || "").toLowerCase();
                 const isNetworkFailure =
+                    message.includes("bad gateway") ||
+                    message.includes("gateway timeout") ||
                     message.includes("failed to fetch") ||
                     message.includes("load failed") ||
                     message.includes("network") ||
-                    message.includes("fetch");
+                    message.includes("fetch") ||
+                    Number(signInError?.status) >= 500 ||
+                    [502, 503, 504].includes(Number(signInError?.status));
 
                 if (!isNetworkFailure) throw signInError;
 
@@ -131,10 +135,13 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
             if (resetError) {
                 const message = String(resetError?.message || "").toLowerCase();
                 const isNetworkFailure =
+                    message.includes("bad gateway") ||
+                    message.includes("gateway timeout") ||
                     message.includes("failed to fetch") ||
                     message.includes("load failed") ||
                     message.includes("network") ||
-                    message.includes("fetch");
+                    message.includes("fetch") ||
+                    Number(resetError?.status) >= 500;
 
                 if (!isNetworkFailure) throw resetError;
 
