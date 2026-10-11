@@ -242,7 +242,9 @@ export default async function handler(req, res) {
             response.status === 403 ||
             (response.status === 400 && /api.?key.*(not valid|invalid|not found)|api_key_invalid/i.test(String(data?.error?.message || "")))
         );
+        let geminiRejectedBeforeFallback = false;
         if (geminiKeyRejected && openAIKey) {
+            geminiRejectedBeforeFallback = true;
             console.warn("Gemini API key was rejected; retrying AI coach request with configured OpenAI fallback.");
             provider = "openai";
             response = await fetch("https://api.openai.com/v1/responses", {
@@ -264,6 +266,11 @@ export default async function handler(req, res) {
 
         if (!response.ok) {
             const providerError = getProviderError(provider, response.status, data);
+            if (geminiRejectedBeforeFallback && provider === "openai" && response.status === 429) {
+                return send(res, 502, {
+                    error: "Both AI providers need attention: Gemini rejected GEMINI_API_KEY, and OpenAI's quota/rate limit is exhausted. Replace GEMINI_API_KEY in Vercel with a valid Gemini API key, then redeploy. Alternatively, restore OpenAI API quota/billing.",
+                });
+            }
             return send(res, providerError.status, { error: providerError.error });
         }
 
