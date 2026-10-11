@@ -10,6 +10,8 @@ function localApiPlugin(mode) {
 
     // Server-only values are copied into process.env for the local API handlers.
     for (const key of [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
         "OPENAI_API_KEY",
         "OPENAI_MODEL",
         "SUPABASE_URL",
