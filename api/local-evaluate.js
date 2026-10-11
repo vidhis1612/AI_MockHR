@@ -8,11 +8,47 @@ const send = (res, status, body) => {
 };
 
 const validateSession = async (supabaseUrl, supabaseKey, accessToken) => {
-    const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
-        headers: { apikey: supabaseKey, Authorization: `Bearer ${accessToken}` },
-    });
-    if (!response.ok) return null;
-    return response.json();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    try {
+        const response = await fetch(`${supabaseUrl}/auth/v1/user`, {
+            headers: { apikey: supabaseKey, Authorization: `Bearer ${accessToken}` },
+            signal: controller.signal,
+        });
+        if (!response.ok) return null;
+        return response.json();
+    } finally {
+        clearTimeout(timeout);
+    }
+};
+
+const getSupabaseEnvironment = () => ({
+    url: (
+        process.env.SUPABASE_URL ||
+        process.env.SUPABASE_PROJECT_URL ||
+        process.env.VITE_SUPABASE_URL ||
+        process.env.VITE_SUPABASE_PROJECT_URL ||
+        ""
+    ).trim().replace(/\/+$/, ""),
+    key: (
+        process.env.SUPABASE_PUBLISHABLE_KEY ||
+        process.env.SUPABASE_ANON_KEY ||
+        process.env.SUPABASE_KEY ||
+        process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.VITE_SUPABASE_ANON_KEY ||
+        process.env.VITE_SUPABASE_KEY ||
+        ""
+    ).trim(),
+});
+
+const isValidSupabaseUrl = (value) => {
+    try {
+        const url = new URL(value);
+        return url.protocol === "https:" && url.hostname.endsWith(".supabase.co");
+    } catch {
+        return false;
+    }
 };
 
 const clamp = (value, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(Number(value) || 0)));
@@ -119,9 +155,17 @@ export default async function handler(req, res) {
     const authHeader = req.headers.authorization || "";
     const accessToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
     if (!accessToken) return send(res, 401, { error: "Authentication required." });
-    const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-    if (!supabaseUrl || !supabaseKey) return send(res, 500, { error: "Server Supabase configuration is missing." });
+    const { url: supabaseUrl, key: supabaseKey } = getSupabaseEnvironment();
+    if (!supabaseUrl || !supabaseKey) {
+        return send(res, 500, {
+            error: "Server Supabase configuration is missing. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in Vercel (supported legacy and VITE_ aliases also work).",
+        });
+    }
+    if (!isValidSupabaseUrl(supabaseUrl)) {
+        return send(res, 500, {
+            error: "The server Supabase URL is invalid. It must be an HTTPS *.supabase.co project URL.",
+        });
+    }
     try {
         const user = await validateSession(supabaseUrl, supabaseKey, accessToken);
         if (!user?.id) return send(res, 401, { error: "Invalid or expired session." });
