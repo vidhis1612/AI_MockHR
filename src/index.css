@@ -1370,3 +1370,206 @@ footer {
         padding: 20px;
     }
 }
+
+
+/* =========================================
+   ACCESSIBLE DARK / LIGHT THEME
+   Theme preference is controlled by App.jsx via data-theme.
+========================================= */
+:root {
+    color-scheme: light;
+    --page-bg: #f7f8fc;
+    --surface: #ffffff;
+    --surface-muted: #fafbff;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --border-color: #e5e7eb;
+    --input-bg: #ffffff;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --page-bg: #0b1020;
+    --surface: #121a2b;
+    --surface-muted: #0f1728;
+    --text-primary: #eef2ff;
+    --text-secondary: #a7b0c2;
+    --border-color: #293449;
+    --input-bg: #0c1322;
+}
+
+html, body, #root {
+    background-color: var(--page-bg);
+    color: var(--text-primary);
+    transition: background-color 220ms ease, color 220ms ease;
+}
+
+.theme-toggle {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.theme-toggle > span:first-child {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.theme-toggle:hover {
+    border-color: #818cf8;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.16);
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.45);
+    outline-offset: 3px;
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .home,
+:root[data-theme="dark"] .setup-page,
+:root[data-theme="dark"] .features,
+:root[data-theme="dark"] .learn-more-cards-section {
+    background: var(--page-bg);
+    color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .navbar,
+:root[data-theme="dark"] .hero-card,
+:root[data-theme="dark"] .feature-card,
+:root[data-theme="dark"] .setup-card,
+:root[data-theme="dark"] .profile-menu,
+:root[data-theme="dark"] .logout-confirm,
+:root[data-theme="dark"] .learn-more-panel,
+:root[data-theme="dark"] .learn-more-step,
+:root[data-theme="dark"] .learn-more-cards article {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+:root[data-theme="dark"] .hero h1,
+:root[data-theme="dark"] .features h2,
+:root[data-theme="dark"] .hero-card h2,
+:root[data-theme="dark"] .setup-card h1,
+:root[data-theme="dark"] .profile-header h3,
+:root[data-theme="dark"] .stat-top strong,
+:root[data-theme="dark"] .interview-stat strong,
+:root[data-theme="dark"] .logout-confirm h2,
+:root[data-theme="dark"] .learn-more-hero h2,
+:root[data-theme="dark"] .learn-more-section h3,
+:root[data-theme="dark"] .learn-more-step h4,
+:root[data-theme="dark"] .learn-more-cards h4,
+:root[data-theme="dark"] .flashcard-face h3,
+:root[data-theme="dark"] .flashcard-side span {
+    color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .description,
+:root[data-theme="dark"] .section-description,
+:root[data-theme="dark"] .hero-card p,
+:root[data-theme="dark"] .feature-card p,
+:root[data-theme="dark"] .setup-subtitle,
+:root[data-theme="dark"] .profile-header p,
+:root[data-theme="dark"] .stat-top,
+:root[data-theme="dark"] .interview-stat,
+:root[data-theme="dark"] .logout-confirm p,
+:root[data-theme="dark"] .learn-more-hero > p,
+:root[data-theme="dark"] .learn-more-step p,
+:root[data-theme="dark"] .learn-more-cards p,
+:root[data-theme="dark"] .learn-more-cta-section p,
+:root[data-theme="dark"] .flashcard-face p,
+:root[data-theme="dark"] .flashcard-side small {
+    color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .nav-links a {
+    color: #c1c9d8;
+}
+
+:root[data-theme="dark"] .nav-links a:hover {
+    color: #a5b4fc;
+}
+
+:root[data-theme="dark"] .secondary-btn,
+:root[data-theme="dark"] .signup-btn,
+:root[data-theme="dark"] .cancel-logout,
+:root[data-theme="dark"] .logout-button {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+:root[data-theme="dark"] .features-mini {
+    color: #c1c9d8;
+}
+
+:root[data-theme="dark"] .form-group label {
+    color: #d5dced;
+}
+
+:root[data-theme="dark"] .form-group select,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+:root[data-theme="dark"] .learn-more-section {
+    border-top-color: var(--border-color);
+}
+
+:root[data-theme="dark"] .learn-more-cards article,
+:root[data-theme="dark"] .learn-more-step {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+:root[data-theme="dark"] .learn-more-flashcard {
+    background: linear-gradient(135deg, #171f35, #111827);
+    border-color: #343f5b;
+}
+
+:root[data-theme="dark"] .flashcard-face {
+    border-right-color: var(--border-color);
+}
+
+:root[data-theme="dark"] .flashcard-side {
+    background: #0f1728;
+}
+
+:root[data-theme="dark"] .learn-more-badge {
+    background: #20294a;
+    border-color: #3b4671;
+}
+
+@media (max-width: 600px) {
+    .theme-toggle {
+        min-height: 36px;
+        padding: 7px 9px;
+        gap: 5px;
+    }
+    .theme-toggle-label {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html, body, #root, .theme-toggle {
+        transition: none;
+    }
+}
