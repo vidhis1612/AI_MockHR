@@ -9,6 +9,8 @@ function Home({
     user,
     onLogout,
     interviewStats,
+    theme = "light",
+    onToggleTheme,
 }) {
     const [showProfile, setShowProfile] = useState(false);
     const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -44,6 +46,19 @@ function Home({
                     <a href="#home">Home</a>
                     <a href="#about">About</a>
                     <a href="#features">Features</a>
+
+                    <motion.button
+                        type="button"
+                        className="theme-toggle"
+                        onClick={onToggleTheme}
+                        whileHover={{ scale: 1.06, y: -1 }}
+                        whileTap={{ scale: 0.94 }}
+                        aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                        title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                    >
+                        <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
+                        <span className="theme-toggle-label">{theme === "dark" ? "Light" : "Dark"}</span>
+                    </motion.button>
 
                     {!user ? (
                         <div className="auth-buttons">
