@@ -47,18 +47,19 @@ function Home({
                     <a href="#about">About</a>
                     <a href="#features">Features</a>
 
-                    <motion.button
+                    <button
                         type="button"
-                        className="theme-toggle"
+                        className={`theme-switch ${theme === "dark" ? "is-dark" : "is-light"}`}
                         onClick={onToggleTheme}
-                        whileHover={{ scale: 1.06, y: -1 }}
-                        whileTap={{ scale: 0.94 }}
-                        aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-                        title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+                        role="switch"
+                        aria-checked={theme === "dark"}
+                        aria-label={theme === "dark" ? "Dark mode enabled. Switch to light mode" : "Light mode enabled. Switch to dark mode"}
+                        title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
                     >
-                        <span aria-hidden="true">{theme === "dark" ? "☀" : "☾"}</span>
-                        <span className="theme-toggle-label">{theme === "dark" ? "Light" : "Dark"}</span>
-                    </motion.button>
+                        <span className="theme-switch-icon theme-switch-sun" aria-hidden="true">☀</span>
+                        <span className="theme-switch-icon theme-switch-moon" aria-hidden="true">☾</span>
+                        <span className="theme-switch-thumb" aria-hidden="true" />
+                    </button>
 
                     {!user ? (
                         <div className="auth-buttons">
