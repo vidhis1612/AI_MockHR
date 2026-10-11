@@ -14,7 +14,7 @@ function getAuthErrorMessage(error) {
         return "Authentication is not configured on this deployment. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Vercel, then redeploy.";
     }
 
-    if (lower.includes("failed to fetch") || lower.includes("load failed") || lower.includes("network") || lower.includes("fetch")) {
+    if (lower.includes("bad gateway") || lower.includes("gateway timeout") || code.includes("502") || code.includes("503") || code.includes("504") || lower.includes("failed to fetch") || lower.includes("load failed") || lower.includes("network") || lower.includes("fetch") || Number(error?.status) >= 500) {
         return "Could not connect to Supabase from this deployment. Check that the Supabase project is active, its URL is correct, and that your Vercel deployment has the current Supabase environment variables.";
     }
 
@@ -76,10 +76,13 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
             if (signUpError) {
                 const message = String(signUpError?.message || "").toLowerCase();
                 const isNetworkFailure =
+                    message.includes("bad gateway") ||
+                    message.includes("gateway timeout") ||
                     message.includes("failed to fetch") ||
                     message.includes("load failed") ||
                     message.includes("network") ||
-                    message.includes("fetch");
+                    message.includes("fetch") ||
+                    Number(signUpError?.status) >= 500;
 
                 if (!isNetworkFailure) throw signUpError;
 
