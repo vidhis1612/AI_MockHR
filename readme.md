@@ -1,37 +1,66 @@
-# AI MockHR 🤖
+# AI MockHR
 
-AI MockHR is an AI-powered mock interview platform designed to help students and job seekers practice realistic interviews.
+AI MockHR is an interview-practice web application built with React, Vite, and serverless APIs. Candidates can practice role-based questions, receive feedback on their answers, and review previous interviews.
 
-## 🚀 Features
+## Current functionality
 
-- AI-powered mock interviews
-- HR and technical interview practice
-- Role-based interview questions
-- Interactive interview experience
-- Personalized feedback
-- Performance analysis
-- Progress tracking
+- Email/password sign-up, sign-in, recovery, and password updates through Supabase Auth
+- Interview setup by job role, interview type, experience, and difficulty
+- PDF resume text extraction for personalized interview context (text-based PDFs, up to 5 MB)
+- Four multiple-choice questions and six open-ended questions per interview
+- AI-assisted question generation and answer assessment, with a local assessment fallback when the primary evaluator is unavailable
+- Detailed results, interview history, progress statistics, and AI career coaching
+- Light/dark theme
 
-## 🛠️ Tech Stack
+**Important:** AI assessment is coaching feedback, not an objective measure of employment suitability. A fallback assessment is labeled separately from AI-generated feedback. PDF resumes containing only scanned images may not extract text.
 
-- React
-- Vite
-- JavaScript
-- CSS
-- Motion
-- AI / LLM APIs
+## Requirements
 
-## 📁 Project Structure
+- Node.js 22
+- npm
+- Supabase project with email/password Auth enabled
+- OpenAI API key for AI interviewer features
+- Optional Gemini API key for the career coach (the coach may also use OpenAI)
 
-```text
-AI_MockHR/
-├── public/
-├── src/
-│   ├── assets/
-│   ├── App.jsx
-│   ├── App.css
-│   ├── index.css
-│   └── main.jsx
-├── package.json
-├── vite.config.js
-└── README.md
+## Local setup
+
+1. Run `npm ci`.
+2. Copy `.env.example` to `.env.local` and fill in the relevant values.
+3. Run the SQL in `supabase/schema.sql` in your Supabase SQL Editor. It creates the interview-history table and user-scoped row-level-security policies.
+4. Run `npm run dev` for the Vite frontend. The `/api/*` endpoints are serverless functions intended for Vercel; to exercise the full interview flow locally, use a compatible Vercel development environment that serves those functions.
+5. Never expose `OPENAI_API_KEY` or `GEMINI_API_KEY` with a `VITE_` prefix or commit real secrets.
+
+## Environment configuration
+
+See `.env.example`. The frontend needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The serverless API needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, plus `OPENAI_API_KEY` for the AI interviewer. The career coach can use `GEMINI_API_KEY` or `OPENAI_API_KEY`. Set these on your Vercel deployment as appropriate.
+
+Before deploying, verify that configured model IDs are valid for your provider/account and that both Supabase and AI API requests succeed in your deployment region.
+
+## Checks
+
+- `npm run lint` — lint source
+- `npm test` — core regression tests (Node built-in test runner)
+- `npm run build` — production frontend build
+- `npm run preview` — preview built frontend
+
+The GitHub Actions CI workflow runs lint, tests, and build on pushes and pull requests to `main`. These checks are not a substitute for browser-level end-to-end tests and production smoke tests.
+
+## Deployment checklist
+
+- [ ] Configure frontend and server environment variables in Vercel
+- [ ] Apply `supabase/schema.sql` and verify each user can read only their own records
+- [ ] Confirm signup, email confirmation (if enabled), login, reset, and logout
+- [ ] Run HR, technical, and mixed interview flows from start to results
+- [ ] Confirm MCQ answers, evaluation, and persisted interview history
+- [ ] Confirm recovery when AI services are down or rate-limited
+- [ ] Test text-based and scanned PDF behavior, invalid uploads, and mobile layouts
+- [ ] Confirm career coach is available with a valid configured AI provider
+- [ ] Verify CI is green and run real-browser checks on the deployed URL
+
+## Main structure
+
+- `src/` — React UI, interview room, results, auth, history, and resume parsing
+- `api/` — serverless authentication, question generation, assessment, and AI career agent
+- `supabase/schema.sql` — interview history schema and row-level security
+- `tests/` — regression tests
+- `.github/workflows/ci.yml` — CI validation
