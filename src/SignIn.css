@@ -362,3 +362,146 @@
         margin-bottom: 25px;
     }
 }
+
+/* 2026 refresh — calm editorial authentication design */
+.auth-page {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 100svh;
+    padding: clamp(24px, 5vw, 64px) 20px;
+    background:
+        radial-gradient(ellipse 38% 42% at 7% 15%, rgba(145, 124, 255, .17), transparent 80%),
+        radial-gradient(ellipse 42% 44% at 94% 85%, rgba(110, 164, 255, .15), transparent 80%),
+        linear-gradient(145deg, #f9faff 0%, #f1f3fc 52%, #f9f7ff 100%);
+}
+.auth-page::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(#939bc5 0.65px, transparent 0.65px);
+    background-size: 23px 23px;
+    opacity: .12;
+}
+.auth-card {
+    max-width: 480px;
+    padding: clamp(30px, 4vw, 48px);
+    border: 1px solid rgba(255,255,255,.92);
+    border-radius: 28px;
+    background: rgba(255,255,255,.95);
+    box-shadow: 0 32px 90px rgba(42, 48, 101, .10), 0 8px 26px rgba(42,48,101,.04);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+.auth-back {
+    margin-bottom: 32px;
+    gap: 6px;
+    font-size: 13px;
+    color: #64708a;
+}
+.auth-back:hover { color: #5144d9; }
+.auth-logo {
+    margin-bottom: 25px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: #18223c;
+}
+.auth-logo span { color: #6655e8; }
+.auth-card h1 {
+    font-size: clamp(29px, 4vw, 37px);
+    font-weight: 800;
+    letter-spacing: -1.35px;
+    line-height: 1.15;
+    color: #18223c;
+}
+.auth-subtitle {
+    margin: 12px 0 32px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #758098;
+}
+.auth-card form { gap: 19px; }
+.auth-input-group { gap: 9px; }
+.auth-input-group label {
+    color: #34405a;
+    font-size: 13px;
+    letter-spacing: .01em;
+    font-weight: 650;
+}
+.auth-input-group input {
+    min-height: 54px;
+    height: 54px;
+    padding: 0 17px;
+    border: 1px solid #e1e5f0;
+    border-radius: 13px;
+    background: #f8f9fd;
+    color: #19233a;
+    font-size: 14px;
+    box-shadow: inset 0 1px 2px rgba(21, 30, 56, .015);
+}
+.auth-input-group input::placeholder { color: #9aa4b6; }
+.auth-input-group input:hover { border-color: #b5aff0; background: #fff; }
+.auth-input-group input:focus {
+    background: #fff;
+    border-color: #7569ed;
+    box-shadow: 0 0 0 4px rgba(117,105,237,.12);
+}
+.forgot-password { margin-top: -9px; }
+.forgot-password button, .auth-switch button {
+    color: #6152df;
+    font-weight: 700;
+}
+.forgot-password button:focus-visible,
+.auth-switch button:focus-visible,
+.auth-back:focus-visible {
+    outline: 3px solid rgba(110, 94, 230, .4);
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+.auth-submit {
+    height: 54px;
+    margin-top: 5px;
+    border-radius: 13px;
+    background: linear-gradient(110deg, #6259e8 0%, #8054e8 100%);
+    font-size: 14px;
+    letter-spacing: .01em;
+    box-shadow: 0 12px 26px rgba(107, 83, 220, .25);
+}
+.auth-submit:hover:not(:disabled) {
+    box-shadow: 0 15px 30px rgba(107, 83, 220, .32);
+}
+.auth-submit:focus-visible {
+    outline: 3px solid rgba(117,105,237,.35);
+    outline-offset: 3px;
+}
+.auth-submit:disabled { opacity: .65; cursor: wait; }
+.auth-switch {
+    margin-top: 29px;
+    color: #7c869a;
+    font-size: 13px;
+}
+.auth-switch button { font-size: 13px; }
+.auth-error, .auth-success {
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.auth-success {
+    margin-bottom: 18px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+}
+@media (max-width: 600px) {
+    .auth-page { padding: 20px 16px; align-items: center; }
+    .auth-card { padding: 28px 24px 32px; border-radius: 22px; }
+    .auth-back { margin-bottom: 26px; }
+    .auth-subtitle { margin-bottom: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .auth-page *, .auth-page *::before, .auth-page *::after { transition-duration: .01ms !important; }
+}
