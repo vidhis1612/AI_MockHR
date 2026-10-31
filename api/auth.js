@@ -1,8 +1,3 @@
-// Public project URL copied from the AI-MockHR Supabase dashboard. If a stale or
-// mistyped Vercel URL fails DNS resolution, retry against this known project.
-// The publishable key remains environment-only and must belong to this project.
-const KNOWN_SUPABASE_URL = "https://ruutwqzvzdphxcavhezo.supabase.co";
-
 const send = (res, status, body) => {
     res.status(status);
     res.setHeader("Content-Type", "application/json");
@@ -71,31 +66,9 @@ const supabaseRequest = async ({ supabaseUrl, supabaseKey, path, method = "POST"
     };
 
     try {
-        let response;
-
-        try {
-            response = await fetch(`${supabaseUrl}${path}`, requestOptions);
-        } catch (error) {
-            const cause = error?.cause || error;
-            const code = String(cause?.code || "").toUpperCase();
-            const message = String(cause?.message || "").toLowerCase();
-            const isDnsFailure =
-                code === "ENOTFOUND" ||
-                code === "EAI_AGAIN" ||
-                message.includes("dns") ||
-                message.includes("getaddrinfo");
-
-            if (!isDnsFailure || supabaseUrl === KNOWN_SUPABASE_URL) {
-                throw error;
-            }
-
-            console.warn("AI MockHR auth: configured Supabase host failed DNS; retrying the dashboard project URL.", {
-                configuredHost: new URL(supabaseUrl).hostname,
-                fallbackHost: new URL(KNOWN_SUPABASE_URL).hostname,
-            });
-
-            response = await fetch(`${KNOWN_SUPABASE_URL}${path}`, requestOptions);
-        }
+        // Use only the configured project. Retrying against a different project
+        // can send credentials to the wrong tenant and obscure a DNS problem.
+        const response = await fetch(`${supabaseUrl}${path}`, requestOptions);
 
         const text = await response.text();
         let data = {};
