@@ -1,0 +1,367 @@
+/* Dark mode follows the same :root[data-theme] state used by the homepage.
+   This file is imported LAST so all interview screens share one readable palette. */
+
+/* Reusable in-flow theme control (no fixed overlay on small screens). */
+.section-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding: 9px 13px;
+    min-height: 38px;
+    border: 1px solid #d7dbee;
+    border-radius: 999px;
+    background: #f9faff;
+    color: #434b65;
+    font: 600 12px/1.2 Arial, Helvetica, sans-serif;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.section-theme-toggle:hover { background: #eeefff; border-color: #a5a3ff; }
+.section-theme-toggle:focus-visible { outline: 3px solid #9990ff; outline-offset: 3px; }
+.interview-header-actions, .results-header-actions, .setup-header-actions, .history-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+.interview-header-actions, .results-header-actions { justify-content: flex-end; }
+.setup-header-actions { margin-bottom: 20px; }
+.setup-header-actions .back-button { margin-bottom: 0; }
+.history-toolbar { margin-bottom: 12px; }
+@media (max-width: 520px) {
+    .interview-header-actions, .results-header-actions { gap: 8px; }
+    .section-theme-toggle { padding: 8px 10px; font-size: 12px; }
+    .interview-header .section-theme-toggle span:last-child,
+    .results-header .section-theme-toggle span:last-child { display: none; }
+}
+
+/* Interview setup and resume upload. */
+:root[data-theme="dark"] .setup-page {
+    background: radial-gradient(ellipse at 50% 0%, rgba(111, 93, 234, .12), transparent 48%), var(--page-bg);
+    color: var(--text-primary);
+}
+:root[data-theme="dark"] .setup-card {
+    background: var(--surface);
+    border-color: var(--border-color);
+    box-shadow: 0 26px 65px rgba(0, 0, 0, .24);
+}
+:root[data-theme="dark"] .setup-card h1,
+:root[data-theme="dark"] .form-group label { color: var(--text-primary); }
+:root[data-theme="dark"] .setup-subtitle,
+:root[data-theme="dark"] .difficulty-hint { color: var(--text-secondary); }
+:root[data-theme="dark"] .setup-card .form-group select {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: #40506b;
+}
+:root[data-theme="dark"] .setup-card .form-group select:hover { border-color: #9d91ff; }
+:root[data-theme="dark"] .setup-card .form-group select:focus-visible { outline: 3px solid rgba(162,151,255,.36); outline-offset: 1px; }
+:root[data-theme="dark"] .setup-card .back-button {
+    color: #c4bcff;
+    background: var(--surface-muted);
+    border-color: var(--border-color);
+}
+:root[data-theme="dark"] .setup-card .back-button:hover { background: #232d48; }
+:root[data-theme="dark"] .resume-upload-heading label,
+:root[data-theme="dark"] .resume-file-details strong { color: var(--text-primary); }
+:root[data-theme="dark"] .resume-upload-heading p,
+:root[data-theme="dark"] .resume-upload-heading label span,
+:root[data-theme="dark"] .resume-dropzone small,
+:root[data-theme="dark"] .resume-file-details span { color: var(--text-secondary); }
+:root[data-theme="dark"] .resume-security-note { color: #6ee7b7; }
+:root[data-theme="dark"] .resume-dropzone,
+:root[data-theme="dark"] .resume-file-card {
+    background: var(--surface-muted);
+    border-color: #48577b;
+    color: var(--text-primary);
+}
+:root[data-theme="dark"] .resume-dropzone:hover:not(:disabled) { background: #222e4c; border-color: #b1a6ff; }
+:root[data-theme="dark"] .resume-upload-icon { background: #292a57; color: #c0baff; }
+:root[data-theme="dark"] .resume-remove { background: var(--input-bg); color: #d6dcf0; border-color: var(--border-color); }
+:root[data-theme="dark"] .resume-remove:hover { color: #ffb6b9; border-color: #f195a0; }
+:root[data-theme="dark"] .resume-upload-error { color: #ffb4b4; }
+
+/* MCQ and open-ended interview: same dark surface from header to response field. */
+:root[data-theme="dark"] .interview-page {
+    background: radial-gradient(ellipse at 50% 0%, rgba(111,93,234,.09), transparent 38%), var(--page-bg);
+    color: var(--text-primary);
+}
+:root[data-theme="dark"] .interview-header {
+    background: rgba(18, 26, 43, .96);
+    border-bottom-color: var(--border-color);
+}
+:root[data-theme="dark"] .interview-logo,
+:root[data-theme="dark"] .ai-interviewer h1 { color: var(--text-primary); }
+:root[data-theme="dark"] .question-counter { color: #d1d8ea; }
+:root[data-theme="dark"] .interview-progress { background: #27344b; }
+:root[data-theme="dark"] .interview-info span {
+    background: #1b2540;
+    color: #d6ddf1;
+    border-color: #35425d;
+    box-shadow: none;
+}
+:root[data-theme="dark"] .ai-interviewer {
+    background: var(--surface);
+    border-color: #34415a;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .2);
+}
+:root[data-theme="dark"] .ai-avatar {
+    color: var(--text-primary);
+    background: #29264b;
+    border-color: #4c457d;
+}
+:root[data-theme="dark"] .ai-label,
+:root[data-theme="dark"] .mcq-badge { color: #bcb3ff; }
+:root[data-theme="dark"] .mcq-badge {
+    background: #292647;
+    border-color: #534b91;
+}
+:root[data-theme="dark"] .interview-page .mcq-option {
+    background: #19233a;
+    color: #e7edff;
+    border-color: #3b4862;
+}
+:root[data-theme="dark"] .interview-page .mcq-option:hover:not(:disabled) {
+    background: #263052;
+    border-color: #a69aff;
+}
+:root[data-theme="dark"] .interview-page .mcq-option.selected {
+    background: #302e63;
+    color: #ffffff;
+    border-color: #a79aff;
+    box-shadow: 0 0 0 2px rgba(163,151,255,.14);
+}
+:root[data-theme="dark"] .mcq-option-letter {
+    background: #26314a;
+    color: #f1f3ff;
+    border-color: #53617d;
+}
+:root[data-theme="dark"] .mcq-option.selected .mcq-option-letter {
+    background: #8378ff;
+    border-color: #8378ff;
+    color: #0e1024;
+}
+:root[data-theme="dark"] .interview-page .answer-section textarea {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: #40506b;
+    box-shadow: 0 8px 25px rgba(0,0,0,.13);
+}
+:root[data-theme="dark"] .interview-page .answer-section textarea::placeholder { color: #a0abc1; }
+:root[data-theme="dark"] .interview-page .answer-section textarea:focus {
+    border-color: #a89bff;
+    outline-color: rgba(172,159,255,.28);
+}
+:root[data-theme="dark"] .interview-page .answer-section textarea:disabled {
+    background: #171e2e;
+    color: #b5bfd3;
+}
+:root[data-theme="dark"] .interview-inline-error {
+    background: #351e2b;
+    color: #ffc2c2;
+    border-color: #773d50;
+}
+:root[data-theme="dark"] .retry-mcq-btn {
+    background: #46263a;
+    color: #ffe0e0;
+    border-color: #945469;
+}
+:root[data-theme="dark"] .question-dot { background: #3a4458; border-color: #556078; }
+
+/* Results: score, breakdown, review cards, summaries and warnings. */
+:root[data-theme="dark"] .results-page {
+    background: var(--page-bg);
+    color: var(--text-primary);
+}
+:root[data-theme="dark"] .results-header {
+    background: rgba(18, 26, 43, .96);
+    border-bottom-color: var(--border-color);
+}
+:root[data-theme="dark"] .results-logo,
+:root[data-theme="dark"] .results-title h1,
+:root[data-theme="dark"] .score-number,
+:root[data-theme="dark"] .score-info h2,
+:root[data-theme="dark"] .section-heading h2,
+:root[data-theme="dark"] .ai-insights-header h2,
+:root[data-theme="dark"] .feedback-card h2,
+:root[data-theme="dark"] .answer-review-card h3,
+:root[data-theme="dark"] .analysis-empty-card h2 {
+    color: var(--text-primary);
+}
+:root[data-theme="dark"] .results-header-text,
+:root[data-theme="dark"] .results-title > p:last-child,
+:root[data-theme="dark"] .score-info > p:not(.section-eyebrow),
+:root[data-theme="dark"] .results-description,
+:root[data-theme="dark"] .ai-insight-card p,
+:root[data-theme="dark"] .performance-card h3,
+:root[data-theme="dark"] .feedback-card li,
+:root[data-theme="dark"] .candidate-answer p,
+:root[data-theme="dark"] .answer-feedback p,
+:root[data-theme="dark"] .answer-suggestion p,
+:root[data-theme="dark"] .analysis-empty-card p,
+:root[data-theme="dark"] .answers-completed small,
+:root[data-theme="dark"] .interview-summary span {
+    color: var(--text-secondary);
+}
+:root[data-theme="dark"] .results-label,
+:root[data-theme="dark"] .section-eyebrow,
+:root[data-theme="dark"] .answer-review-top span,
+:root[data-theme="dark"] .candidate-answer span,
+:root[data-theme="dark"] .answer-feedback strong { color: #b9afff; }
+:root[data-theme="dark"] .overall-score-card,
+:root[data-theme="dark"] .performance-card,
+:root[data-theme="dark"] .feedback-card,
+:root[data-theme="dark"] .answer-review-card,
+:root[data-theme="dark"] .answers-completed,
+:root[data-theme="dark"] .interview-summary,
+:root[data-theme="dark"] .analysis-empty-card {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+    box-shadow: 0 15px 38px rgba(0,0,0,.16);
+}
+:root[data-theme="dark"] .score-circle {
+    background: conic-gradient(#9186ff var(--score), #354158 0);
+}
+:root[data-theme="dark"] .score-circle::before { background: var(--surface); }
+:root[data-theme="dark"] .score-circle > span { color: #a7b0c2; }
+:root[data-theme="dark"] .performance-badge,
+:root[data-theme="dark"] .ai-insights-icon,
+:root[data-theme="dark"] .ai-insight-card-icon,
+:root[data-theme="dark"] .feedback-icon,
+:root[data-theme="dark"] .analysis-empty-icon,
+:root[data-theme="dark"] .answers-completed-icon {
+    background: #2a2851;
+    color: #c4bdff;
+}
+:root[data-theme="dark"] .performance-score,
+:root[data-theme="dark"] .answer-review-top strong,
+:root[data-theme="dark"] .mini-metrics strong,
+:root[data-theme="dark"] .answers-completed > strong,
+:root[data-theme="dark"] .answers-completed p,
+:root[data-theme="dark"] .interview-summary strong,
+:root[data-theme="dark"] .ai-insight-card strong { color: var(--text-primary); }
+:root[data-theme="dark"] .performance-badge { color: #d1cbff; }
+:root[data-theme="dark"] .score-bar { background: #354158; }
+:root[data-theme="dark"] .ai-insights-section {
+    background: linear-gradient(135deg, #18223a, #151e31);
+    border-color: #35415d;
+    box-shadow: 0 15px 40px rgba(0,0,0,.16);
+}
+:root[data-theme="dark"] .ai-insight-card {
+    background: #202b44;
+    border-color: #3a4662;
+}
+:root[data-theme="dark"] .ai-insight-card:hover { border-color: #9e92ff; }
+:root[data-theme="dark"] .candidate-answer,
+:root[data-theme="dark"] .mini-metrics > div {
+    background: var(--surface-muted);
+    border-color: #35415b;
+}
+:root[data-theme="dark"] .answer-feedback { border-color: #35415b; }
+:root[data-theme="dark"] .answer-suggestion {
+    background: #292647;
+    border-color: #5b558a;
+}
+:root[data-theme="dark"] .answer-suggestion strong { color: #c8bfff; }
+:root[data-theme="dark"] .home-results-btn {
+    background: var(--surface);
+    color: #c4bcff;
+    border-color: #7b70e8;
+}
+:root[data-theme="dark"] .home-results-btn:hover { background: #292747; }
+:root[data-theme="dark"] .results-analysis-error,
+:root[data-theme="dark"] .analysis-error-toast {
+    background: #362619;
+    border-color: #80532c;
+    color: #ffd3a1;
+}
+
+/* Saved interview history and question-by-question review. */
+:root[data-theme="dark"] .history-page {
+    background: var(--page-bg);
+    color: var(--text-primary);
+}
+:root[data-theme="dark"] .history-page .history-back,
+:root[data-theme="dark"] .history-page .history-session,
+:root[data-theme="dark"] .history-page .history-empty,
+:root[data-theme="dark"] .history-page .history-answer-card {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+    box-shadow: 0 9px 28px rgba(0,0,0,.15);
+}
+:root[data-theme="dark"] .history-page .history-back,
+:root[data-theme="dark"] .history-page .history-open,
+:root[data-theme="dark"] .history-page .history-session > strong,
+:root[data-theme="dark"] .history-page .history-review-heading {
+    color: #c4bcff;
+}
+:root[data-theme="dark"] .history-page .history-subtitle,
+:root[data-theme="dark"] .history-page .history-session small,
+:root[data-theme="dark"] .history-page .history-answer-card p,
+:root[data-theme="dark"] .history-page .history-empty { color: var(--text-secondary); }
+:root[data-theme="dark"] .history-page .history-session:hover,
+:root[data-theme="dark"] .history-page .history-session:focus-visible {
+    background: #1b2844;
+    border-color: #a69aff;
+}
+:root[data-theme="dark"] .history-page .history-session-summary {
+    background: #302d59;
+    color: #e2dcff;
+}
+:root[data-theme="dark"] .history-page .history-your-answer {
+    background: var(--surface-muted);
+    border: 1px solid #35415b;
+}
+:root[data-theme="dark"] .history-page .history-feedback {
+    background: #282648;
+    border: 1px solid #524d7c;
+}
+:root[data-theme="dark"] .history-page .history-feedback b { color: #c3bcff; }
+:root[data-theme="dark"] .history-page .history-correct { color: #7ee7ae; }
+:root[data-theme="dark"] .history-page .history-incorrect { color: #ff9d9d; }
+
+/* Account pages also respect the persisted global setting. */
+:root[data-theme="dark"] .auth-page {
+    background: radial-gradient(ellipse at 8% 15%, rgba(111,93,234,.13), transparent 40%), var(--page-bg);
+}
+:root[data-theme="dark"] .auth-page::before { opacity: .06; }
+:root[data-theme="dark"] .auth-card {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+    box-shadow: 0 27px 70px rgba(0,0,0,.25);
+}
+:root[data-theme="dark"] .auth-logo,
+:root[data-theme="dark"] .auth-card h1,
+:root[data-theme="dark"] .auth-input-group label { color: var(--text-primary); }
+:root[data-theme="dark"] .auth-subtitle,
+:root[data-theme="dark"] .auth-back,
+:root[data-theme="dark"] .auth-switch { color: var(--text-secondary); }
+:root[data-theme="dark"] .auth-input-group input,
+:root[data-theme="dark"] .auth-input-group input:hover,
+:root[data-theme="dark"] .auth-input-group input:focus {
+    background: var(--input-bg);
+    color: var(--text-primary);
+    border-color: #43506a;
+}
+:root[data-theme="dark"] .auth-input-group input::placeholder { color: #a0a9c0; }
+:root[data-theme="dark"] .auth-error { background: #391e2b; color: #ffc0c0; border-color: #854459; }
+:root[data-theme="dark"] .auth-success { background: #142e2b; color: #a7f3d0; border-color: #2b6958; }
+:root[data-theme="dark"] .forgot-password button,
+:root[data-theme="dark"] .auth-switch button { color: #b9afff; }
+
+/* Theme button always remains legible on every dark-screen header. */
+:root[data-theme="dark"] .section-theme-toggle {
+    background: #202b44;
+    color: #e0e4f6;
+    border-color: #485778;
+}
+:root[data-theme="dark"] .section-theme-toggle:hover { background: #303c5a; border-color: #afa4ff; }
+
+@media (prefers-reduced-motion: reduce) {
+    .section-theme-toggle { transition: none; }
+}
