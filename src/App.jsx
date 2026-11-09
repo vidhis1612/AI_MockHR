@@ -189,6 +189,8 @@ function createLocalInterview({ userId, config, evaluation, answers }) {
         difficulty: config?.difficulty || "Medium",
         questionsAnswered: answers?.filter((item) => item?.type !== "mcqSubmission").length + Number(evaluation.mcqQuestions || 0),
         evaluatedAnswers: evaluation.evaluatedAnswers || [],
+        mcqResults: evaluation.mcqResults || [],
+        analysisMode: evaluation.analysisMode || "ai",
         analysis: {
             performanceSummary: evaluation.performanceSummary || "",
             strengths: evaluation.strengths || [],
