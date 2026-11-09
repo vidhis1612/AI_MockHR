@@ -3,13 +3,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import questionBank from "./questionBank";
 import { supabase } from "./supabase";
 import "./interview-room.css";
+import ThemeToggle from "./ThemeToggle";
 
 const MCQ_COUNT = 4;
 const OPEN_QUESTION_COUNT = 6;
 const TOTAL_QUESTIONS = MCQ_COUNT + OPEN_QUESTION_COUNT;
 const REQUEST_TIMEOUT_MS = 35000;
 
-function InterviewRoom({ interviewConfig, onFinishInterview }) {
+function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleTheme }) {
     const fallbackQuestions = useMemo(
         () =>
             questionBank[interviewConfig?.jobRole]?.[
@@ -221,7 +222,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
         <motion.div className="interview-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
             <motion.header className="interview-header" initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
                 <div className="interview-logo">AI<span>MockHR</span></div>
-                <div className="question-counter">Question {currentNumber} of {TOTAL_QUESTIONS}</div>
+                <div className="interview-header-actions"><div className="question-counter">Question {currentNumber} of {TOTAL_QUESTIONS}</div><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div>
             </motion.header>
             <div className="interview-progress">
                 <motion.div className="interview-progress-fill" animate={{ width: `${progress}%` }} transition={{ duration: 0.5, ease: "easeOut" }} />

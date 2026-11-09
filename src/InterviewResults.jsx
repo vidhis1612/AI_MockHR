@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import "./InterviewResults.css";
+import ThemeToggle from "./ThemeToggle";
 
 function InterviewResults({
     interviewConfig,
@@ -8,6 +9,8 @@ function InterviewResults({
     analysisError,
     onRetake,
     onHome,
+    theme,
+    onToggleTheme,
 }) {
     const totalAnswers = interviewAnswers?.length || 0;
     const hasAnalysis = Boolean(interviewAnalysis);
@@ -38,7 +41,7 @@ function InterviewResults({
         <div className="results-page">
             <header className="results-header">
                 <div className="results-logo">AI<span>MockHR</span></div>
-                <div className="results-header-text">Interview Results</div>
+                <div className="results-header-actions"><div className="results-header-text">Interview Results</div><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div>
             </header>
 
             <main className="results-container">

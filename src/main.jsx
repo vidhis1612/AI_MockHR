@@ -3,8 +3,18 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./interview-room.css";
 import "./InterviewResults.css";
+import "./interview-dark-theme.css";
 import App from "./App.jsx";
 import ResetPassword from "./ResetPassword.jsx";
+
+// Apply the saved theme before mounting any screen, including password recovery.
+try {
+    const savedTheme = window.localStorage.getItem("aiMockHR_theme");
+    document.documentElement.dataset.theme = savedTheme === "dark" ? "dark" : "light";
+    document.documentElement.style.colorScheme = document.documentElement.dataset.theme;
+} catch {
+    document.documentElement.dataset.theme = "light";
+}
 
 const isPasswordRecovery = () => {
     const hashParams = new URLSearchParams(
