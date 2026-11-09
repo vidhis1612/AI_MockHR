@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./InterviewHistory.css";
+import ThemeToggle from "./ThemeToggle";
 
 const letter = (index) => Number.isInteger(index) && index >= 0 && index < 4
     ? String.fromCharCode(65 + index) : "Not answered";
@@ -33,7 +34,7 @@ function WrittenReview({ result, index }) {
     );
 }
 
-export default function InterviewHistory({ history = [], loading = false, onBack }) {
+export default function InterviewHistory({ history = [], loading = false, onBack, theme, onToggleTheme }) {
     const [selectedId, setSelectedId] = useState(null);
     const latestFirst = [...history].reverse();
     const selected = latestFirst.find((item) => item.id === selectedId);
@@ -43,7 +44,7 @@ export default function InterviewHistory({ history = [], loading = false, onBack
     return (
         <main className="history-page">
             <div className="history-shell">
-                <button className="history-back" type="button" onClick={() => selected ? setSelectedId(null) : onBack()}>← {selected ? "All interviews" : "Back to home"}</button>
+                <div className="history-toolbar"><button className="history-back" type="button" onClick={() => selected ? setSelectedId(null) : onBack()}>← {selected ? "All interviews" : "Back to home"}</button><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div>
                 <h1>{selected ? "Your answer review" : "My interviews & quiz review"}</h1>
                 <p className="history-subtitle">{selected ? "Compare what you submitted with the available correct answers and personalized feedback." : "Select a completed interview to review its multiple-choice and written questions."}</p>
                 {!selected ? (
