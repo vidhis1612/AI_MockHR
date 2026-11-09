@@ -20,6 +20,7 @@ function InterviewSetup({ onBack, onStartInterview, theme, onToggleTheme }) {
         onStartInterview({
             jobRole,
             interviewType,
+            experience,
             difficulty,
             resumeText: resume?.text || "",
             resumeFileName: resume?.fileName || "",
