@@ -8,7 +8,7 @@ const read = (relativePath) =>
 test("all interview screens receive the shared theme and toggle handler", () => {
     const app = read("src/App.jsx");
     for (const component of ["InterviewSetup", "InterviewRoom", "InterviewResults", "InterviewHistory"]) {
-        const instance = app.match(new RegExp(`<${component}\\b[^>]+>`))?.[0];
+        const instance = app.split("\n").find((line) => line.includes(`<${component} `));
         assert.ok(instance, `Expected ${component} to be rendered by App`);
         assert.match(instance, /theme=\{theme\}/, `${component} theme is passed`);
         assert.match(instance, /onToggleTheme=\{handleToggleTheme\}/, `${component} toggle is passed`);
