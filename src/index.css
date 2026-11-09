@@ -1742,3 +1742,37 @@ html, body, #root {
     outline-offset: 2px;
     border-radius: 7px;
 }
+
+/* Keep navigation controls inside narrow phone viewports. */
+@media (max-width: 420px) {
+    .navbar {
+        height: auto;
+        min-height: 75px;
+        padding: 12px 4%;
+        flex-wrap: wrap;
+        justify-content: center;
+        column-gap: 12px;
+        row-gap: 10px;
+    }
+
+    .navbar .logo {
+        width: 100%;
+        text-align: center;
+        font-size: 22px;
+    }
+
+    .navbar .nav-links {
+        width: 100%;
+        min-width: 0;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .navbar .auth-buttons {
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+    }
+}
