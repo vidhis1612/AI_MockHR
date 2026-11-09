@@ -33,6 +33,8 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
     const [submitting, setSubmitting] = useState(false);
     const [finishing, setFinishing] = useState(false);
     const [error, setError] = useState("");
+    const [notice, setNotice] = useState("");
+    const [showFinishConfirm, setShowFinishConfirm] = useState(false);
     const mcqAbortRef = useRef(null);
     const questionAbortRef = useRef(null);
 
@@ -89,6 +91,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
         }, REQUEST_TIMEOUT_MS);
         setLoadingQuestion(true);
         setError("");
+        setNotice("");
 
         try {
             const { data: { session } } = await supabase.auth.getSession();
@@ -111,7 +114,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
             const fallbackQuestion = fallbackQuestions[questionNumber - 1];
             if (fallbackQuestion) {
                 setQuestion(fallbackQuestion);
-                setError(
+                setNotice(
                     timedOut
                         ? "The AI interviewer timed out, so a fallback question was used."
                         : `${requestError?.message || "The AI interviewer was unavailable."} A fallback question was used.`
@@ -128,7 +131,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
                 setQuestion(
                     genericFallbacks[questionNumber - 1] || "Tell me about yourself."
                 );
-                setError(
+                setNotice(
                     timedOut
                         ? "The AI interviewer timed out, so a fallback question was used."
                         : `${requestError?.message || "The AI interviewer was unavailable."} A fallback question was used.`
@@ -154,6 +157,8 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
         setAnswers([]);
         setQuestion("");
         setFinishing(false);
+        setNotice("");
+        setShowFinishConfirm(false);
         requestMcqs();
         return () => {
             mcqAbortRef.current?.abort();
@@ -213,6 +218,40 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
         }
     };
 
+    // Early finish is deliberate: the current selected MCQ or written draft is
+    // included only after confirmation; later, untouched questions are not scored.
+    const pendingMcqs = () => {
+        if (phase !== "mcq" || selectedOption === null || !mcqs[currentMcq]) return mcqAnswers;
+        return [...mcqAnswers, { id: mcqs[currentMcq].id, selectedIndex: selectedOption }];
+    };
+
+    const pendingWrittenAnswers = () => {
+        if (phase !== "open" || !answer.trim() || !question) return answers;
+        return [...answers, { question, answer: answer.trim() }];
+    };
+
+    const finishEarly = async () => {
+        const completedMcqs = pendingMcqs();
+        const completedWritten = pendingWrittenAnswers();
+        if (!completedMcqs.length && !completedWritten.length) return;
+        setShowFinishConfirm(false);
+        setFinishing(true);
+        setError("");
+        setNotice("");
+        try {
+            await onFinishInterview([
+                ...completedWritten,
+                { type: "mcqSubmission", mcqAnswers: completedMcqs },
+            ]);
+        } finally {
+            setFinishing(false);
+        }
+    };
+
+    const canFinishEarly = !finishing && !submitting && !loadingMcqs && !loadingQuestion &&
+        (mcqAnswers.length > 0 || selectedOption !== null || answers.length > 0 || Boolean(answer.trim()));
+    const answersToFinish = pendingMcqs().length + pendingWrittenAnswers().length;
+
     const isMcqPhase = phase === "mcq";
     const currentNumber = isMcqPhase ? currentMcq + 1 : MCQ_COUNT + currentQuestion + 1;
     const progress = Math.min((currentNumber / TOTAL_QUESTIONS) * 100, 100);
@@ -241,10 +280,15 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
                         {isMcqPhase && !mcqs.length && <button type="button" className="retry-mcq-btn" onClick={requestMcqs} disabled={loadingMcqs}>{loadingMcqs ? "Loading..." : "Retry MCQs"}</button>}
                     </motion.div>
                 )}
+                {notice && !error && (
+                    <div className="interview-inline-notice" role="status">
+                        <span>{notice}</span>
+                    </div>
+                )}
                 {finishing && (
                     <motion.div className="interview-inline-error" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
                         <strong>Analyzing your complete interview…</strong>
-                        <span>Your 4 MCQs and 6 AI answers are being evaluated together. Please keep this page open.</span>
+                        <span>Evaluating your submitted answers. Only completed questions will count. Please keep this page open.</span>
                     </motion.div>
                 )}
                 <AnimatePresence mode="wait">
@@ -274,6 +318,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
                         <motion.button className="submit-answer-btn" onClick={handleMcqNext} disabled={loadingMcqs || submitting || finishing || selectedOption === null || !currentMcqQuestion} whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.97 }}>
                             {submitting ? "Preparing interview..." : currentMcq >= mcqs.length - 1 ? "Continue to AI Interview →" : "Next Question →"}
                         </motion.button>
+                        <button type="button" className="finish-interview-btn" onClick={() => setShowFinishConfirm(true)} disabled={!canFinishEarly}>Finish Interview</button>
                     </motion.div>
                 ) : (
                     <motion.div className="answer-section" initial={{ opacity: 0, y: 25 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
@@ -281,6 +326,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
                         <motion.button className="submit-answer-btn" onClick={handleOpenSubmit} disabled={loadingQuestion || submitting || finishing || !answer.trim() || !question} whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.97 }}>
                             {finishing ? "Analyzing Interview..." : submitting ? "AI is thinking..." : currentQuestion === OPEN_QUESTION_COUNT - 1 ? "Finish Interview →" : "Submit Answer →"}
                         </motion.button>
+                        <button type="button" className="finish-interview-btn" onClick={() => setShowFinishConfirm(true)} disabled={!canFinishEarly}>Finish Interview</button>
                     </motion.div>
                 )}
                 <div className="question-dots">
@@ -288,6 +334,21 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
                         <motion.div key={index} className={index === currentNumber - 1 ? "question-dot active" : index < currentNumber - 1 ? "question-dot completed" : "question-dot"} animate={index === currentNumber - 1 ? { scale: [1, 1.2, 1] } : {}} transition={{ duration: 1.5, repeat: Infinity }} />
                     ))}
                 </div>
+                <AnimatePresence>
+                    {showFinishConfirm && (
+                        <motion.div className="finish-confirm-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={(event) => { if (event.target === event.currentTarget) setShowFinishConfirm(false); }}>
+                            <motion.div className="finish-confirm-card" role="dialog" aria-modal="true" aria-labelledby="finish-confirm-title" initial={{ opacity: 0, y: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, scale: 0.96 }}>
+                                <h2 id="finish-confirm-title">Finish your interview now?</h2>
+                                <p>You will submit <strong>{answersToFinish}</strong> answered question{answersToFinish === 1 ? "" : "s"} out of {TOTAL_QUESTIONS}. Unanswered questions will not be scored.</p>
+                                {(selectedOption !== null && isMcqPhase || (!isMcqPhase && answer.trim())) && <p className="finish-confirm-draft">Your current {isMcqPhase ? "selected option" : "written answer"} will also be included.</p>}
+                                <div className="finish-confirm-actions">
+                                    <button type="button" className="finish-cancel-btn" autoFocus onClick={() => setShowFinishConfirm(false)}>Keep answering</button>
+                                    <button type="button" className="finish-proceed-btn" onClick={finishEarly}>Finish & view results</button>
+                                </div>
+                            </motion.div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </main>
         </motion.div>
     );
