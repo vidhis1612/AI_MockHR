@@ -365,3 +365,40 @@
 @media (prefers-reduced-motion: reduce) {
     .section-theme-toggle { transition: none; }
 }
+
+
+/* Early-finish controls and fallback notices in dark mode. */
+:root[data-theme="dark"] .interview-page .finish-interview-btn {
+    background: #222a44;
+    color: #d3caff;
+    border-color: #746cbd;
+}
+:root[data-theme="dark"] .interview-page .finish-interview-btn:hover:not(:disabled) {
+    background: #302b55;
+    border-color: #b7aaff;
+}
+:root[data-theme="dark"] .interview-page .interview-inline-notice {
+    background: #242544;
+    border-color: #5a528e;
+    color: #ddd7ff;
+}
+:root[data-theme="dark"] .finish-confirm-card {
+    background: var(--surface);
+    color: var(--text-primary);
+    border-color: #44516c;
+}
+:root[data-theme="dark"] .finish-confirm-card p {
+    color: var(--text-secondary);
+}
+:root[data-theme="dark"] .finish-confirm-card .finish-confirm-draft {
+    color: #cec4ff;
+}
+:root[data-theme="dark"] .finish-cancel-btn {
+    background: #222b44;
+    color: #d1c8ff;
+    border-color: #706ca9;
+}
+:root[data-theme="dark"] .finish-proceed-btn {
+    background: #7868f1;
+    color: #101427;
+}
