@@ -590,7 +590,15 @@ export default async function handler(req, res) {
                 usedOutputTokens: aiData?.usage?.output_tokens,
             });
         }
-        const parsed = parseJsonOutput(outputText, "question");
+        let parsed;
+        try {
+            parsed = parseJsonOutput(outputText, "question");
+        } catch {
+            return send(res, 502, {
+                error: "The AI question could not be completed. A practice question will be used for this round.",
+                code: "AI_QUESTION_INCOMPLETE",
+            });
+        }
         const question = String(parsed?.question || "").trim();
 
         if (!question) {
