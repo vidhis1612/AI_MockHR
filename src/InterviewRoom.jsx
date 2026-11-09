@@ -7,7 +7,7 @@ import "./interview-room.css";
 const MCQ_COUNT = 4;
 const OPEN_QUESTION_COUNT = 6;
 const TOTAL_QUESTIONS = MCQ_COUNT + OPEN_QUESTION_COUNT;
-const REQUEST_TIMEOUT_MS = 15000;
+const REQUEST_TIMEOUT_MS = 35000;
 
 function InterviewRoom({ interviewConfig, onFinishInterview }) {
     const fallbackQuestions = useMemo(
@@ -113,7 +113,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                 setError(
                     timedOut
                         ? "The AI interviewer timed out, so a fallback question was used."
-                        : "The AI interviewer was unavailable, so a fallback question was used."
+                        : `${requestError?.message || "The AI interviewer was unavailable."} A fallback question was used.`
                 );
             } else {
                 const genericFallbacks = [
@@ -130,7 +130,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                 setError(
                     timedOut
                         ? "The AI interviewer timed out, so a fallback question was used."
-                        : "The AI interviewer was unavailable, so a fallback question was used."
+                        : `${requestError?.message || "The AI interviewer was unavailable."} A fallback question was used.`
                 );
             }
         } finally {
