@@ -37,6 +37,8 @@ const mapInterview = (row) => {
             ? storedEvaluation.analysis || null
             : null,
         interviewConfig: row.interview_config || {},
+        analysisMode: hasStructuredEvaluation ? storedEvaluation.analysisMode || "unknown" : "unknown",
+        analysisWarning: hasStructuredEvaluation ? storedEvaluation.analysisWarning || "" : "",
     };
 };
 
@@ -71,6 +73,8 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
     );
 
     const storedEvaluation = {
+        analysisMode: evaluation.analysisMode || "unknown",
+        analysisWarning: evaluation.analysisWarning || "",
         answers: evaluation.evaluatedAnswers || [],
         mcqResults: evaluation.mcqResults || [],
         mcqCorrect: Number(evaluation.mcqCorrect || 0),
@@ -116,3 +120,4 @@ export async function saveInterview({ userId, config, evaluation, answers }) {
         interview_config: persistedConfig,
     });
 }
+
