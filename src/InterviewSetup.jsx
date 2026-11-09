@@ -2,8 +2,9 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import ResumeUpload from "./ResumeUpload";
 import "./InterviewSetup.css";
+import ThemeToggle from "./ThemeToggle";
 
-function InterviewSetup({ onBack, onStartInterview }) {
+function InterviewSetup({ onBack, onStartInterview, theme, onToggleTheme }) {
     const [jobRole, setJobRole] = useState("");
     const [interviewType, setInterviewType] = useState("");
     const [experience, setExperience] = useState("");
@@ -28,9 +29,12 @@ function InterviewSetup({ onBack, onStartInterview }) {
     return (
         <motion.div className="setup-page" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <motion.div className="setup-card" initial={{ opacity: 0, y: 50, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
-                <motion.button type="button" className="back-button" onClick={onBack} whileHover={{ x: -5 }} whileTap={{ scale: 0.95 }}>
-                    ← Back
-                </motion.button>
+                <div className="setup-header-actions">
+                    <motion.button type="button" className="back-button" onClick={onBack} whileHover={{ x: -5 }} whileTap={{ scale: 0.95 }}>
+                        ← Back
+                    </motion.button>
+                    <ThemeToggle theme={theme} onToggleTheme={onToggleTheme} />
+                </div>
 
                 <motion.h1>Set Up Your Interview</motion.h1>
                 <motion.p className="setup-subtitle">
