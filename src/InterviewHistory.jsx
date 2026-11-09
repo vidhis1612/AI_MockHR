@@ -28,7 +28,7 @@ function WrittenReview({ result, index }) {
             <div className="history-review-heading"><span>Written question {index + 1}</span><strong>{Number(result.score || 0)}/100</strong></div>
             <h3>{result.question}</h3>
             <div className="history-your-answer"><b>Your answer</b><p>{result.answer || "No answer recorded."}</p></div>
-            <div className="history-feedback"><b>How to improve your answer</b><p>{result.feedback || "Connect your answer directly to the question. Explain your actions, reasons and a concrete outcome."}</p><p>Suggested structure: answer the question directly, explain your reasoning, give a specific example, and close with the result or lesson learned.</p></div>
+            <div className="history-feedback"><b>How to improve your answer</b><p>{result.feedback || "Connect your answer directly to the question. Explain your actions, reasons and a concrete outcome."}</p><p><b>{result.suggestedAnswer ? "Illustrative stronger answer" : "Suggested answer structure"}</b></p><p>{result.suggestedAnswer || "Answer the question directly, explain your reasoning, give a specific example from your real experience, and close with the result or lesson learned."}</p></div>
         </article>
     );
 }
