@@ -169,6 +169,7 @@ const evaluateMcqs = (config, mcqAnswers) => {
         return {
             id: question.id,
             question: question.question,
+            options: question.options,
             selectedIndex,
             correctIndex: question.correctIndex,
             isCorrect,
@@ -477,7 +478,7 @@ export default async function handler(req, res) {
 - Use the resume context when present to ask grounded questions about actual experience, projects, skills, or achievements.\n- For HR interviews, focus on motivation, communication, ownership, teamwork, conflict, leadership, and behavioral evidence.\n- For technical interviews, ask role-relevant technical questions and progressively probe weak or interesting areas from the answer.\n- For mixed interviews, alternate naturally between behavioral and technical areas.\n- Match the stated experience level.\n- Match the selected difficulty. Easy: fundamentals and direct questions. Medium: practical reasoning and realistic depth. Hard: deeper technical or behavioral probing, trade-offs, edge cases, and multi-step reasoning.\n- Do not repeat a previous question.\n- Do not make a Hard question unfair for the candidate's stated experience level.\n- Do not give feedback, hints, an answer, or multiple questions.\n- Keep it concise and natural, like a human interviewer speaking.`;
 
         const questionController = new AbortController();
-        const questionTimeout = setTimeout(() => questionController.abort(), 12000);
+        const questionTimeout = setTimeout(() => questionController.abort(), 27000);
 
         let aiResponse;
         try {
@@ -521,8 +522,17 @@ export default async function handler(req, res) {
         if (!aiResponse.ok) {
             const providerError = await aiResponse.text();
             console.error("OpenAI interviewer error:", providerError);
-            return send(res, 502, {
-                error: "The AI interviewer could not generate the next question.",
+            const status = aiResponse.status;
+            const hint = status === 401 || status === 403
+                ? "AI credentials are invalid or do not have access to the configured model."
+                : status === 404
+                ? "The configured AI model was not found. Check OPENAI_MODEL in Vercel."
+                : status === 429
+                ? "AI rate or usage limit reached. Check your OpenAI account limits."
+                : "The AI provider could not generate a question. Please try again.";
+            return send(res, status === 429 ? 429 : 502, {
+                error: hint,
+                code: `AI_PROVIDER_${status}`,
             });
         }
 

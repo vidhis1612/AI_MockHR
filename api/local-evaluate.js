@@ -92,7 +92,7 @@ const evaluateMcqs = (config, mcqAnswers) => {
         const selectedIndex = Number.isInteger(submitted.get(question.id)) ? submitted.get(question.id) : -1;
         const isCorrect = selectedIndex === question.correctIndex;
         if (isCorrect) correct += 1;
-        return { id: question.id, question: question.question, selectedIndex, correctIndex: question.correctIndex, isCorrect };
+        return { id: question.id, question: question.question, options: question.options, selectedIndex, correctIndex: question.correctIndex, isCorrect };
     });
     const total = questions.length;
     return { score: total ? Math.round((correct / total) * 100) : 0, correct, total, results };

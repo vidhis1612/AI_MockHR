@@ -8,6 +8,7 @@ function Home({
     onSignIn,
     user,
     onLogout,
+    onReviewHistory,
     interviewStats,
     theme = "light",
     onToggleTheme,
@@ -201,7 +202,7 @@ function Home({
                         {/* Interviews */}
 
                         {/* Interviews Completed */}
-                        <div className="profile-stat interview-stat">
+                        <button type="button" className="profile-stat interview-stat profile-stat-action" onClick={() => { setShowProfile(false); onReviewHistory(); }}>
                             <span>
                                 🎯 Interviews Completed
                             </span>
@@ -210,7 +211,7 @@ function Home({
                                 {interviewStats?.totalInterviews || 0}
                             </strong>
 
-                        </div>
+                        </button>
                         
                         
                         {/* Average Score */}
@@ -267,18 +268,8 @@ function Home({
                             </div>
                             
                             
-                            {/* Trend */}
-                            <div className="profile-stat interview-stat">
-                                
-                                <span>
-                                    🔥 Trend
-                                </span>
-                                
-                                <strong>
-                                    {interviewStats?.trend || "—"}
-                                </strong>
-                            </div>
-                            
+                            <button type="button" className="profile-review-button" onClick={() => { setShowProfile(false); onReviewHistory(); }}>📋 View quizzes & answer reviews →</button>
+
                         <div className="profile-divider"></div>
 
 

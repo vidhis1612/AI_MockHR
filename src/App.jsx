@@ -4,6 +4,7 @@ import Home from "./pages/Home";
 import InterviewSetup from "./InterviewSetup";
 import InterviewRoom from "./InterviewRoom";
 import InterviewResults from "./InterviewResults";
+import InterviewHistory from "./InterviewHistory";
 import SignIn from "./SignIn";
 import SignUp from "./SignUp";
 
@@ -31,7 +32,7 @@ function loadAppState() {
         const saved = sessionStorage.getItem(APP_STATE_KEY);
         if (!saved) return null;
         const parsed = JSON.parse(saved);
-        if (!["home", "signin", "signup", "setup", "room", "results"].includes(parsed?.currentPage)) return null;
+        if (!["home", "signin", "signup", "setup", "room", "results", "history"].includes(parsed?.currentPage)) return null;
         return parsed;
     } catch (error) {
         console.error("Could not restore AI MockHR page state:", error);
@@ -188,6 +189,8 @@ function createLocalInterview({ userId, config, evaluation, answers }) {
         difficulty: config?.difficulty || "Medium",
         questionsAnswered: answers?.filter((item) => item?.type !== "mcqSubmission").length + Number(evaluation.mcqQuestions || 0),
         evaluatedAnswers: evaluation.evaluatedAnswers || [],
+        mcqResults: evaluation.mcqResults || [],
+        analysisMode: evaluation.analysisMode || "ai",
         analysis: {
             performanceSummary: evaluation.performanceSummary || "",
             strengths: evaluation.strengths || [],
@@ -398,16 +401,11 @@ function App() {
         else if (averageScore >= 50) performanceStatus = "Needs Improvement";
         else performanceStatus = "Keep Practicing";
     }
-    let trend = "—";
-    if (interviewHistory.length >= 2) {
-        const previousScore = Number(interviewHistory[interviewHistory.length - 2].score || 0);
-        const difference = latestScore - previousScore;
-        trend = difference > 0 ? `+${difference}` : `${difference}`;
-    }
 
     if (authLoading) return <div className="app-loading">Loading...</div>;
     if (currentPage === "signin") return <SignIn onLogin={handleLogin} onBack={() => setCurrentPage("home")} onSignUp={() => setCurrentPage("signup")} />;
     if (currentPage === "signup") return <SignUp onSignUp={handleSignUp} onBack={() => setCurrentPage("home")} onSignIn={() => setCurrentPage("signin")} />;
+    if (currentPage === "history") return <InterviewHistory history={interviewHistory} loading={historyLoading} onBack={() => setCurrentPage("home")} />;
     if (currentPage === "setup") return <InterviewSetup onStartInterview={handleStartInterview} onBack={() => setCurrentPage("home")} />;
     if (currentPage === "room") return <InterviewRoom interviewConfig={interviewConfig} onFinishInterview={handleFinishInterview} />;
     if (currentPage === "results") return <InterviewResults interviewConfig={interviewConfig} interviewAnswers={interviewAnswers} interviewAnalysis={interviewAnalysis} analysisError={analysisError} onRetake={handleRetakeInterview} onHome={() => setCurrentPage("home")} />;
@@ -417,7 +415,8 @@ function App() {
             user={user}
             history={interviewHistory}
             historyLoading={historyLoading}
-            interviewStats={{ totalInterviews, averageScore, bestScore, latestScore, progress, performanceStatus, trend }}
+            interviewStats={{ totalInterviews, averageScore, bestScore, latestScore, progress, performanceStatus }}
+            onReviewHistory={() => setCurrentPage("history")}
             onStartInterview={handleStartInterviewFromHome}
             onSignUp={() => setCurrentPage("signup")}
             onSignIn={() => setCurrentPage("signin")}

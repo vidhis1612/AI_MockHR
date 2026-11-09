@@ -1694,3 +1694,51 @@ html, body, #root {
         gap: 9px;
     }
 }
+
+
+/* Profile: prominent entry point for saved quiz and answer reviews. */
+.profile-review-button {
+    display: block;
+    width: 100%;
+    margin: 16px 0 12px;
+    padding: 13px 16px;
+    border: 1px solid #c7c4ff;
+    border-radius: 11px;
+    background: #f3f1ff;
+    color: #4f46e5;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 750;
+    text-align: center;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+.profile-review-button:hover,
+.profile-review-button:focus-visible {
+    background: #e9e6ff;
+    transform: translateY(-1px);
+}
+[data-theme="dark"] .profile-review-button {
+    background: #28233d;
+    color: #c8baff;
+    border-color: #66569d;
+}
+
+.profile-stat-action {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+.profile-stat-action:hover, .profile-stat-action:focus-visible {
+    color: #6366f1;
+    outline: 2px solid rgba(99,102,241,.23);
+    outline-offset: 2px;
+    border-radius: 7px;
+}
