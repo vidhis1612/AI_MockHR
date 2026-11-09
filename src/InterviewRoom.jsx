@@ -4,13 +4,14 @@ import questionBank from "./questionBank";
 import { supabase } from "./supabase";
 import "./interview-room.css";
 import ThemeToggle from "./ThemeToggle";
+import { loadRoomProgress, saveRoomProgress, clearRoomProgress } from "./roomProgress";
 
 const MCQ_COUNT = 4;
 const OPEN_QUESTION_COUNT = 6;
 const TOTAL_QUESTIONS = MCQ_COUNT + OPEN_QUESTION_COUNT;
 const REQUEST_TIMEOUT_MS = 35000;
 
-function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleTheme }) {
+function InterviewRoom({ interviewConfig, userId, onFinishInterview, theme, onToggleTheme }) {
     const fallbackQuestions = useMemo(
         () =>
             questionBank[interviewConfig?.jobRole]?.[
@@ -19,16 +20,17 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
         [interviewConfig]
     );
 
-    const [phase, setPhase] = useState("mcq");
-    const [mcqs, setMcqs] = useState([]);
-    const [currentMcq, setCurrentMcq] = useState(0);
-    const [selectedOption, setSelectedOption] = useState(null);
-    const [mcqAnswers, setMcqAnswers] = useState([]);
-    const [currentQuestion, setCurrentQuestion] = useState(0);
-    const [question, setQuestion] = useState("");
-    const [answer, setAnswer] = useState("");
-    const [answers, setAnswers] = useState([]);
-    const [loadingMcqs, setLoadingMcqs] = useState(true);
+    const [restoredProgress] = useState(() => loadRoomProgress(userId, interviewConfig));
+    const [phase, setPhase] = useState(restoredProgress?.phase || "mcq");
+    const [mcqs, setMcqs] = useState(restoredProgress?.mcqs ?? []);
+    const [currentMcq, setCurrentMcq] = useState(restoredProgress?.currentMcq ?? 0);
+    const [selectedOption, setSelectedOption] = useState(restoredProgress?.selectedOption ?? null);
+    const [mcqAnswers, setMcqAnswers] = useState(restoredProgress?.mcqAnswers ?? []);
+    const [currentQuestion, setCurrentQuestion] = useState(restoredProgress?.currentQuestion ?? 0);
+    const [question, setQuestion] = useState(restoredProgress?.question ?? "");
+    const [answer, setAnswer] = useState(restoredProgress?.answer ?? "");
+    const [answers, setAnswers] = useState(restoredProgress?.answers ?? []);
+    const [loadingMcqs, setLoadingMcqs] = useState(!restoredProgress);
     const [loadingQuestion, setLoadingQuestion] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [finishing, setFinishing] = useState(false);
@@ -147,6 +149,12 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
     };
 
     useEffect(() => {
+        if (restoredProgress) {
+            return () => {
+                mcqAbortRef.current?.abort();
+                questionAbortRef.current?.abort();
+            };
+        }
         setPhase("mcq");
         setMcqs([]);
         setCurrentMcq(0);
@@ -166,6 +174,13 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [interviewConfig]);
+
+    useEffect(() => {
+        saveRoomProgress(userId, interviewConfig, {
+            phase, mcqs, currentMcq, selectedOption, mcqAnswers,
+            currentQuestion, question, answer, answers,
+        });
+    }, [userId, interviewConfig, phase, mcqs, currentMcq, selectedOption, mcqAnswers, currentQuestion, question, answer, answers]);
 
     const startOpenQuestions = async () => {
         setPhase("open");
@@ -203,6 +218,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
                     ...updatedAnswers,
                     { type: "mcqSubmission", mcqAnswers },
                 ]);
+                clearRoomProgress(userId);
             } finally {
                 setFinishing(false);
             }
@@ -243,6 +259,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview, theme, onToggleThem
                 ...completedWritten,
                 { type: "mcqSubmission", mcqAnswers: completedMcqs },
             ]);
+            clearRoomProgress(userId);
         } finally {
             setFinishing(false);
         }

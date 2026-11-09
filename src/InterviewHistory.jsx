@@ -54,7 +54,7 @@ export default function InterviewHistory({ history = [], loading = false, onBack
                         <div className="history-list">
                             {latestFirst.map((item) => (
                                 <button className="history-session" key={item.id} type="button" onClick={() => setSelectedId(item.id)}>
-                                    <span><b>{item.jobRole || "Interview"}</b><small>{item.interviewType || "Practice"} · {item.questionsAnswered || 0} questions</small></span>
+                                    <span><b>{item.jobRole || "Interview"}</b><small>{item.interviewType || "Practice"} · {item.questionsAnswered || 0} questions</small>{String(item.id || "").startsWith("local-") && <small role="status">Not saved to your account · available in this tab only</small>}</span>
                                     <strong>{Number(item.score || 0)}/100</strong>
                                     <span className="history-open">Review answers →</span>
                                 </button>
