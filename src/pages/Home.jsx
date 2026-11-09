@@ -8,6 +8,7 @@ function Home({
     onSignIn,
     user,
     onLogout,
+    onReviewHistory,
     interviewStats,
     theme = "light",
     onToggleTheme,
@@ -267,18 +268,8 @@ function Home({
                             </div>
                             
                             
-                            {/* Trend */}
-                            <div className="profile-stat interview-stat">
-                                
-                                <span>
-                                    🔥 Trend
-                                </span>
-                                
-                                <strong>
-                                    {interviewStats?.trend || "—"}
-                                </strong>
-                            </div>
-                            
+                            <button type="button" className="profile-review-button" onClick={() => { setShowProfile(false); onReviewHistory(); }}>📋 View quizzes & answer reviews →</button>
+
                         <div className="profile-divider"></div>
 
 
