@@ -28,6 +28,10 @@ Use two test accounts (A and B) and a correctly configured **staging** Supabase 
 - [ ] Confirm AI failures present labeled fallback results (not falsely labeled AI feedback).
 - [ ] Save an interview as A, then log in as B: B must not be able to read or modify A's interview records.
 - [ ] Check mobile layouts and loading/error states.
+- [ ] Turn on dark mode on the homepage, then visit interview setup, MCQ questions, written questions, results, and saved answer review; confirm backgrounds, cards, input fields, answer selections, score labels, and warnings remain readable.
+- [ ] Use the theme switch on an interview question, verify current answer and question number are preserved, then refresh the site and confirm the selected theme persists.
+- [ ] Return to light mode on a later screen and repeat the full flow on a narrow mobile viewport.
+- [ ] Test sign-in, sign-up and password recovery screens in both themes.
 - [ ] In browser network developer tools, verify AI provider secret keys are **never** sent to the browser.
 - [ ] Verify `/api/interview`, `/api/agent`, and `/api/local-evaluate` deny missing/expired access tokens.
 - [ ] Verify rate limiting for repeated auth attempts through Supabase and any deployed fallback route.
