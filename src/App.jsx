@@ -405,10 +405,10 @@ function App() {
     if (authLoading) return <div className="app-loading">Loading...</div>;
     if (currentPage === "signin") return <SignIn onLogin={handleLogin} onBack={() => setCurrentPage("home")} onSignUp={() => setCurrentPage("signup")} />;
     if (currentPage === "signup") return <SignUp onSignUp={handleSignUp} onBack={() => setCurrentPage("home")} onSignIn={() => setCurrentPage("signin")} />;
-    if (currentPage === "history") return <InterviewHistory history={interviewHistory} loading={historyLoading} onBack={() => setCurrentPage("home")} />;
-    if (currentPage === "setup") return <InterviewSetup onStartInterview={handleStartInterview} onBack={() => setCurrentPage("home")} />;
-    if (currentPage === "room") return <InterviewRoom interviewConfig={interviewConfig} onFinishInterview={handleFinishInterview} />;
-    if (currentPage === "results") return <InterviewResults interviewConfig={interviewConfig} interviewAnswers={interviewAnswers} interviewAnalysis={interviewAnalysis} analysisError={analysisError} onRetake={handleRetakeInterview} onHome={() => setCurrentPage("home")} />;
+    if (currentPage === "history") return <InterviewHistory history={interviewHistory} loading={historyLoading} onBack={() => setCurrentPage("home")} theme={theme} onToggleTheme={handleToggleTheme} />;
+    if (currentPage === "setup") return <InterviewSetup onStartInterview={handleStartInterview} onBack={() => setCurrentPage("home")} theme={theme} onToggleTheme={handleToggleTheme} />;
+    if (currentPage === "room") return <InterviewRoom interviewConfig={interviewConfig} onFinishInterview={handleFinishInterview} theme={theme} onToggleTheme={handleToggleTheme} />;
+    if (currentPage === "results") return <InterviewResults interviewConfig={interviewConfig} interviewAnswers={interviewAnswers} interviewAnalysis={interviewAnalysis} analysisError={analysisError} onRetake={handleRetakeInterview} onHome={() => setCurrentPage("home")} theme={theme} onToggleTheme={handleToggleTheme} />;
 
     return (
         <Home
