@@ -60,7 +60,7 @@ const cleanJsonText = (text) =>
         .replace(/\s*\`\`\`$/i, "")
         .trim();
 
-const parseJsonOutput = (text) => {
+const parseJsonOutput = (text, context = "analysis") => {
     const cleaned = cleanJsonText(text);
 
     try {
@@ -69,10 +69,12 @@ const parseJsonOutput = (text) => {
         console.error("AI returned invalid JSON:", {
             message: error?.message,
             outputLength: cleaned.length,
-            outputTail: cleaned.slice(-500),
+            context,
         });
         throw new Error(
-            "The AI returned incomplete analysis data. Please retry the interview analysis."
+            context === "question"
+                ? "The AI question response was incomplete. A practice question was used instead."
+                : "The AI returned incomplete analysis data. Please retry the interview analysis."
         );
     }
 };
@@ -161,7 +163,7 @@ const evaluateMcqs = (config, mcqAnswers) => {
 
     let correct = 0;
 
-    const results = questions.map((question) => {
+    const results = questions.filter((question) => submitted.has(question.id)).map((question) => {
         const selectedIndex = submitted.get(question.id) ?? -1;
         const isCorrect = selectedIndex === question.correctIndex;
 
@@ -177,10 +179,38 @@ const evaluateMcqs = (config, mcqAnswers) => {
         };
     });
 
-    const total = questions.length;
+    const total = results.length;
     const score = total ? Math.round((correct / total) * 100) : 0;
 
     return { score, correct, total, results };
+};
+
+// Finishing during the MCQ round does not need an AI call; only submitted
+// questions are scored, and no written-answer skills are fabricated.
+const buildMcqOnlyEvaluation = (config, mcqAnswers) => {
+    const mcq = evaluateMcqs(config, mcqAnswers);
+    return {
+        analysisMode: "mcq-only",
+        overallScore: mcq.score,
+        subjectiveScore: 0,
+        communication: 0,
+        answerQuality: 0,
+        technicalKnowledge: 0,
+        confidence: 0,
+        performanceSummary: `You answered ${mcq.total} multiple-choice question${mcq.total === 1 ? "" : "s"}, with ${mcq.correct} correct. Only questions you submitted have been scored.`,
+        strongestSkill: "MCQ knowledge check completed; written interview skills were not assessed.",
+        skillToImprove: "Review any incorrect multiple-choice answers and try the full interview to receive written-answer feedback.",
+        recommendedNextStep: "Review your submitted choices, then practice the remaining interview questions.",
+        strengths: mcq.correct ? ["Correctly answered at least one multiple-choice question."] : [],
+        improvements: mcq.correct < mcq.total ? ["Review the incorrect multiple-choice questions in your answer history."] : [],
+        evaluatedAnswers: [],
+        totalQuestions: mcq.total,
+        subjectiveQuestions: 0,
+        mcqQuestions: mcq.total,
+        mcqScore: mcq.score,
+        mcqCorrect: mcq.correct,
+        mcqResults: mcq.results,
+    };
 };
 
 const evaluateInterview = async ({
@@ -416,12 +446,6 @@ export default async function handler(req, res) {
             return send(res, 200, { questions, totalQuestions: questions.length });
         }
 
-        if (!openAIKey) {
-            return send(res, 503, {
-                error: "AI interviewer is not configured yet. Add OPENAI_API_KEY to the server environment.",
-            });
-        }
-
         if (action === "evaluate") {
             const submittedAnswers = Array.isArray(body.answers)
                 ? body.answers.slice(0, 11)
@@ -442,6 +466,16 @@ export default async function handler(req, res) {
                 return send(res, 400, { error: "No interview answers were provided." });
             }
 
+            if (!answers.length) {
+                return send(res, 200, buildMcqOnlyEvaluation(config, mcqAnswers));
+            }
+
+            if (!openAIKey) {
+                return send(res, 503, {
+                    error: "AI interviewer is not configured yet. Add OPENAI_API_KEY to the server environment.",
+                });
+            }
+
             const evaluation = await evaluateInterview({
                 openAIKey,
                 model,
@@ -451,6 +485,12 @@ export default async function handler(req, res) {
             });
 
             return send(res, 200, evaluation);
+        }
+
+        if (!openAIKey) {
+            return send(res, 503, {
+                error: "AI interviewer is not configured yet. Add OPENAI_API_KEY to the server environment.",
+            });
         }
 
         const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
@@ -495,7 +535,9 @@ export default async function handler(req, res) {
             body: JSON.stringify({
                 model,
                 input: prompt,
-                max_output_tokens: 220,
+                // Reserve enough tokens for reasoning as well as the single JSON question.
+                // The previous 220-token limit frequently truncated structured output.
+                max_output_tokens: 1200,
                 text: {
                     format: {
                         type: "json_schema",
@@ -542,7 +584,13 @@ export default async function handler(req, res) {
 
         const aiData = await aiResponse.json();
         const outputText = extractOutputText(aiData);
-        const parsed = parseJsonOutput(outputText);
+        if (aiData?.status === "incomplete") {
+            console.warn("AI question generation incomplete:", {
+                reason: aiData?.incomplete_details?.reason,
+                usedOutputTokens: aiData?.usage?.output_tokens,
+            });
+        }
+        const parsed = parseJsonOutput(outputText, "question");
         const question = String(parsed?.question || "").trim();
 
         if (!question) {
