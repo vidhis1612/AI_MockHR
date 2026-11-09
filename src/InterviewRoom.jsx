@@ -44,7 +44,11 @@ function InterviewRoom({ interviewConfig, userId, onFinishInterview, theme, onTo
         mcqAbortRef.current?.abort();
         const controller = new AbortController();
         mcqAbortRef.current = controller;
-        const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+        let timedOut = false;
+        const timeout = setTimeout(() => {
+            timedOut = true;
+            controller.abort();
+        }, REQUEST_TIMEOUT_MS);
         setLoadingMcqs(true);
         setError("");
 
@@ -67,12 +71,11 @@ function InterviewRoom({ interviewConfig, userId, onFinishInterview, theme, onTo
             setCurrentMcq(0);
             setSelectedOption(null);
         } catch (requestError) {
-            if (requestError?.name === "AbortError") {
-                if (controller.signal.aborted) return;
-            } else {
-                console.error("MCQ request failed:", requestError);
-                setError(requestError.message || "Could not load the multiple-choice questions.");
-            }
+            if (requestError?.name === "AbortError" && !timedOut) return;
+            console.error("MCQ request failed:", requestError);
+            setError(timedOut
+                ? "Loading multiple-choice questions timed out. Please retry."
+                : requestError.message || "Could not load the multiple-choice questions.");
         } finally {
             clearTimeout(timeout);
             if (mcqAbortRef.current === controller) {
