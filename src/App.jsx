@@ -25,7 +25,7 @@ function loadTheme() {
     }
 }
 // Keep both client attempts below Vercel's 60-second function limit.
-const ANALYSIS_TIMEOUT_MS = 56000;
+const ANALYSIS_TIMEOUT_MS = 40000;
 const LOCAL_ANALYSIS_TIMEOUT_MS = 12000;
 
 function loadAppState() {
@@ -91,7 +91,7 @@ async function requestInterviewAnalysis(config, answers) {
     const accessToken = await getSessionToken();
     let lastError;
 
-    for (let attempt = 1; attempt <= 2; attempt += 1) {
+    for (let attempt = 1; attempt <= 1; attempt += 1) {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), ANALYSIS_TIMEOUT_MS);
 
