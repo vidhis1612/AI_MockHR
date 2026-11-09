@@ -147,6 +147,7 @@ function InterviewResults({
                                             <strong>{isLocalFallback ? "Assessment feedback" : "AI feedback"}</strong>
                                             <p>{item.feedback}</p>
                                         </div>
+                                        {item.suggestedAnswer && <div className="answer-suggestion"><strong>Illustrative stronger answer</strong><p>{item.suggestedAnswer}</p></div>}
                                     </article>
                                 ))}
                             </div>
