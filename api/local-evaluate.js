@@ -80,7 +80,8 @@ const scoreAnswer = (question, answer, role) => {
     else if (evidenceHits >= 2 && overlap > 0.15) feedback = "Your answer is reasonably specific and connected to the question. Keep the same structure while adding measurable outcomes where possible.";
     else if (overlap > 0.1) feedback = "Your answer addresses part of the question. Make the connection more explicit and add evidence, examples, or trade-offs.";
     else feedback = "The answer contains useful information, but it should be more directly tied to the question with clearer reasoning and specific evidence.";
-    return { question, answer: answerText, score, communication, answerQuality, technicalKnowledge, confidence, feedback, type: "open" };
+    const suggestedAnswer = "Start with a direct response to the question, explain the relevant reasoning or steps, illustrate with a genuine example from your experience, and finish with the result or what you learned. Avoid claiming experience you do not have.";
+    return { question, answer: answerText, score, communication, answerQuality, technicalKnowledge, confidence, feedback, suggestedAnswer, type: "open" };
 };
 
 const evaluateMcqs = (config, mcqAnswers) => {
