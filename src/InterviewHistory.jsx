@@ -47,6 +47,7 @@ export default function InterviewHistory({ history = [], loading = false, onBack
                 <div className="history-toolbar"><button className="history-back" type="button" onClick={() => selected ? setSelectedId(null) : onBack()}>← {selected ? "All interviews" : "Back to home"}</button><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div>
                 <h1>{selected ? "Your answer review" : "My interviews & quiz review"}</h1>
                 <p className="history-subtitle">{selected ? "Compare what you submitted with the available correct answers and personalized feedback." : "Select a completed interview to review its multiple-choice and written questions."}</p>
+                {selected?.analysisMode === "local-fallback" && <p className="history-guidance" role="status">Local assessment · AI analysis was unavailable. {selected.analysisWarning}</p>}
                 {!selected ? (
                     <>
                         {loading && <p role="status">Loading interview history…</p>}
@@ -54,7 +55,7 @@ export default function InterviewHistory({ history = [], loading = false, onBack
                         <div className="history-list">
                             {latestFirst.map((item) => (
                                 <button className="history-session" key={item.id} type="button" onClick={() => setSelectedId(item.id)}>
-                                    <span><b>{item.jobRole || "Interview"}</b><small>{item.interviewType || "Practice"} · {item.questionsAnswered || 0} questions</small>{String(item.id || "").startsWith("local-") && <small role="status">Not saved to your account · available in this tab only</small>}</span>
+                                    <span><b>{item.jobRole || "Interview"}</b><small>{item.interviewType || "Practice"} · {item.questionsAnswered || 0} {item.questionsAnswered === 1 ? "question" : "questions"}</small>{item.analysisMode === "local-fallback" && <small>Local assessment · AI unavailable</small>}{String(item.id || "").startsWith("local-") && <small role="status">Not saved to your account · available in this tab only</small>}</span>
                                     <strong>{Number(item.score || 0)}/100</strong>
                                     <span className="history-open">Review answers →</span>
                                 </button>
@@ -73,3 +74,4 @@ export default function InterviewHistory({ history = [], loading = false, onBack
         </main>
     );
 }
+
