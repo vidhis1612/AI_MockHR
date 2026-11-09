@@ -230,7 +230,7 @@ function InterviewRoom({ interviewConfig, onFinishInterview }) {
                 <motion.div className="interview-info" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                     <span>{interviewConfig?.jobRole}</span>
                     <span>{interviewConfig?.interviewType}</span>
-                    <span>{interviewConfig?.experience}</span>
+                    {String(interviewConfig?.experience || "").trim() && <span>{interviewConfig.experience}</span>}
                     <span>{interviewConfig?.difficulty || "Medium"} Difficulty</span>
                     <span>{isMcqPhase ? "MCQ Round" : "AI Interview Round"}</span>
                 </motion.div>
