@@ -42,7 +42,7 @@ export default function InterviewHistory({ history = [], loading = false, onBack
     const answers = selected?.evaluatedAnswers || [];
 
     return (
-        <main className="history-page">
+        <main className={`history-page${theme === "dark" ? " history-dark" : ""}`}>
             <div className="history-shell">
                 <div className="history-toolbar"><button className="history-back" type="button" onClick={() => selected ? setSelectedId(null) : onBack()}>← {selected ? "All interviews" : "Back to home"}</button><ThemeToggle theme={theme} onToggleTheme={onToggleTheme} /></div>
                 <h1>{selected ? "Your answer review" : "My interviews & quiz review"}</h1>

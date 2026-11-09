@@ -89,13 +89,13 @@ const evaluateMcqs = (config, mcqAnswers) => {
     const expectedIds = new Set(questions.map((question) => question.id));
     const submitted = new Map((Array.isArray(mcqAnswers) ? mcqAnswers : []).filter((item) => expectedIds.has(String(item?.id || ""))).map((item) => [String(item.id), Number(item.selectedIndex)]));
     let correct = 0;
-    const results = questions.map((question) => {
+    const results = questions.filter((question) => submitted.has(question.id)).map((question) => {
         const selectedIndex = Number.isInteger(submitted.get(question.id)) ? submitted.get(question.id) : -1;
         const isCorrect = selectedIndex === question.correctIndex;
         if (isCorrect) correct += 1;
         return { id: question.id, question: question.question, options: question.options, selectedIndex, correctIndex: question.correctIndex, isCorrect };
     });
-    const total = questions.length;
+    const total = results.length;
     return { score: total ? Math.round((correct / total) * 100) : 0, correct, total, results };
 };
 

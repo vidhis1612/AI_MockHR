@@ -12,9 +12,10 @@ function InterviewResults({
     theme,
     onToggleTheme,
 }) {
-    const totalAnswers = interviewAnswers?.length || 0;
+    const totalAnswers = Number(interviewAnalysis?.totalQuestions ?? interviewAnswers?.length ?? 0);
     const hasAnalysis = Boolean(interviewAnalysis);
     const isLocalFallback = interviewAnalysis?.analysisMode === "local-fallback";
+    const isMcqOnly = interviewAnalysis?.analysisMode === "mcq-only";
     const warning = interviewAnalysis?.analysisWarning || analysisError;
 
     const getAverage = (key) => {
@@ -47,9 +48,9 @@ function InterviewResults({
             <main className="results-container">
                 <motion.section className="results-title" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
                     <p className="results-label">INTERVIEW COMPLETED</p>
-                    <h1>{isLocalFallback ? "Interview assessment 🎯" : "Interview analysis 🎯"}</h1>
+                    <h1>{isMcqOnly ? "Quiz results 🎯" : isLocalFallback ? "Interview assessment 🎯" : "Interview analysis 🎯"}</h1>
                     <p>
-                        {isLocalFallback ? "A local transcript assessment of your actual answers from the " : "AI analysis of your actual answers from the "}
+                        {isMcqOnly ? "Review the multiple-choice questions you answered in your " : isLocalFallback ? "A local transcript assessment of your actual answers from the " : "AI analysis of your actual answers from the "}
                         {interviewConfig?.jobRole || "selected role"} interview.
                     </p>
                 </motion.section>
@@ -78,14 +79,14 @@ function InterviewResults({
                                 <span>/ 100</span>
                             </div>
                             <div className="score-info">
-                                <p className="section-eyebrow">{isLocalFallback ? "LOCAL ASSESSMENT" : "AI ASSESSMENT"}</p>
+                                <p className="section-eyebrow">{isMcqOnly ? "QUIZ ASSESSMENT" : isLocalFallback ? "LOCAL ASSESSMENT" : "AI ASSESSMENT"}</p>
                                 <h2>Overall Performance</h2>
                                 <p>{interviewAnalysis.performanceSummary || "The completed interview transcript was assessed."}</p>
                                 <div className="performance-badge">{getPerformanceLabel(overallScore)}</div>
                             </div>
                         </motion.section>
 
-                        <section className="performance-section">
+                        {!isMcqOnly && <section className="performance-section">
                             <div className="section-heading">
                                 <div>
                                     <p className="section-eyebrow">EVIDENCE-BASED BREAKDOWN</p>
@@ -99,15 +100,15 @@ function InterviewResults({
                                 <PerformanceCard title="Technical Knowledge" score={technicalScore} icon="🧠" />
                                 <PerformanceCard title="Confidence" score={confidenceScore} icon="🎯" />
                             </div>
-                        </section>
+                        </section>}
 
                         <motion.section className="ai-insights-section" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                             <div className="ai-insights-header">
                                 <div className="ai-insights-icon">🧠</div>
                                 <div>
-                                    <p className="section-eyebrow">{isLocalFallback ? "INTERVIEW INSIGHTS" : "PERSONALIZED BY AI"}</p>
-                                    <h2>{isLocalFallback ? "Interview Insights" : "AI Insights"}</h2>
-                                    <p className="results-description">Three focused takeaways from your actual interview performance.</p>
+                                    <p className="section-eyebrow">{isMcqOnly ? "MCQ INSIGHTS" : isLocalFallback ? "INTERVIEW INSIGHTS" : "PERSONALIZED BY AI"}</p>
+                                    <h2>{isMcqOnly ? "Quiz takeaways" : isLocalFallback ? "Interview Insights" : "AI Insights"}</h2>
+                                    <p className="results-description">{isMcqOnly ? "Review the questions you answered before finishing early." : "Three focused takeaways from your actual interview performance."}</p>
                                 </div>
                             </div>
                             <div className="ai-insights-grid">
@@ -118,11 +119,34 @@ function InterviewResults({
                         </motion.section>
 
                         <section className="feedback-grid">
-                            <FeedbackCard className="strengths-card" icon="✓" title="Your Strengths" items={interviewAnalysis.strengths} emptyText="No specific strength was identified strongly enough from the transcript." eyebrow={isLocalFallback ? "ASSESSMENT IDENTIFIED" : "AI IDENTIFIED"} />
-                            <FeedbackCard className="improvement-card" icon="↗" title="Areas to Improve" items={interviewAnalysis.improvements} emptyText="No major improvement area was identified from the transcript." eyebrow={isLocalFallback ? "ASSESSMENT IDENTIFIED" : "AI IDENTIFIED"} />
+                            <FeedbackCard className="strengths-card" icon="✓" title="Your Strengths" items={interviewAnalysis.strengths} emptyText="No specific strength was identified strongly enough from the transcript." eyebrow={isMcqOnly ? "QUIZ SUMMARY" : isLocalFallback ? "ASSESSMENT IDENTIFIED" : "AI IDENTIFIED"} />
+                            <FeedbackCard className="improvement-card" icon="↗" title="Areas to Improve" items={interviewAnalysis.improvements} emptyText="No major improvement area was identified from the transcript." eyebrow={isMcqOnly ? "QUIZ SUMMARY" : isLocalFallback ? "ASSESSMENT IDENTIFIED" : "AI IDENTIFIED"} />
                         </section>
 
-                        <section className="answer-review-section">
+                        {Array.isArray(interviewAnalysis?.mcqResults) && interviewAnalysis.mcqResults.length > 0 && (
+                            <section className="answer-review-section">
+                                <div className="section-heading">
+                                    <p className="section-eyebrow">MULTIPLE-CHOICE REVIEW</p>
+                                    <h2>Your quiz answers</h2>
+                                    <p className="results-description">Only the MCQs you submitted are listed here.</p>
+                                </div>
+                                <div className="answer-review-list">
+                                    {interviewAnalysis.mcqResults.map((item, index) => (
+                                        <article className="answer-review-card" key={item.id || index}>
+                                            <div className="answer-review-top"><span>MCQ {index + 1}</span><strong>{item.isCorrect ? "Correct" : "Review"}</strong></div>
+                                            <h3>{item.question}</h3>
+                                            <div className="candidate-answer">
+                                                <span>Your selection</span>
+                                                <p>{Number.isInteger(item.selectedIndex) && item.selectedIndex >= 0 ? `${String.fromCharCode(65 + item.selectedIndex)} — ${item.options?.[item.selectedIndex] || ""}` : "Not answered"}</p>
+                                            </div>
+                                            <div className="answer-feedback"><strong>Correct answer</strong><p>{String.fromCharCode(65 + item.correctIndex)} — {item.options?.[item.correctIndex] || "Correct option"}</p></div>
+                                        </article>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+
+                        {!isMcqOnly && <section className="answer-review-section">
                             <div className="section-heading">
                                 <p className="section-eyebrow">{isLocalFallback ? "QUESTION-BY-QUESTION" : "QUESTION-BY-QUESTION"}</p>
                                 <h2>{isLocalFallback ? "Answer Review" : "AI Answer Review"}</h2>
@@ -154,7 +178,7 @@ function InterviewResults({
                                     </article>
                                 ))}
                             </div>
-                        </section>
+                        </section>}
                     </>
                 ) : (
                     <section className="analysis-empty-card">

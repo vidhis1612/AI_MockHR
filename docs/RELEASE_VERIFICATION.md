@@ -25,6 +25,13 @@ Use two test accounts (A and B) and a correctly configured **staging** Supabase 
 - [ ] Enter a wrong password and confirm a usable error without sensitive data in the console.
 - [ ] Request password recovery, use the emailed link, update the password, and log in with the new password.
 - [ ] Complete HR, technical, and mixed interview flows through results.
+- [ ] Start MCQ mode, select only the first MCQ, press **Finish Interview**, confirm, and ensure the result is **1 question answered** (not 4 or 10).
+- [ ] Cancel the early-finish dialog and confirm the selected MCQ or drafted written answer is still present.
+- [ ] During written questions, type an answer and press **Finish Interview**: confirm the draft is included in the result and saved review.
+- [ ] Finish a full 10-question interview and verify results still include all 4 MCQs plus 6 written answers.
+- [ ] Check that a valid AI-generated question appears without a fallback notice; if the AI provider returns an incomplete response, verify the client displays a low-priority practice-question notice rather than claiming the completed interview analysis failed.
+- [ ] With dark mode enabled, open **Profile → View quizzes & answer reviews**, inspect question cards and scores, and switch themes without leaving the review.
+
 - [ ] Confirm AI failures present labeled fallback results (not falsely labeled AI feedback).
 - [ ] Save an interview as A, then log in as B: B must not be able to read or modify A's interview records.
 - [ ] Check mobile layouts and loading/error states.
