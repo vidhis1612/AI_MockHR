@@ -405,3 +405,126 @@
         min-height: 160px;
     }
 }
+
+
+/* Scope the final interview layout to the room so legacy index.css cannot
+   give the text field a different theme from the question card. */
+.interview-page .interview-container {
+    width: min(900px, calc(100% - 40px));
+    padding: 34px 0 56px;
+}
+
+.interview-page .interview-info {
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.interview-page .ai-interviewer {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-height: 300px;
+    margin: 0 0 22px;
+    padding: 40px clamp(22px, 4vw, 42px);
+}
+
+.interview-page .ai-interviewer h1 {
+    max-width: 760px;
+    font-size: clamp(27px, 3.6vw, 42px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.interview-page .mcq-interviewer {
+    min-height: 420px;
+}
+
+.interview-page .mcq-options {
+    width: 100%;
+    max-width: 760px;
+}
+
+.interview-page .answer-section {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+}
+
+.interview-page .answer-section textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 180px;
+    padding: 18px 20px;
+    border: 1px solid #d1d5db;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #111827;
+    font: 400 16px/1.6 Arial, Helvetica, sans-serif;
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.04);
+}
+
+.interview-page .answer-section textarea::placeholder {
+    color: #6b7280;
+}
+
+.interview-page .answer-section textarea:focus {
+    border-color: #6366f1;
+    outline: 3px solid rgba(99, 102, 241, 0.15);
+    outline-offset: 1px;
+}
+
+.interview-page .answer-section textarea:disabled {
+    background: #f9fafb;
+    color: #4b5563;
+}
+
+.interview-page .submit-answer-btn {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 54px;
+    margin-top: 14px;
+}
+
+.interview-page .question-dots {
+    margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+    .interview-page .interview-container {
+        width: calc(100% - 32px);
+        padding: 24px 0 44px;
+    }
+
+    .interview-page .interview-info {
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .interview-page .ai-interviewer {
+        min-height: 260px;
+        margin-bottom: 18px;
+        padding: 30px 18px;
+    }
+
+    .interview-page .ai-interviewer h1 {
+        font-size: clamp(23px, 5.8vw, 29px);
+    }
+
+    .interview-page .mcq-interviewer {
+        min-height: 360px;
+    }
+
+    .interview-page .mcq-options {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .interview-page .answer-section textarea {
+        min-height: 160px;
+        padding: 16px;
+    }
+}
