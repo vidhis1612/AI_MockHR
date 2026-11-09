@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex -- NUL characters are deliberately removed from untrusted input. */
 const send = (res, status, body) => {
     res.status(status);
     res.setHeader("Content-Type", "application/json");

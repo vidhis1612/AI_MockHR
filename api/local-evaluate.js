@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex -- NUL characters are deliberately removed from untrusted input. */
 import { getMcqsForInterview } from "./_mcqBank.js";
 
 const send = (res, status, body) => {
@@ -87,7 +88,7 @@ const scoreAnswer = (question, answer, role) => {
 const evaluateMcqs = (config, mcqAnswers) => {
     const questions = getMcqsForInterview(config);
     const expectedIds = new Set(questions.map((question) => question.id));
-    const submitted = new Map((Array.isArray(mcqAnswers) ? mcqAnswers : []).filter((item) => expectedIds.has(String(item?.id || ""))).map((item) => [String(item.id), Number(item.selectedIndex)]));
+    const submitted = new Map((Array.isArray(mcqAnswers) ? mcqAnswers : []).filter((item) => expectedIds.has(String(item?.id || ""))).map((item) => [String(item.id), Number.isInteger(item.selectedIndex) && item.selectedIndex >= 0 && item.selectedIndex <= 3 ? item.selectedIndex : -1]));
     let correct = 0;
     const results = questions.filter((question) => submitted.has(question.id)).map((question) => {
         const selectedIndex = Number.isInteger(submitted.get(question.id)) ? submitted.get(question.id) : -1;
@@ -170,7 +171,15 @@ export default async function handler(req, res) {
     try {
         const user = await validateSession(supabaseUrl, supabaseKey, accessToken);
         if (!user?.id) return send(res, 401, { error: "Invalid or expired session." });
-        const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+        let body;
+        try {
+            body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+        } catch {
+            return send(res, 400, { error: "Request body must contain valid JSON." });
+        }
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+            return send(res, 400, { error: "Request body must be an object." });
+        }
         const config = body.config || {};
         const submittedAnswers = Array.isArray(body.answers) ? body.answers.slice(0, 11) : [];
         const mcqSubmission = submittedAnswers.find((item) => item?.type === "mcqSubmission");

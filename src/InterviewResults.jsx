@@ -7,6 +7,9 @@ function InterviewResults({
     interviewAnswers,
     interviewAnalysis,
     analysisError,
+    hasPendingSave = false,
+    savingInterview = false,
+    onRetrySave,
     onRetake,
     onHome,
     theme,
@@ -16,7 +19,7 @@ function InterviewResults({
     const hasAnalysis = Boolean(interviewAnalysis);
     const isLocalFallback = interviewAnalysis?.analysisMode === "local-fallback";
     const isMcqOnly = interviewAnalysis?.analysisMode === "mcq-only";
-    const warning = interviewAnalysis?.analysisWarning || analysisError;
+    const warning = interviewAnalysis?.analysisWarning;
 
     const getAverage = (key) => {
         if (!interviewAnswers?.length) return 0;
@@ -68,6 +71,13 @@ function InterviewResults({
                                 ? "The score and feedback shown here came from the completed interview assessment."
                                 : "No fabricated score has been shown."}
                         </small>
+                    </div>
+                )}
+
+                {analysisError && (
+                    <div className="results-analysis-error" role="alert">
+                        <strong>{hasAnalysis ? "Interview history was not saved" : "Interview assessment unavailable"}</strong>
+                        <span>{analysisError}</span>
                     </div>
                 )}
 
@@ -202,6 +212,11 @@ function InterviewResults({
                 </section>
 
                 <div className="results-actions">
+                    {hasPendingSave && (
+                        <button type="button" className="retake-btn" onClick={onRetrySave} disabled={savingInterview}>
+                            {savingInterview ? "Saving to your account..." : "Retry saving interview"}
+                        </button>
+                    )}
                     <button className="retake-btn" onClick={onRetake}>Retake Interview</button>
                     <button className="home-results-btn" onClick={onHome}>Back to Home</button>
                 </div>

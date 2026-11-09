@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex -- NUL characters are deliberately removed from untrusted input. */
 import { getMcqsForInterview } from "./_mcqBank.js";
 
 const send = (res, status, body) => {
@@ -43,7 +44,7 @@ const isValidSupabaseUrl = (value) => {
 };
 
 const extractOutputText = (data) => {
-    if (typeof data?.output_text === "string") return data.output_text;
+    if (typeof data?.output_text === "string" && data.output_text.trim()) return data.output_text;
 
     return (data?.output || [])
         .flatMap((item) => item?.content || [])
@@ -55,9 +56,9 @@ const extractOutputText = (data) => {
 const cleanJsonText = (text) =>
     String(text || "")
         .trim()
-        .replace(/^\`\`\`json\s*/i, "")
-        .replace(/^\`\`\`\s*/i, "")
-        .replace(/\s*\`\`\`$/i, "")
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/i, "")
         .trim();
 
 const parseJsonOutput = (text, context = "analysis") => {
@@ -143,7 +144,7 @@ const sanitizeAnswerText = (value) =>
         .slice(0, 5000);
 
 const sanitizeMcqAnswer = (value) => {
-    const selectedIndex = Number(value);
+    const selectedIndex = value;
     return Number.isInteger(selectedIndex) && selectedIndex >= 0 && selectedIndex <= 3
         ? selectedIndex
         : -1;
@@ -247,7 +248,8 @@ const evaluateInterview = async ({
 - For each written question, provide suggestedAnswer: a concise illustrative strong response that directly addresses the actual question. Do not attribute invented projects, accomplishments or personal history to the candidate; use clearly hypothetical examples when helpful.\n- Identify the candidate's strongest skill from demonstrated evidence in the interview.\n- Identify one skill or area that would most improve the candidate's performance.\n- Recommend one concrete next step the candidate can take before the next interview.\n- Keep strongestSkill, skillToImprove, and recommendedNextStep concise.\n- Do not invent experience, projects, technologies, or facts.\n- All scores must be integers from 0 to 100.\n- Return exactly one evaluatedAnswers item for each interview answer.\n- Keep every feedback and summary concise so the response cannot be truncated.\n- Do not include the candidate's full answer in the AI output; the server will attach the original answer.\n\nReturn only the requested structured JSON.`;
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 50000);
+    // Include the preceding auth request in Vercel’s 60-second execution budget.
+    const timeout = setTimeout(() => controller.abort(), 43000);
 
     try {
         const response = await fetch("https://api.openai.com/v1/responses", {
@@ -259,7 +261,8 @@ const evaluateInterview = async ({
             body: JSON.stringify({
                 model,
                 input: prompt,
-                max_output_tokens: 5000,
+                // Allow room for reasoning plus one structured review per answer.
+                max_output_tokens: Math.min(12000, 2500 + normalizedAnswers.length * 1100),
                 text: {
                     format: {
                         type: "json_schema",
@@ -345,6 +348,9 @@ const evaluateInterview = async ({
         }
 
         const data = await response.json();
+        if (data?.status === "incomplete") {
+            throw new Error("The AI used its output budget before completing the evaluation.");
+        }
         const outputText = extractOutputText(data);
 
         if (!outputText) throw new Error("The AI returned an empty evaluation.");
@@ -433,8 +439,15 @@ export default async function handler(req, res) {
 
         if (!user?.id) return send(res, 401, { error: "Invalid or expired session." });
 
-        const body =
-            typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+        let body;
+        try {
+            body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+        } catch {
+            return send(res, 400, { error: "Request body must contain valid JSON." });
+        }
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+            return send(res, 400, { error: "Request body must be an object." });
+        }
         const action = body.action || "question";
         const config = body.config || {};
 
@@ -537,7 +550,7 @@ export default async function handler(req, res) {
                 input: prompt,
                 // Reserve enough tokens for reasoning as well as the single JSON question.
                 // The previous 220-token limit frequently truncated structured output.
-                max_output_tokens: 1200,
+                max_output_tokens: 1800,
                 text: {
                     format: {
                         type: "json_schema",
@@ -588,6 +601,10 @@ export default async function handler(req, res) {
             console.warn("AI question generation incomplete:", {
                 reason: aiData?.incomplete_details?.reason,
                 usedOutputTokens: aiData?.usage?.output_tokens,
+            });
+            return send(res, 502, {
+                error: "The AI question could not be completed. A practice question will be used for this round.",
+                code: "AI_QUESTION_INCOMPLETE",
             });
         }
         let parsed;
