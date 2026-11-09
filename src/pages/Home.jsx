@@ -202,7 +202,7 @@ function Home({
                         {/* Interviews */}
 
                         {/* Interviews Completed */}
-                        <div className="profile-stat interview-stat">
+                        <button type="button" className="profile-stat interview-stat profile-stat-action" onClick={() => { setShowProfile(false); onReviewHistory(); }}>
                             <span>
                                 🎯 Interviews Completed
                             </span>
@@ -211,7 +211,7 @@ function Home({
                                 {interviewStats?.totalInterviews || 0}
                             </strong>
 
-                        </div>
+                        </button>
                         
                         
                         {/* Average Score */}
