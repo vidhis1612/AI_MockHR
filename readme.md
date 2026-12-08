@@ -20,7 +20,7 @@ AI MockHR is an interview-practice web application built with React, Vite, and s
 - npm
 - Supabase project with email/password Auth enabled
 - OpenAI API key for AI interviewer features
-- Optional Gemini API key for the career coach (the coach may also use OpenAI)
+- Optional Gemini API key for the AI Career Coach (Gemini is preferred when configured; OpenAI is the fallback)
 
 ## Local setup
 
@@ -35,6 +35,10 @@ AI MockHR is an interview-practice web application built with React, Vite, and s
 See `.env.example`. The frontend needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The serverless API needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, plus `OPENAI_API_KEY` for the AI interviewer. The career coach can use `GEMINI_API_KEY` or `OPENAI_API_KEY`. Set these on your Vercel deployment as appropriate.
 
 Before deploying, verify that configured model IDs are valid for your provider/account and that both Supabase and AI API requests succeed in your deployment region.
+
+### AI Career Coach provider
+
+The career coach uses `GEMINI_API_KEY` when it is configured and otherwise uses `OPENAI_API_KEY`. The current default Gemini model is `gemini-3.8-flash`; override it with `GEMINI_MODEL` when needed. If Gemini rejects its key and an OpenAI key is configured, the coach retries with OpenAI. Provider keys must remain server-side and must never use a `VITE_` prefix.
 
 ## Checks
 
@@ -54,7 +58,7 @@ The GitHub Actions CI workflow runs lint, tests, and build on pushes and pull re
 - [ ] Confirm MCQ answers, evaluation, and persisted interview history
 - [ ] Confirm recovery when AI services are down or rate-limited
 - [ ] Test text-based and scanned PDF behavior, invalid uploads, and mobile layouts
-- [ ] Confirm career coach is available with a valid configured AI provider
+- [ ] Confirm career coach is available with a valid configured AI provider (Gemini first when configured, with OpenAI fallback)
 - [ ] Verify CI is green and run real-browser checks on the deployed URL
 
 ## Main structure
