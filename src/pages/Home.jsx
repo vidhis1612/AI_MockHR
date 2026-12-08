@@ -45,7 +45,7 @@ function Home({
 
                 <div className="nav-links">
                     <a href="#home">Home</a>
-                    <a href="#about">About</a>
+                    <a href="#about" onClick={(event) => { event.preventDefault(); setShowLearnMore(true); }}>About</a>
                     <a href="#features">Features</a>
 
                     <button
@@ -727,7 +727,11 @@ function Home({
                         onClick={() => setShowLearnMore(false)}
                     >
                         <motion.section
+                            id="about"
                             className="learn-more-panel"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="learn-more-title"
                             initial={{ opacity: 0, y: 35, scale: 0.97 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 25, scale: 0.98 }}
@@ -744,7 +748,7 @@ function Home({
 
                             <div className="learn-more-hero">
                                 <span className="learn-more-badge">AI MOCKHR • INTERVIEW PREPARATION</span>
-                                <h2>Practice smarter. <span>Interview better.</span></h2>
+                                <h2 id="learn-more-title">Practice smarter. <span>Interview better.</span></h2>
                                 <p>
                                     AI MockHR is your personal interview coach. It simulates realistic interviews,
                                     uses your role and resume to personalize questions, and turns your answers into

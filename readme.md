@@ -36,6 +36,12 @@ See `.env.example`. The frontend needs `VITE_SUPABASE_URL` and `VITE_SUPABASE_PU
 
 Before deploying, verify that configured model IDs are valid for your provider/account and that both Supabase and AI API requests succeed in your deployment region.
 
+### Supabase email redirect configuration
+
+Production signup-confirmation and password-recovery emails are sent back to `https://ai-mock-hr.vercel.app`, even when the app is opened from a Vercel preview deployment. Local development uses the local origin. You can override the destination with the client-side `VITE_AUTH_REDIRECT_URL` variable when deploying under a different canonical domain.
+
+In the Supabase Dashboard, open **Authentication → URL Configuration** and set the **Site URL** to `https://ai-mock-hr.vercel.app`. Add `https://ai-mock-hr.vercel.app/**` to the allowed **Redirect URLs**. Keep localhost entries only for local development. Supabase must allow the redirect URL; application code cannot change this dashboard allowlist.
+
 ### AI Career Coach provider
 
 The career coach uses `GEMINI_API_KEY` when it is configured and otherwise uses `OPENAI_API_KEY`. The current default Gemini model is `gemini-3.8-flash`; override it with `GEMINI_MODEL` when needed. If Gemini rejects its key and an OpenAI key is configured, the coach retries with OpenAI. Provider keys must remain server-side and must never use a `VITE_` prefix.

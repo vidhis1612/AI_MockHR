@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
 import { applySession, authRequest } from "./authApi";
+import { getAuthRedirectUrl } from "./authRedirect";
 
 import "./SignUp.css";
 
@@ -61,6 +62,12 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
             return;
         }
 
+        const redirectTo = getAuthRedirectUrl({
+            configuredUrl: import.meta.env.VITE_AUTH_REDIRECT_URL,
+            isProduction: import.meta.env.PROD,
+            origin: window.location.origin,
+        });
+
         try {
             setLoading(true);
 
@@ -69,7 +76,7 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                 password,
                 options: {
                     data: { name: cleanName },
-                    emailRedirectTo: window.location.origin,
+                    emailRedirectTo: redirectTo,
                 },
             });
 
@@ -90,7 +97,7 @@ function SignUp({ onSignUp, onBack, onSignIn }) {
                     name: cleanName,
                     email: cleanEmail,
                     password,
-                    redirectTo: window.location.origin,
+                    redirectTo,
                 });
 
                 if (!serverSession?.access_token || !serverSession?.refresh_token) {
