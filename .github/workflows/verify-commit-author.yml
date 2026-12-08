@@ -10,7 +10,7 @@ on:
 
 jobs:
   verify-author:
-    name: Verify commit identity
+    name: Verify commit author
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -18,8 +18,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Verify commit author and committer
+      - name: Verify commit author email
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
 
@@ -30,42 +36,43 @@ jobs:
           )
 
           is_allowed() {
-            local email="$1"
+            local email="${1,,}"
             for allowed in "${ALLOWED_EMAILS[@]}"; do
               [[ "$email" == "$allowed" ]] && return 0
             done
             return 1
           }
 
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            RANGE="$PR_BASE_SHA..$PR_HEAD_SHA"
+          elif [[ -n "$PUSH_BEFORE" && "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]]; then
+            RANGE="$PUSH_BEFORE..$CURRENT_SHA"
           else
-            if [[ -n "${{ github.event.before }}" && "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]]; then
-              RANGE="${{ github.event.before }}..${{ github.sha }}"
-            else
-              RANGE="${{ github.sha }}^..${{ github.sha }}"
-            fi
+            RANGE="$CURRENT_SHA^..$CURRENT_SHA"
           fi
 
           bad=0
           while IFS= read -r sha; do
             [[ -z "$sha" ]] && continue
             author_email="$(git show -s --format='%ae' "$sha")"
-            committer_email="$(git show -s --format='%ce' "$sha")"
 
-            if ! is_allowed "$author_email" || ! is_allowed "$committer_email"; then
-              echo "::error title=Wrong GitHub identity::Commit $sha uses author=$author_email and committer=$committer_email. Use the Vidhi Sharma GitHub identity email."
+            # GitHub can generate commits with a separate noreply committer
+            # (for example, edits made through github.com). The repository
+            # policy is about who authored the change, not the transport/tool
+            # that wrote the commit object, so only the author is validated.
+            if ! is_allowed "$author_email"; then
+              echo "::error title=Wrong GitHub author::Commit $sha uses author=$author_email. Use the approved repository author email."
               bad=1
             fi
           done < <(git rev-list "$RANGE")
 
           if [[ "$bad" -ne 0 ]]; then
             echo ""
-            echo "Commit rejected by identity check."
+            echo "Commit rejected by author identity check."
             echo "Configure Git before committing:"
             echo '  git config --global user.name "vidhis1612"'
             echo '  git config --global user.email "vidhis1612@gmail.com"'
             exit 1
           fi
 
-          echo "All commits use an approved Vidhi Sharma GitHub identity."
+          echo "All commits use an approved repository author identity."
