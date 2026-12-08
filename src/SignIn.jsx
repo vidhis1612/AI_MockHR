@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { supabase } from "./supabase";
 import { applySession, authRequest } from "./authApi";
+import { getAuthRedirectUrl } from "./authRedirect";
 
 import "./SignIn.css";
 
@@ -124,12 +125,18 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
             return;
         }
 
+        const redirectTo = getAuthRedirectUrl({
+            configuredUrl: import.meta.env.VITE_AUTH_REDIRECT_URL,
+            isProduction: import.meta.env.PROD,
+            origin: window.location.origin,
+        });
+
         try {
             setResetting(true);
 
             const { error: resetError } =
                 await supabase.auth.resetPasswordForEmail(cleanEmail, {
-                    redirectTo: window.location.origin,
+                    redirectTo,
                 });
 
             if (resetError) {
@@ -147,7 +154,7 @@ function SignIn({ onLogin, onBack, onSignUp, initialError = "" }) {
 
                 await authRequest("recover", {
                     email: cleanEmail,
-                    redirectTo: window.location.origin,
+                    redirectTo,
                 });
             }
 
